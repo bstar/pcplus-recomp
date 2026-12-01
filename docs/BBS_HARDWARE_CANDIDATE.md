@@ -69,9 +69,13 @@ board:
 5. *Optional:* in SETUP set the terminal profile to 2 (VT100). Redial and
    check that the board still renders, then set it back to 6.
 
-## Software evidence (2026-11-25)
+## Software evidence (2026-11-25; re-run 2026-12-01 on TERMINAL `efc5db03`)
 
-All runs are in DOSBox-X with no physical modem.
+All runs are in DOSBox-X with no physical modem. On 2026-12-01 the package
+workflows and the ENiGMA session were re-run on the `--modern-results`
+candidate, rebuilt from a `git archive` of `65ae514`. The ENiGMA session's
+final screen and the 48 bytes the terminal sent match the known-good run
+exactly.
 
 - **Package DOS workflows:** START splash, SETUP, Alt-P line, Alt-M meta,
   keymap editor and Chat/Help on COM3/IRQ5 with an 8086 all pass.
