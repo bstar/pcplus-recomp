@@ -36,7 +36,7 @@ reproduces from committed sources.
 | ZMODEM / X / YMODEM | Pass in DOSBox against independent peers. One automatic ENiGMA download passed over software audio at 1200. | `TRANSFER_RELEASE_READINESS.md`, `LIVE_ZMODEM.md`, `ANALOG_MODEM_INTEGRATION.md` |
 | Uploads, cancel, >64 KiB over audio | Open | same |
 | Editor keys over audio | Counterexample: the caller sent 114 bytes and the guest received 126 | `lab/bbs/synthmodem-audio-dos.md` |
-| Result codes | 11-slot matcher; no 14400/57600/115200 slots; generic CONNECT can win | `ANALOG_MODEM_INTEGRATION.md` |
+| Result codes | 11-slot matcher; no 14400/57600/115200 slots; generic CONNECT can win. Fixed opt-in by `--modern-results` (G2) | `ANALOG_MODEM_INTEGRATION.md` |
 | Alt-Z commands | 39 listed; several still dim in the qualified build (Dialing Directory live, Meta Keys, Host, Kermit server; Chat to verify) | `COMMAND_REFERENCE.md`, `src/redisplay/command_reference.c` |
 | Dialing directory | Startup browser/editor and dialing; no live Alt-D directory during a session | `DIRECTORY*.md` |
 | Setup | Mapped-field editor with staged replacement; not every original Setup screen and field | `SETUP_EDITOR.md`, `CONFIGURATION.md` |
@@ -79,9 +79,11 @@ move to the next goal.
   documented as an intended difference from the original.
 - **Blocked on:** H1 for the real strings. Until then, build the parser change
   against the documented Hayes/Rockwell forms.
-- **Status:** acceptance checks and current-matcher characterization are in
-  `CONNECT_RESULTS.md`. The interim safe setup is autobaud off with plain
-  `CONNECT` in slot 0. Implementation is next.
+- **Status:** software-complete for the documented Hayes/Rockwell forms.
+  `--modern-results` passes the CPU and actual-DOS checks in
+  `CONNECT_RESULTS.md` on the minimal and the full candidate parent, and it is
+  in the G1 candidate package. Numeric results and the Boca's real strings
+  wait on H1.
 
 **G3. Login and editor fidelity over the real path.**
 - **Work:**
@@ -271,4 +273,5 @@ Also stop when a goal can only progress with a hardware fact (H1..H4).
 | --- | --- | --- |
 | 2026-11-25 | (pre-roadmap) | Ids 8..11, VT52 and `--bbs-csi` added as opt-ins; none packaged yet. Next: G1. |
 | 2026-11-25 | regression check | Known-good package reproduces: TERMINAL `7f5b3b03` and PRMEDIT `1c4ad063` rebuild byte-identical; ASPECT sources unchanged; the other edits are flag-gated or expand to the original test. |
+| 2026-12-01 | G2 | `--modern-results`: a line-framed, longest-match CONNECT policy. In DOS, the original drops to 300 bps under autobaud on every CONNECT and never connects on `CONNECT 14400` with a `CONNECT^M` slot; the new policy passes all six cases. Added to the candidate (TERMINAL `efc5db03`); controls unchanged. Next: G3. |
 | 2026-11-25 | G1 | Candidate `build_bbs_candidate.py` (TERMINAL `d59221a3`, PRMEDIT `21dc7dc2`, for `C:\PCPLUSBB`); `--control` reproduces all 17 known-good files. Package DOS workflows, ENiGMA login/menus and the opt-in harnesses pass. Synchronet is blocked on a changed upstream archive. Hardware acceptance (H4) is open. Next: G2. |

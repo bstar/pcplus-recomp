@@ -89,6 +89,7 @@ parser.add_argument('--line-control',action='store_true',help='Enable guarded or
 parser.add_argument('--ansi-profiles',action='store_true',help='Also admit VT100/VT102/VT320 (ids 2/3/5, VT220-equivalent reset) and IBM PC (id 7, ANSI-equivalent reset); all share the recovered ANSI parser')
 parser.add_argument('--vt52',action='store_true',help='Recovered native VT52 parser for DECANM (ESC[?2l) and ESC < return; requires --ansi-profiles')
 parser.add_argument('--dec-graphics',action='store_true',help='Render ESC(0/ESC)0 DEC Special Graphics with the recovered CP437 glyph map instead of identity')
+parser.add_argument('--modern-results',action='store_true',help='Maintained line-framed CONNECT result policy: longest whole-line slot match, CONNECT <rate>/suffix forms, no generic-CONNECT preemption (docs/CONNECT_RESULTS.md)')
 parser.add_argument('--bbs-csi',action='store_true',help='Maintained ECMA-48 CSI handling for modern BBS hosts: consume unknown private/intermediate sequences, add HPA/HPR/VPA/VPR')
 parser.add_argument('--window-size-report',action='store_true',help='Reply to ordinary CSI18t with accepted logical text dimensions; no bridge deployment')
 parser.add_argument('--keyboard-bank',action='store_true',help='Move the unchanged foreground keyboard dispatcher into a retained code bank')
@@ -366,6 +367,7 @@ if args.ansi_profiles:out_name+='-ansi-profiles'
 if args.dec_graphics:out_name+='-dec-graphics'
 if args.vt52:out_name+='-vt52'
 if args.bbs_csi:out_name+='-bbs-csi'
+if args.modern_results:out_name+='-modern-results'
 assert not args.vt52 or args.ansi_profiles,'--vt52 requires --ansi-profiles'
 if args.display_row_probe:out_name+='-display-row-probe'
 if args.local_controls:out_name+='-local-controls'
@@ -611,6 +613,7 @@ for index,source in enumerate(sources):
  if args.ansi_profiles:options+=['-DTERMINAL_ANSI_PROFILES']
  if args.dec_graphics:options+=['-DTERMINAL_DEC_GRAPHICS']
  if args.vt52:options+=['-DTERMINAL_VT52']
+ if args.modern_results:options+=['-DTERMINAL_MODERN_RESULTS']
  if args.vt52 and source in (ROOT/'reconstruction/modes/core.asm',ROOT/'reconstruction/ansi/dispatch.asm'):options+=['-Dcsi_reset_terminal=terminal_profile_switch_reset']
  if args.row_geometry_owner and args.display_row_probe:options+=['-DTERMINAL_ROW_GEOMETRY_PROBE']
  if args.screen_pause:options+=['-DTERMINAL_SCREEN_PAUSE']
@@ -1323,6 +1326,7 @@ manifest['experimental_ansi_profiles']=args.ansi_profiles
 manifest['experimental_dec_graphics']=args.dec_graphics
 manifest['experimental_vt52']=args.vt52
 manifest['experimental_bbs_csi']=args.bbs_csi
+manifest['experimental_modern_results']=args.modern_results
 manifest['experimental_input_tables_data']=args.input_tables_data
 manifest['diagnostic_row_geometry_probe']=args.row_geometry_owner and args.display_row_probe
 if args.display_row_owner:

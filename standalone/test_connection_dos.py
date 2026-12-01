@@ -6,7 +6,7 @@ from modem_fixtures import fixture
 from test_terminal import SAMPLER
 from directory_test_support import accounting_check
 ROOT=Path(__file__).resolve().parents[1];BINARY=ROOT/'build/terminal/TERMINAL.EXE'
-def run(name,mode,keys,*,directory=None,prm=None,prm_expected=None,arguments=None,com=1,profile=6,target=b'CaseTest:23',expected=0,directory_entry=1,directory_expected=None,accounting_delta=None,recovery_conflict=False,files=None,banner=None,working_drive="c",environment=None,observer=None,online_updates=(),online_triggers=(),cpu='386',irq=None,timeout=20,emulated_modem=False,dial_action=None,online_actions=(),auxiliary=(),flow_updates=(),flow_inflight=b'',keyboard_program='ADDKEY',observer_high=False):
+def run(name,mode,keys,*,directory=None,prm=None,prm_expected=None,arguments=None,com=1,profile=6,target=b'CaseTest:23',expected=0,directory_entry=1,directory_expected=None,accounting_delta=None,recovery_conflict=False,files=None,banner=None,working_drive="c",environment=None,observer=None,online_updates=(),online_triggers=(),cpu='386',irq=None,timeout=20,emulated_modem=False,dial_action=None,online_actions=(),auxiliary=(),flow_updates=(),flow_inflight=b'',keyboard_program='ADDKEY',observer_high=False,connect_result=b'CONNECT\r\n'):
  assert keyboard_program in ('ADDKEY','Z:\\BIN\\ADDKEY.COM')
  assert cpu in ('8086','286','386','486')
  assert irq is None or irq in (3,4,5,7)
@@ -130,7 +130,7 @@ def run(name,mode,keys,*,directory=None,prm=None,prm_expected=None,arguments=Non
        online=True;online_at=time.monotonic()
        # Same TCP write as CONNECT: prove main retains bytes after a match
        # while the sender finishes its final inter-character delay.
-       conn.sendall(b'CONNECT\r\n'+(banner if banner is not None else b'\x1b[2J\x1b[HFIRST BYTE SAFE\x1b[6n\x1b[0c'))
+       conn.sendall(connect_result+(banner if banner is not None else b'\x1b[2J\x1b[HFIRST BYTE SAFE\x1b[6n\x1b[0c'))
       else:checks['unexpected_modem_command']=True
   except (OSError,AssertionError) as error:errors.append(str(error))
  thread=threading.Thread(target=peer,daemon=True);thread.start()

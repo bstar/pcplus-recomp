@@ -355,7 +355,7 @@ def stage(output,products,source_base_commit=None,dos_directory='PCPLUSSE',keyma
                 guide.write(dos_text('Alt-Z inside Keyboard Mapping opens Key Mapping Help.\n'
                     'Topics and Search use the full embedded source viewer.\n'
                     'Keep the matching PCPLUS.HLP beside PCKEYMAP.EXE.\n'))
-    bbs=[k for k in ('experimental_ansi_profiles','experimental_dec_graphics','experimental_vt52','experimental_bbs_csi') if terminal.get(k)]
+    bbs=[k for k in ('experimental_ansi_profiles','experimental_dec_graphics','experimental_vt52','experimental_bbs_csi','experimental_modern_results') if terminal.get(k)]
     if bbs:
         with (payload/'README.TXT').open('ab') as guide:
             guide.write(dos_text('\nBBS terminal options in this build (docs/BBS_HARDWARE_CANDIDATE.md):\n'
@@ -364,6 +364,9 @@ def stage(output,products,source_base_commit=None,dos_directory='PCPLUSSE',keyma
                 +('VT52 mode (ESC [?2l) and its ESC < return are supported.\n' if terminal.get('experimental_vt52') else '')
                 +('Unknown modern CSI sequences are consumed, not printed;\n'
                   'HPA, HPR, VPA and VPR cursor moves are supported.\n' if terminal.get('experimental_bbs_csi') else '')
+                +('Modem CONNECT results are read per line: CONNECT 14400/ARQ and\n'
+                  'similar forms connect, and autobaud follows only a DTE rate\n'
+                  '(docs/CONNECT_RESULTS.md).\n' if terminal.get('experimental_modern_results') else '')
                 +'Keep the previous install in its own directory as the fallback.\n'))
     record={'kind':'source-built-special-edition-package','source_base_commit':revision,'dos_directory':dos_directory,'products':identities,'sources':sources,
         'files':{p.name:sha(p) for p in sorted(payload.iterdir())},'original_inputs':[],
@@ -375,7 +378,7 @@ def stage(output,products,source_base_commit=None,dos_directory='PCPLUSSE',keyma
         'experimental_elapsed_view':bool(terminal.get('experimental_elapsed_view')),
         'experimental_manual_init':bool(terminal.get('experimental_manual_init')),
         'experimental_auto_answer':bool(terminal.get('experimental_auto_answer')),
-        **{k:True for k in ('experimental_ansi_profiles','experimental_dec_graphics','experimental_vt52','experimental_bbs_csi') if terminal.get(k)},
+        **{k:True for k in ('experimental_ansi_profiles','experimental_dec_graphics','experimental_vt52','experimental_bbs_csi','experimental_modern_results') if terminal.get(k)},
         'experimental_directory_resource_owner':bool(terminal.get('experimental_directory_resource_owner')),'experimental_phone_log_controls':True,'experimental_status_geometry':True,
         'authored_help_sha256':help_record['sha256'],'card_written':False,'validation':'Staged only; requires separate DOS/package and hardware acceptance.'}
     record.update(experimental_screen_commands_parent=bool(terminal.get('experimental_screen_commands_parent')),experimental_screen_commands=bool(manifests['ASPECT.EXE'].get('experimental_screen_commands')),experimental_state_builtins_parent=bool(terminal.get('experimental_state_builtins_parent')),experimental_state_builtins=bool(manifests['ASPECT.EXE'].get('experimental_state_builtins')),experimental_hitkey_parent=bool(terminal.get('experimental_hitkey_parent')),experimental_hitkey=bool(manifests['ASPECT.EXE'].get('experimental_hitkey')),experimental_terminal_query=bool(terminal.get('experimental_terminal_query')),experimental_terminal_builtins=bool(manifests['ASPECT.EXE'].get('experimental_terminal_builtins')),parent_render_capability=capability,experimental_alarm_VM=bool(manifests['ASPECT.EXE'].get('experimental_alarm_VM')))
