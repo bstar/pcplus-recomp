@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 LAB=ROOT/'build/bbs-lab/synchronet';RUNTIME=LAB/'runtime'
 HOST='127.0.0.1';PORT=23231
-COMMIT='9de2c48d0265b07e1a8406d8a55d31df4fad7ee8'
-ARTIFACTS={'sbbs_dev.tgz':'e2d2d763c2913281fa5b40f12d9d82d5d4972b78f8676a618eabde112fd99b89','sbbs_run.tgz':'ef12ec76ebe4bf64eac2fc4fb098c5b4f4b30f33c96ace46dffd75eba5fb4e54','sbbs_src.tgz':'b6c1ccc4a6b0eaeb38acd2c3e8f02a7e8cfaaaade6bc7ccf72e85aa1161f94a4'}
+COMMIT='cdaab0f494494a4c12d6b22bb66867b47ba19de3'   # snapshot of 2026-12-01 (git_hash.h in sbbs_src.tgz)
+ARTIFACTS={'sbbs_dev.tgz':'64830ddd2cd549419691f87b67cc5e553ccc8b68859fc7e5b84f3f32a6af9fd2','sbbs_run.tgz':'8c73c8b622a588b8ccd03bcb1cb8b5c61ffa81c29f5fb6ba410dd0466bdf98f6','sbbs_src.tgz':'e9f9611da67da4e1086c6d000fbc37f1a801bdf41f6ae93f4dd436131f2a59f9'}
 ENV=lambda:dict(os.environ,SBBSCTRL=str(RUNTIME/'ctrl'))
 
 def setup():

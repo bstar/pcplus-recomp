@@ -288,6 +288,7 @@ exit
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('name');p.add_argument('--port',type=int,required=True);p.add_argument('--label',default='probe');p.add_argument('--keys',default='');p.add_argument('--wait',type=int,default=12);p.add_argument('--timeout',type=int,default=70)
+ p.add_argument('--binary',type=Path,help='DOS terminal to run, e.g. a packaged candidate TERMINAL.EXE; its directory is mounted as C:. Default build/terminal/TERMINAL.EXE')
  p.add_argument('--startup-wait',type=int,default=1000,help='Milliseconds before the first typed key; full parents show a startup splash that consumes early keys')
  p.add_argument('--full-parent-words',action='store_true',help='Set the display/mouse/sound PRM words a full (packaged) parent imports; requires --config-fixture')
  p.add_argument('--guarded-hangup-ms',type=int,help='Model the configured guarded +++/ATH hangup with this quiet time, as a full parent sends on Alt-X while online')

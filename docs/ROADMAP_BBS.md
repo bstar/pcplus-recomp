@@ -61,11 +61,10 @@ move to the next goal.
   - an install note lists the exact files to copy and how to fall back to the
     current `C:\PCPLUS`.
 - **Do not** write to the DOS card or the installed copy; the user installs.
-- **Status:** software-complete except Synchronet. See `BBS_HARDWARE_CANDIDATE.md`
-  and `standalone/build_bbs_candidate.py`. The pinned Synchronet development
-  archive changed upstream (`sbbs_dev.tgz` digest), so the lab refuses to set
-  up. Re-pinning a new upstream binary waits for the user's OK. Hardware
-  acceptance is H4.
+- **Status:** software-complete. See `BBS_HARDWARE_CANDIDATE.md` and
+  `standalone/build_bbs_candidate.py`. On 2026-12-02, with the user's OK, the
+  Synchronet lab was re-pinned to snapshot `cdaab0f494`, and the candidate
+  passes its navigation session. Hardware acceptance is H4.
 
 **G2. Connect-result robustness for a real 14.4 modem.**
 - **Work:**
@@ -275,3 +274,4 @@ Also stop when a goal can only progress with a hardware fact (H1..H4).
 | 2026-11-25 | regression check | Known-good package reproduces: TERMINAL `7f5b3b03` and PRMEDIT `1c4ad063` rebuild byte-identical; ASPECT sources unchanged; the other edits are flag-gated or expand to the original test. |
 | 2026-12-01 | G2 | `--modern-results`: a line-framed, longest-match CONNECT policy. In DOS, the original drops to 300 bps under autobaud on every CONNECT and never connects on `CONNECT 14400` with a `CONNECT^M` slot; the new policy passes all six cases. Added to the candidate (TERMINAL `efc5db03`); controls unchanged. Next: G3. |
 | 2026-11-25 | G1 | Candidate `build_bbs_candidate.py` (TERMINAL `d59221a3`, PRMEDIT `21dc7dc2`, for `C:\PCPLUSBB`); `--control` reproduces all 17 known-good files. Package DOS workflows, ENiGMA login/menus and the opt-in harnesses pass. Synchronet is blocked on a changed upstream archive. Hardware acceptance (H4) is open. Next: G2. |
+| 2026-12-02 | G1 follow-up | Synchronet lab re-pinned to snapshot `cdaab0f494` with the user's OK; candidate TERMINAL `efc5db03` passes the DOS navigation session (7 run and 8 navigation checks). G1 software acceptance is complete. |

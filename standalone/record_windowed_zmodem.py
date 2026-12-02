@@ -113,7 +113,7 @@ def main():
   path='build/bbs-lab/enigma/'+part+'/setup.json';d=read(path);assert d['passed'] and sha(d['backup'])==d['before_sha256'];setup[part]=d;retain(path);retain(d['backup'])
  provenance=read('build/bbs-lab/synchronet/provenance.json')
  provenance.pop('account',None)
- assert provenance['source_commit']=='9de2c48d0265b07e1a8406d8a55d31df4fad7ee8'
+ assert provenance['source_commit']=='cdaab0f494494a4c12d6b22bb66867b47ba19de3'
  for name,info in provenance['artifacts'].items():assert sha('build/bbs-lab/synchronet/'+name)==info['sha256']
  retain('build/bbs-lab/synchronet/provenance.json')
  assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT/'build/bbs-lab/enigma/source',text=True).strip()==setup['zmodem']['server_commit']

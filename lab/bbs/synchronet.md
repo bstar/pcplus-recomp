@@ -6,7 +6,11 @@ server disables FTP, mail, web, services and event processing. Keep all tests on
 loopback and all downloaded server data under ignored `build/bbs-lab/`.
 
 The pinned bootstrap is **3.22a development snapshot**, commit
-`9de2c48d0265b07e1a8406d8a55d31df4fad7ee8`, built with GCC14.2.0. It is not
+`cdaab0f494494a4c12d6b22bb66867b47ba19de3` (2026-12-01), built with GCC14.2.0.
+It was re-pinned from `9de2c48d…` on 2026-12-02 because upstream archives
+roll nightly. The runs described below used the earlier pin. Keep the
+downloaded archives in `build/bbs-lab/synchronet/`, since a fresh download
+will not match. It is not
 stable3.21e. `synchronet.py` records exact official development/run/source archive
 SHA256 digests and refuses changed rolling archives. Source and runtime archives
 are retained locally; the actual executable is the matching official binary,

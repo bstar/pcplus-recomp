@@ -86,6 +86,12 @@ exactly.
 - **Opt-in harnesses:** `test_bbs_csi_dos.py` (profiles 6 and 4),
   `test_ansi_profiles_dos.py` (2, 9, 11, and the refusal of 12) and
   `test_vt52_dos.py` all pass on the candidate parent.
+- **Synchronet lab (2026-12-02):** re-pinned to the 3.22a development
+  snapshot `cdaab0f494` (the earlier pin's rolling archive had changed). The
+  candidate TERMINAL `efc5db03` logs in, opens the file section, returns,
+  reads the empty message area and ends at the main menu. All seven run checks
+  and all eight `synchronet.py check-dos` navigation checks pass (label
+  `g2-synchronet-cand`, `test_dos.py --binary`).
 - **CONNECT results:** `test_modern_results_dos.py --full-parent` passes all
   six cases on the candidate parent.
 - **Known-good control:** `build_bbs_candidate.py --control` reproduces all 17
@@ -101,6 +107,4 @@ Lab harness notes:
 
 Not yet verified:
 
-- the Synchronet lab session. Its pinned upstream development archive changed,
-  and re-pinning waits for review;
 - physical acceptance on the Boca/SPA2102/SynthModem path.
