@@ -93,8 +93,11 @@ What the run establishes:
 `standalone/check_zmodem_native_sessions.py` (`make test-zmodem-sessions`) runs
 complete transfers. The original sender runs against lrzsz `rz`, and lrzsz `sz`
 runs against the original receiver. lrzsz 0.12.20 comes from the pinned
-toolchain and is an independent implementation. The check needs no original
-executable and takes a few seconds.
+toolchain and is an independent implementation. Where lrzsz cannot be made to
+misbehave, a scripted peer (`standalone/zmodem_script.py`) takes its place. It
+decodes what the overlay sends with its own Forsberg-based decoder and answers
+from a Python script. It shares no code with the overlay or the maintained
+codec. The check needs no original executable and takes about a minute.
 
 - **What runs.** `standalone/zmodem_session.py` extends the framing harness:
   - Overlay 28 and either overlay 29 or overlay 30 are loaded at their
@@ -118,7 +121,7 @@ executable and takes a few seconds.
   - the `fopen` modes;
   - the ZFILE format string;
   - the month-length table.
-- **Scope.** 97 checks in 25 scenarios. Each scenario checks:
+- **Scope.** 173 checks in 65 scenarios. Each scenario checks:
   - the files on both sides;
   - the timestamps;
   - the status codes shown;
@@ -134,12 +137,28 @@ executable and takes a few seconds.
   - skip, overwrite and crash recovery;
   - too little disk space and a short write;
   - no matching files and a silent peer;
-  - local Escape and carrier loss in each direction.
+  - local Escape and carrier loss in each direction;
+  - 200,000-byte files each way (offsets beyond 64K);
+  - the interactive file prompt: Escape, an empty answer, and a name with no
+    match followed by one that matches.
+
+  The scripted peer adds:
+  - ZCRC requests;
+  - ZCHALLENGE, ZCOMMAND, ZCOMPL, ZFREECNT and repeated ZRQINIT;
+  - stale, missing and repeated ACKs and ZRPOS, including two ZRPOS in one
+    burst;
+  - wrong ZDATA and ZEOF offsets;
+  - corrupt and odd-length subpackets;
+  - ZSINIT with an attention string and ESCCTL;
+  - ZCAN, ZFERR and a session cut short;
+  - every reply to the final ZEOF and ZFIN;
+  - a failing close;
+  - the flow gate;
+  - the timer at 300 baud across midnight and at 2400 baud.
 
   The run covers 39 functions: all of overlays 29 and 30 and nine session
-  functions of overlay 28. About 90% of their instructions run. Live sessions
-  are timing dependent, so the exact count varies a little from run to run and
-  is not compared. Ranges and hashes are in
+  functions of overlay 28. Every one of their 2,896 instructions runs. Live
+  sessions are timing dependent, so the count is reported but not compared. Ranges and hashes are in
   [docs/validation/zmodem-native-sessions.json](validation/zmodem-native-sessions.json).
 
 What the runs establish:
@@ -193,11 +212,88 @@ What the runs establish:
   Each abort closes the open file, sends the cancel string, sets the failure
   flag (DS:d124) and sets transfer status 0x80.
 
+What the scripted peer establishes:
+
+- **ZCRC.** The sender answers ZCRC with a binary ZCRC header. The count in the
+  request's position field selects the CRC-32 of the first count−1 bytes. A
+  count of 0, or one larger than the file, means the whole file.
+- **Sender handshake.** In `zs_init`:
+  - ZCHALLENGE is answered with ZACK echoing the value;
+  - ZCOMMAND is answered with ZRQINIT;
+  - ZRQINIT carrying ZCOMMAND is ignored;
+  - any other unknown header gets a hex ZNAK.
+
+  A nonzero receiver buffer size makes the sender use ZCRCW subpackets
+  (stop-and-wait). A bad header or ZNAK in reply to ZFILE resends ZFILE.
+- **Attention string.** The sender's attention string is at DS:39f2 and is
+  empty as shipped.
+  - The sender sends ZSINIT when the string is non-empty. It also sends one
+    when it escapes control characters and the receiver has not asked for
+    that.
+  - The ZSINIT goes as hex, with the ESCCTL flag, when the sender escapes
+    controls, and as binary otherwise.
+  - After 11 unanswered ZSINITs the sender stops with status 10.
+
+  The receiver stores the string at DS:a561 and sends it on every rewind. In
+  `zr_send_attention`, byte 0xdd sends a break and shows a status message,
+  byte 0xde waits one second, and any other byte is sent as is.
+
+  After ZSINIT with ESCCTL the receiver drops unescaped control characters,
+  starting with the ZSINIT data itself.
+- **Repeated ZRPOS.** After repeated ZRPOS for one offset the sender halves
+  its block to 512 bytes, then grows it back. It counts only the first as an
+  error; the rest answer the ZCRCW that follows each restart. Junk on the line
+  (XON and XOFF included) forces ZCRCW after three bytes. A stale ZACK is
+  ignored. Two ZRPOS in one burst are both counted: the sender finds the
+  second while draining its input.
+- **Lost ACK.** One lost ZACK to a ZCRCW ends the session with status 21.
+- **Final handshake.**
+  - ZEOF answered with ZACK is resent.
+  - ZEOF answered with ZNAK is answered with a ZNAK carrying the old
+    position.
+  - ZFIN answered with ZNAK is resent.
+  - A silent line after ZFIN still counts as success, without "OO".
+- **Mid-file headers.** ZSKIP mid-file closes the file twice. ZRINIT mid-file
+  closes it and counts it as sent.
+- **Files left open.** These sender failures return instead of using
+  `longjmp`, and leave the send file open:
+  - CANs before ZRINIT;
+  - ZCAN as the first header;
+  - a refused attention string;
+  - a ZRPOS beyond what `fseek` accepts (status 4).
+- **Receiver handshake.** In `zr_init`:
+  - ZSINIT is answered with ZACK 1, or ZNAK if its data is bad;
+  - bad ZFILE data gets ZNAK;
+  - ZFREECNT gets ZACK with the free space;
+  - ZCOMPL is passed over;
+  - ZCOMMAND ends the session;
+  - five ZRQINITs end it as a success.
+- **Receiver data.** In `zr_receive_data`:
+  - ZDATA at the wrong offset clears the input, sends the attention string
+    and asks again with ZRPOS;
+  - ZEOF at the wrong offset is ignored;
+  - ZCRCQ is answered with ZACK; ZCRCW with ZACK and XON;
+  - ZCAN in the data ends the session with status 21.
+- **Odd lengths.** An odd-length subpacket that ends short of the declared
+  length makes the receiver discard the next subpacket and rewind with ZRPOS.
+  The length test also runs on the discarded subpacket. If that one is odd as
+  well, the first subpacket of the resent stream is thrown away too, even
+  though it is the data that was asked for. An always-odd sender therefore
+  gets every restart rejected until the retry count runs out: 12 errors, then
+  failure with status 0x80.
+- **Close failure.** When `fclose` fails at ZEOF, status 3 is shown, the
+  error is counted and ZFERR is set as the next init frame. The session fails
+  before any ZRINIT carries it.
+- **Timer.** Below 4800 baud, `zm_start_timer` means to move the start time
+  back 1200/baud ticks. Its long divide has the operands swapped and computes
+  baud / −1200 instead: no change at 300 baud, one tick at 1200, two at 2400.
+  Elapsed time wraps at midnight (0x1800b0 ticks). The rate is
+  (bytes × 182 / ticks) / 10.
+
 Not covered:
-- the interactive file prompt in `zm_transfer_entry`;
-- ZCRC file comparison;
-- the attention string;
-- real DOS file and screen services and a real UART.
+- real DOS file and screen services and a real UART. The sessions run under
+  emulation with fixtures. A run on real DOS with a real UART was not
+  practical here.
 
 ## Artifact identity and coordinates
 
@@ -333,10 +429,9 @@ replace the explicit final-offset test (30:1e391, 1e729, 1ea12).
   partly understood. The timeout unit is now measured (above); the timeout
   values the state machines choose are not yet.
 - Overlay 28's framing layer and whole sessions of overlays 29 and 30 are
-  executed and tested against lrzsz (above), including line noise, empty files
-  and crash recovery. There is no capture from a real DOS run yet. Long
-  transfers, offset overflow, the odd-length heuristic and final-handshake
-  failures remain runtime unknowns. No evidence here establishes ZedZap, variable headers,
+  executed and tested against lrzsz and a scripted peer (above). That includes
+  long transfers, offsets beyond 64K, the odd-length heuristic and
+  final-handshake failures. There is no capture from a real DOS run yet. No evidence here establishes ZedZap, variable headers,
   RLE, compression, encryption, ESC8 or remote command support.
 
 ## Independent implementation and validation boundary
@@ -366,5 +461,6 @@ ZDATA/ZEOF offsets, dropped acknowledgments, cancel versus quoted CAN payload,
 empty files and odd lengths. The framing items (hex endings, conditional CR,
 terminators, CRC switching, ZRUB0/1, cancel) are tested for overlay 28. Of the
 session items, empty files and repeated ZRPOS under line noise are tested
-against lrzsz. Stale ACKs, wrong ZDATA/ZEOF offsets and dropped
-acknowledgments still need a scripted peer.
+against lrzsz. Stale ACKs, repeated same-position ZRPOS, wrong ZDATA/ZEOF
+offsets, dropped acknowledgments and odd lengths are tested with the scripted
+peer.

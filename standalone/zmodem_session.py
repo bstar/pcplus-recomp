@@ -69,6 +69,8 @@ SESSION_SERVICES.update({
     0x6e5a: ('cursor_shape_hide', 0), 0x376d: ('sound_beep', 0), 0x3616: ('sound_alert_until_key', 0),
     0x2fb8: ('screen_viewport_refresh', 0), 0x6bb6: ('aspect_console_wait_second', 0),
     0x77fe: ('bios_read_tick_count', 0),
+    # The file prompt of zm_transfer_entry
+    0x3846: ('screen_find_filename', 0), 0x7880: ('dial_edit_number', 12),
     # Resident overlay stubs
     0xd0b3: ('zm_send_session', None), 0xd0bf: ('zm_receive_session', None),
 })
@@ -80,7 +82,9 @@ SESSION_GLOBALS = dict(
     transfer_file=0xcbaa, transfer_file_dos_time=0xcd76, transfer_file_dos_date=0xcd3a,
     zs_receiver_flags=0x39ec, zs_window_size=0x9030, zr_position=0x9052, zr_file_size=0x905e,
     zr_file_mtime=0xcb64, zs_position=0xcb60, zm_direction=0x9014, transfer_received_bytes=0x8ffa,
-    transfer_declared_length=0x9006, zr_init_frame_type=0x39f0)
+    transfer_declared_length=0x9006, zr_init_frame_type=0x39f0, zm_bytes_per_second=0xcdf4,
+    transfer_start_time=0xce06, transfer_end_time=0xce30, zm_elapsed_ticks=0xce36, zm_start_position=0xce66,
+    zs_attention_string=0x39f2)
 G.update(SESSION_GLOBALS)
 
 
@@ -188,6 +192,12 @@ class Session(Overlay):
         self.heard = bytearray()   # everything the peer sent
         self.escape_after_rx = None
         self.carrier_after_rx = None
+        self.tick_base = 0         # BIOS day count when the session starts
+        self.prompts = []          # answers for dial_edit_number: text, '' (empty Enter) or None (Escape)
+        self.screen_name = ''      # what screen_find_filename leaves in the prompt buffer
+        self.fail_close = False    # fclose reports an error (after closing)
+        self.printed = []          # (format address, arguments) of each ui_printf
+        self.tick_reads = []       # what each bios_read_tick_count returned
 
     # -- peer ------------------------------------------------------------------
     def connect(self, argv, cwd, **kw):
@@ -214,10 +224,17 @@ class Session(Overlay):
             self.carrier = 0
         return got
 
+    DAY = 0x1800b0             # BIOS ticks per day: the count returns to 0 at midnight
+
+    @property
+    def clock(self):
+        return (getattr(self, 'tick_base', 0) + self.ticks) % self.DAY
+
     def _sync_rx(self):
         if getattr(self, 'peer', None) and (not self.rx or len(self.peer.pending) >= 512):
             self._take(self.peer.pump(0))
         super()._sync_rx()
+        self.uc.mem_write(0x46c, struct.pack('<I', self.clock))
 
     # -- DS strings -------------------------------------------------------------
     def cstr(self, at):
@@ -396,10 +413,13 @@ class Session(Overlay):
         return self.handles[ptr][0]
 
     def svc_crt_fclose(self):
-        f = self._file(self._arg(0))
-        f.close()
-        del self.handles[self._arg(0)]
-        return 0
+        # As the C library does, closing a FILE that is no longer open returns EOF.
+        ptr = self._arg(0)
+        if ptr not in self.handles:
+            self.calls.append(('fclose_closed', ptr))
+            return 0xffff
+        self.handles.pop(ptr)[0].close()
+        return 0xffff if self.fail_close else 0
 
     def svc_crt_fread(self):
         buf, size, n, ptr = (self._arg(i) for i in range(4))
@@ -523,6 +543,7 @@ class Session(Overlay):
 
     def svc_ui_printf(self):
         self._record('printf', self._arg(2))
+        self.printed.append((self._arg(2), [self._arg(i) for i in range(3, 7)]))
 
     def svc_ui_put_cell_at(self):
         self._record('cell', self._arg(0), self._arg(2))
@@ -563,7 +584,24 @@ class Session(Overlay):
         self._record('wait_second')
 
     def svc_bios_read_tick_count(self):
-        return self._long(self.ticks & 0xffffffff)
+        self.tick_reads.append(self.clock)
+        return self._long(self.clock)
+
+    # File prompt
+    def svc_screen_find_filename(self):
+        self._record('screen_find_filename')
+        if self.screen_name:
+            self.put_str(FIND_SPEC, self.screen_name)
+
+    def svc_dial_edit_number(self):
+        # Pascal: (prompt, limit, initial text, destination, window, position); the last is pushed first.
+        limit, dest = self._arg(1), self._arg(3)
+        self._record('edit', limit)
+        answer = self.prompts.pop(0)
+        if answer is None:
+            return 0xffff
+        self.put_str(dest, answer[:limit])
+        return len(answer[:limit])
 
     # Resident overlay stubs: run the loaded unit's entry in place of the stub.
     def svc_zm_send_session(self):

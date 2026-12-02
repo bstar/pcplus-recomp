@@ -1,8 +1,8 @@
 {
  "check": "zmodem-native-sessions",
  "peer": "lrzsz 0.12.20 rz and sz (pinned toolchain)",
- "checks": 97,
- "scenarios": 25,
+ "checks": 173,
+ "scenarios": 65,
  "groups": {
   "send_crc32_peer_exit": 1,
   "send_crc32_status": 1,
@@ -82,16 +82,93 @@
   "receive_short_write": 1,
   "receive_silent": 1,
   "receive_escape": 1,
-  "receive_carrier": 1
+  "receive_carrier": 1,
+  "script_send_clean_status": 1,
+  "script_send_clean": 1,
+  "script_send_zcrc_status": 1,
+  "script_send_zcrc": 1,
+  "script_send_zcrc_then_skip": 1,
+  "script_send_handshake_status": 1,
+  "script_send_handshake": 1,
+  "script_send_buffer_size": 1,
+  "script_send_zfile_replies_status": 1,
+  "script_send_zfile_replies": 1,
+  "script_send_bad_seek_failed": 1,
+  "script_send_bad_seek": 1,
+  "script_send_same_rpos_status": 1,
+  "script_send_same_rpos": 1,
+  "script_send_junk_status": 1,
+  "script_send_junk": 1,
+  "script_send_double_rpos_status": 1,
+  "script_send_double_rpos": 1,
+  "script_send_lost_ack_failed": 1,
+  "script_send_lost_ack": 1,
+  "script_send_eof_fin_status": 1,
+  "script_send_eof_fin": 1,
+  "script_send_quiet_fin": 1,
+  "script_send_skip_mid_file_status": 1,
+  "script_send_skip_mid_file": 1,
+  "script_send_rinit_mid_file_status": 1,
+  "script_send_rinit_mid_file": 1,
+  "script_send_cancel_early_failed": 1,
+  "script_send_cancel_early": 1,
+  "script_send_zcan_init_failed": 1,
+  "script_send_zcan_init": 1,
+  "script_send_attention": 1,
+  "script_send_attention_sent": 1,
+  "script_send_attention_escctl": 1,
+  "script_send_attention_escctl_failed": 1,
+  "script_send_attention_escctl_hex": 1,
+  "script_send_attention_retries": 1,
+  "script_send_attention_retries_failed": 1,
+  "script_send_attention_retries_count": 1,
+  "send_long": 1,
+  "script_receive_clean_status": 1,
+  "script_receive_clean": 1,
+  "script_receive_stray_status": 1,
+  "script_receive_stray": 1,
+  "script_receive_attention": 1,
+  "script_receive_bad_info_status": 1,
+  "script_receive_bad_info": 1,
+  "script_receive_odd_status": 1,
+  "script_receive_odd": 1,
+  "script_receive_odd_always_failed": 1,
+  "script_receive_odd_always": 1,
+  "script_receive_zcrcq_status": 1,
+  "script_receive_zcrcq": 1,
+  "script_receive_short_length_status": 1,
+  "script_receive_short_length": 1,
+  "script_receive_freecnt_status": 1,
+  "script_receive_freecnt": 1,
+  "script_receive_zcommand_failed": 1,
+  "script_receive_zcommand": 1,
+  "script_receive_rqinit": 1,
+  "script_receive_zcan_data_failed": 1,
+  "script_receive_zferr_failed": 1,
+  "script_receive_cut_short_status": 1,
+  "script_receive_cut_short": 1,
+  "script_receive_close_fails_failed": 1,
+  "script_receive_close_fails": 1,
+  "script_receive_flow_gate_status": 1,
+  "script_receive_flow_gate": 1,
+  "script_receive_midnight_status": 1,
+  "script_receive_midnight": 1,
+  "script_receive_timer_2400_status": 1,
+  "script_receive_timer_2400": 1,
+  "receive_long": 1,
+  "prompt_escape": 1,
+  "prompt_empty": 1,
+  "prompt_retry": 1
  },
  "fixtures": [
+  "aspect_console_wait_second",
   "bios_read_tick_count",
   "crt_fclose",
   "crt_filelength",
   "crt_fopen",
   "crt_fread",
+  "crt_fseek",
   "crt_fwrite",
-  "crt_longjmp",
   "crt_setjmp",
   "crt_sprintf",
   "crt_strcat",
@@ -101,6 +178,7 @@
   "crt_tolower",
   "cursor_shape_hide",
   "cursor_shape_show",
+  "dial_edit_number",
   "dos_disk_free_bytes",
   "dos_find_first",
   "dos_find_next",
@@ -112,15 +190,15 @@
   "path_drive_number",
   "path_split_directory",
   "phone_log_exists",
+  "screen_find_filename",
   "screen_viewport_refresh",
   "sound_alert_until_key",
+  "sound_beep",
   "transfer_file_exists_in_dir",
-  "uart_carrier_detect",
   "uart_clear_receive_buffer",
   "uart_receive_byte",
   "uart_transfer_line_mode",
   "uart_transmit_byte",
-  "uart_transmit_string",
   "ui_draw_label_table",
   "ui_printf",
   "ui_put_cell_at",
@@ -182,7 +260,7 @@
    "bytes": 609,
    "sha256": "306dc676ea00e85c61a489eb626075718a4cd8c8e49706e55fab5c57bfb5a3dd",
    "instructions": 242,
-   "executed_instructions": 142
+   "executed_instructions": 242
   },
   {
    "name": "zm_select_status_window",
@@ -232,7 +310,7 @@
    "bytes": 375,
    "sha256": "ea75c01a5e9999a01e0288f3203e2bdfc875a765289624a48950c9abf1937ab9",
    "instructions": 144,
-   "executed_instructions": 99
+   "executed_instructions": 144
   },
   {
    "name": "zm_show_status",
@@ -242,7 +320,7 @@
    "bytes": 94,
    "sha256": "4504488dc98dd04c56ccc4db89c967c81f79ac18960dbb8c63a635438904697e",
    "instructions": 38,
-   "executed_instructions": 35
+   "executed_instructions": 38
   },
   {
    "name": "zm_clear_file_status",
@@ -262,7 +340,7 @@
    "bytes": 69,
    "sha256": "f71418759457864eebc54e3bce55c690fb6f2fc22a54cab31df4f934a85f6760",
    "instructions": 24,
-   "executed_instructions": 12
+   "executed_instructions": 24
   },
   {
    "name": "zs_entry",
@@ -302,7 +380,7 @@
    "bytes": 383,
    "sha256": "3447ef0637ebc0a7d80448d63bc0d81024061f969919f635819a46c6702d55ca",
    "instructions": 151,
-   "executed_instructions": 150
+   "executed_instructions": 151
   },
   {
    "name": "zs_wait_for_receiver",
@@ -312,7 +390,7 @@
    "bytes": 127,
    "sha256": "d7884cdcfe32fb95228541bdf8aebbb2e9046f2688569a44121a0b4bff98e7cc",
    "instructions": 58,
-   "executed_instructions": 51
+   "executed_instructions": 58
   },
   {
    "name": "zs_read_block",
@@ -332,7 +410,7 @@
    "bytes": 267,
    "sha256": "5455c0e78a9f7a2056d191739016eaf4c74d9a9ebb492cfd99a0b8a9787a146c",
    "instructions": 102,
-   "executed_instructions": 93
+   "executed_instructions": 102
   },
   {
    "name": "zs_send_sinit",
@@ -342,7 +420,7 @@
    "bytes": 129,
    "sha256": "fbf6b9ae3c9771d10ac3edb7f1c1d1a33f066645d143153d40166de350fcf971",
    "instructions": 57,
-   "executed_instructions": 33
+   "executed_instructions": 57
   },
   {
    "name": "zs_send_file",
@@ -352,7 +430,7 @@
    "bytes": 370,
    "sha256": "006fcdf9725fa96775d808c77f7959d374e828a3c18997f44a69859502950972",
    "instructions": 123,
-   "executed_instructions": 113
+   "executed_instructions": 123
   },
   {
    "name": "zs_send_data",
@@ -362,7 +440,7 @@
    "bytes": 868,
    "sha256": "e250897d8bcf143db3c9feca1616bc4e83746b020bc22e8a8f8b96e89bc64fdc",
    "instructions": 324,
-   "executed_instructions": 303
+   "executed_instructions": 324
   },
   {
    "name": "zs_handle_response",
@@ -372,7 +450,7 @@
    "bytes": 258,
    "sha256": "f809980d7f6d0b287c4966fe1b9dc8ad7a90509a231f1f834a101f03ddefd18f",
    "instructions": 80,
-   "executed_instructions": 64
+   "executed_instructions": 80
   },
   {
    "name": "zs_finish",
@@ -382,7 +460,7 @@
    "bytes": 56,
    "sha256": "818175a142fa1e22cc9d6f424809f3b072da34fcecabf1a0f30fe10fc2eb6782",
    "instructions": 27,
-   "executed_instructions": 24
+   "executed_instructions": 27
   },
   {
    "name": "zs_tally_batch",
@@ -462,7 +540,7 @@
    "bytes": 93,
    "sha256": "c2f1745e8ded0335f15bbb7b8ee98f7097a7f16f6b509196376236b4477f91c5",
    "instructions": 41,
-   "executed_instructions": 40
+   "executed_instructions": 41
   },
   {
    "name": "zr_init",
@@ -472,7 +550,7 @@
    "bytes": 279,
    "sha256": "b453c76b4d300308337b483899ee195d7c42f6acf0ef182ff7f3e9abbd27b859",
    "instructions": 100,
-   "executed_instructions": 90
+   "executed_instructions": 100
   },
   {
    "name": "zr_receive_files",
@@ -492,7 +570,7 @@
    "bytes": 688,
    "sha256": "2a6d9b511e2ec4ecff8a6f35e88a3544c7e7205b313e813fab1ac84cbed43704",
    "instructions": 247,
-   "executed_instructions": 220
+   "executed_instructions": 247
   },
   {
    "name": "zr_send_attention",
@@ -512,7 +590,7 @@
    "bytes": 154,
    "sha256": "3a67679e7b12da8fccf77a0c8b4ffe717003ed5db7feacaf62144b883a243534",
    "instructions": 65,
-   "executed_instructions": 63
+   "executed_instructions": 65
   },
   {
    "name": "zr_finish",
@@ -565,7 +643,7 @@
    "executed_instructions": 24
   }
  ],
- "executed_instructions": 2605,
+ "executed_instructions": 2896,
  "instructions": 2896,
  "sources": {
   "reconstruction/zmodem/common.asm": "55fadaebd941853e8ff491913cb6a16e3c0809b2a2851b155ece4ae0e1dddd9d",
@@ -576,8 +654,9 @@
   "src/aspect/long_arithmetic.asm": "6e47e9439ea53a30f5ca06d4d16a798ee619457360a613442b37e3fb5a8a00d7",
   "reconstruction/gaps/resident.asm": "a4a1d4a2f1ab35ac9316508ad59875765caca0f49d9deb3d2d1431158d44d14e",
   "standalone/zmodem_native.py": "fda59373ed792c5a4625459d7aeb0b4aca134a11bcbf3a381c7e9cdf763e0e49",
-  "standalone/zmodem_session.py": "87874b97552d8b0bbc43276014080a55d2209360829f408cf0e8002bb417ef5a",
-  "standalone/check_zmodem_native_sessions.py": "f43c380cd79e643b3f5e4f09323facd4ca1614010fc3a5443b5f8da75eeba383"
+  "standalone/zmodem_session.py": "9b7264f39e5a553ee21cfc9a714a6cfc4a2c1fe92b3c267d78f9a1a1c990bb47",
+  "standalone/zmodem_script.py": "56eb65d559d52242f21477bd196d2f8b178149fa347bc817382b7bb593634e0e",
+  "standalone/check_zmodem_native_sessions.py": "f6a549222383ea5e8334629774c05c83c10ede82ccde5ddce35af1e2fe336e5e"
  },
  "findings": [
   "The original sender and receiver complete batches with lrzsz in both directions, CRC-16 and CRC-32, with and without escaped control characters, and recover from line noise through ZRPOS.",
@@ -586,7 +665,14 @@
   "Send option 0 asks the receiver to protect existing files (ZMPROT), 3 to overwrite them (ZMCLOB) and 2 for crash recovery (ZCRESUM).",
   "Receive: an existing file is skipped (status 19) unless the existing-file option allows overwrite or resume; resume opens the file for append and asks for data from its length (status 22). A file larger than the free space is skipped with status 20; a short write ends the session with status 20.",
   "A silent line ends the send after 12 ZRQINIT headers and the receive after 5 ZRINIT headers.",
-  "Escape and carrier loss abort through longjmp to zm_transfer_entry, which closes the file, sends the cancel string and reports failure."
+  "Escape and carrier loss abort through longjmp to zm_transfer_entry, which closes the file, sends the cancel string and reports failure.",
+  "Sender failures that return instead of longjmp (CANs before ZRINIT, ZCAN as the first header, a refused attention string, a seek beyond the file) leave the send file open.",
+  "ZCRC: the count in the ZRPOS position selects crc32 of the first count-1 bytes; 0 or more than the file means the whole file.",
+  "The sender halves its block to 512 after repeated ZRPOS for one offset and counts only the first as an error; one lost ZACK to ZCRCW ends the session (status 21). ZSKIP mid-file closes the file twice; ZRINIT mid-file counts the file as sent. Its ZNAK after a bad ZEOF reply carries the old position.",
+  "After ZSINIT with ESCCTL the receiver drops unescaped control characters, beginning with the ZSINIT data itself.",
+  "An odd-length subpacket short of the declared end makes the receiver discard the next one and rewind. The length test also runs on the discarded packet, so an always-odd sender has every resent packet discarded until the retry count runs out (12 errors, status 0x80).",
+  "zm_start_timer means to move the start back 1200/baud ticks below 4800 baud, but its divide has the operands swapped (baud / -1200): nothing at 300 baud, one tick at 1200, two at 2400.",
+  "A failing close on receive shows status 3, counts an error and sets ZFERR as the next init frame, but the session fails before any ZRINIT carries it."
  ],
- "scope": "Overlays 29 and 30 and the session code of overlay 28 (entry, file estimate, progress, status and timer), from exact source with declared fixtures for DOS, C library, screen and UART services. Not covered: the interactive file prompt of zm_transfer_entry, ZCRC file comparison, the attention string, real DOS file and screen services, and a real UART."
+ "scope": "Overlays 29 and 30 and the session code of overlay 28 (entry, file estimate, progress, status and timer), from exact source with declared fixtures for DOS, C library, screen and UART services. Every instruction of these functions runs. Not covered: real DOS file and screen services and a real UART (the sessions run under emulation with fixtures)."
 }

@@ -130,7 +130,7 @@ rest are analyst names from the lifted code in `reconstruction/names/names.json`
 | `39ec` | 2 | `zs_receiver_flags` | Capability flags (ZF0) from the receiver's ZRINIT: CRC32, ESCCTL, full duplex. | analyst, high |
 | `39ee` | 2 | `zm_rx_timeout` | Byte/header receive timeout passed to the timed reader (100 normally, 600 while sending; roughly tenths of a second). | analyst, high |
 | `39f0` | 2 | `zr_init_frame_type` | Header type the receiver sends when (re)initialising: ZRINIT normally, ZSKIP after a refused file, ZFERR after write trouble. | analyst, medium |
-| `39f2` | 2 | `zs_attention_string` | Attention string offered to the receiver in ZSINIT; empty unless configured. | analyst, low |
+| `39f2` | 2 | `zs_attention_string` | Attention string offered to the receiver in ZSINIT; empty unless configured. | analyst, high |
 | `39f4` | 2 | `zm_data_buffer` | Pointer to the transfer data buffer used for send blocks and the ZFILE info block. | analyst, high |
 | `39f6` | 2 | `zr_data_buffer` | Pointer to the receive buffer for ZFILE info and data subpackets. | analyst, high |
 | `39f8` | 2 | `zr_attention_buffer` | Pointer to the buffer that stores the sender's attention string from ZSINIT. | analyst, high |

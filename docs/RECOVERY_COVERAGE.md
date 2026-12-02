@@ -70,7 +70,8 @@ lifted overlay on a CPU emulator, together with the exact resident code it
 calls, and `make test-zmodem-native` checks 24 functions against an independent
 model and the maintained codec. `make test-zmodem-sessions` then runs whole
 transfers of overlays 29 and 30, through overlay 28's session entry, against
-lrzsz, covering 39 more functions.
+lrzsz and a scripted ZMODEM peer, covering 39 more functions. Every instruction
+of those functions runs.
 
 ## The lifter
 

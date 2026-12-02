@@ -5949,8 +5949,8 @@
   },
   "28:e245": {
    "name": "zm_start_timer",
-   "summary": "Records the transfer start time and, below 4800 baud, biases it by a baud-dependent amount for the throughput figure.",
-   "confidence": "medium"
+   "summary": "Reads the BIOS tick count as the transfer start time. Below 4800 baud it adds baud / -1200 (the divide operands are swapped; 1200/baud ticks earlier was evidently meant).",
+   "confidence": "high"
   },
   "28:e28a": {
    "name": "zm_check_carrier",
@@ -6080,7 +6080,7 @@
   "30:e9d9": {
    "name": "zr_send_attention",
    "summary": "Transmits the sender's attention string, treating two special byte values as a break signal and a one-second pause.",
-   "confidence": "medium"
+   "confidence": "high"
   },
   "30:ea12": {
    "name": "zr_file_complete",
@@ -6894,7 +6894,7 @@
    "name": "zs_attention_string",
    "bytes": 2,
    "summary": "Attention string offered to the receiver in ZSINIT; empty unless configured.",
-   "confidence": "low"
+   "confidence": "high"
   },
   "39f4": {
    "name": "zm_data_buffer",
