@@ -36,6 +36,23 @@ def symbols():
  if not path.exists():return {}
  return {int(a,16):v['name'] for a,v in json.loads(path.read_text())['functions'].items()}
 
+def globals_():
+ """DS global spans (start, end, name) from reconstruction/symbols.json."""
+ path=ROOT/'reconstruction/symbols.json'
+ if not path.exists():return []
+ g=json.loads(path.read_text()).get('globals',{})
+ return sorted((int(a,16),int(a,16)+v['bytes'],v['name']) for a,v in g.items())
+
+def _name_globals(text,spans,used):
+ """Replace a direct DS operand [0xADDR] inside a known global with [name+k]."""
+ def sub(m):
+  x=int(m[1],16)
+  for a,e,n in spans:
+   if a<=x<e:
+    used[n]=a;return '[%s%s]'%(n,'+%d'%(x-a) if x>a else '')
+  return m[0]
+ return re.sub(r'\[(0x[0-9a-f]+)\]',sub,text)
+
 def image():
  data=ORIGINAL.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA,'wrong original';return data
 
@@ -122,7 +139,7 @@ def _assemble_one(at,text,work):
 def lift(where,start,end,**options):
  """Return (asm text, original bytes, stats). start/end are CS-relative addresses."""
  asm,blob,stats=_lift(where,start,end,**options)
- stats.pop('_body');stats.pop('_outside')
+ for k in ('_body','_outside','_labels','_globals'):stats.pop(k)
  return asm,blob,stats
 
 def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
@@ -220,6 +237,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
  for t in table_targets:labels[t]=names.get(t,'L_%04x'%t)
  for a,n in names.items():
   if start<=a<end:labels[a]=n
+ spans=globals_();used_globals={}
  outside={}
  for _,_,tgt in targets.values():
   if tgt not in labels:outside[tgt]=externals.get(tgt) or (known.get(tgt) if tgt<RESIDENT else None) or 'ext_%04x'%tgt
@@ -240,7 +258,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
    for i in range(0,len(raw),16):
     body.append('L_%04x: db %s'%(at+i,','.join('0x%02x'%b for b in raw[i:i+16])) if i==0 else '        db %s'%','.join('0x%02x'%b for b in raw[i:i+16]))
    continue
-  t=fixed.get(at,text)
+  t=_name_globals(fixed.get(at,text),spans,used_globals)
   if at in targets:
    op,width,tgt=targets[at]
    sym=labels.get(tgt) or outside.get(tgt)
@@ -257,6 +275,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   '; ext_XXXX are unnamed services outside this range.',
   'BITS 16','CPU 8086','ORG 0x%04x'%start]
  lines+=['%%define %s 0x%04x'%(n,a) for a,n in sorted(outside.items())]
+ lines+=['%%define %s 0x%04x ; DS global'%(n,a) for n,a in sorted(used_globals.items(),key=lambda x:x[1])]
  lines+=['%include "encodings.inc"','%include "lift.inc"','']+body
  asm='\n'.join(lines)+'\n'
  # whole-unit proof
@@ -273,7 +292,8 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   encoding_macros=len(fixed),rejected_rea_instructions=len(rejected),functions=len(entries),external_targets=len(outside),
   file_offset=fo+start-base,bytes=len(blob),sha256=hashlib.sha256(blob).hexdigest(),
   rea_function_evidence={'0x%04x'%a:e for a,e in sorted(entries.items())})
- stats['_body']=body;stats['_outside']=outside;stats['_labels']=labels
+ stats['_body']=body;stats['_outside']=outside;stats['_labels']=labels;stats['_globals']=used_globals
+ stats['named_global_operands']=sum(len(re.findall(r'\[[a-z]+_\w*(?:\+\d+)?\]',l)) for l in body)
  return asm,blob,stats
 
 def lift_sections(where,ranges,names=None,title=''):
@@ -286,10 +306,10 @@ def lift_sections(where,ranges,names=None,title=''):
   '; the flat output is the ranges concatenated. Calls between sections use labels;',
   '; ext_XXXX are unnamed services outside every range.',
   'BITS 16','CPU 8086']
- bodies=[];outside={};inside={};blobs=[];units=[];offset=0
+ bodies=[];outside={};inside={};used_globals={};blobs=[];units=[];offset=0
  for i,(start,end) in enumerate(ranges):
   _,blob,stats=_lift(where,start,end,names=names)
-  outside.update(stats.pop('_outside'));body=stats.pop('_body');inside.update(stats.pop('_labels'))
+  outside.update(stats.pop('_outside'));body=stats.pop('_body');inside.update(stats.pop('_labels'));used_globals.update(stats.pop('_globals'))
   bodies+=['','SECTION r%04x start=%d vstart=0x%04x'%(start,offset,start)]+body
   offset+=len(blob);blobs.append(blob);units.append(dict(start=start,end=end,**stats))
  # a service lifted as a label in another section is referenced by that label
@@ -297,6 +317,7 @@ def lift_sections(where,ranges,names=None,title=''):
  clash={n for a,n in outside.items()}&set(inside.values())
  assert not clash,'names used for two addresses: %s'%sorted(clash)
  lines+=['%%define %s 0x%04x'%(n,a) for a,n in sorted(outside.items())]
+ lines+=['%%define %s 0x%04x ; DS global'%(n,a) for n,a in sorted(used_globals.items(),key=lambda x:x[1])]
  lines+=['%include "encodings.inc"','%include "lift.inc"']+bodies
  asm='\n'.join(lines)+'\n'
  with tempfile.TemporaryDirectory(prefix='lift-') as d:

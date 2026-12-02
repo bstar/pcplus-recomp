@@ -63,6 +63,7 @@ CPU 8086
 %define ext_e0f1 0xe0f1
 %define ext_e129 0xe129
 %define ext_e199 0xe199
+%define transfer_protocol 0x3996 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -1189,7 +1190,7 @@ L_e467: mov word [0x397a],0x27
 L_e46d: mov ax,0x2e48
 L_e470: push ax
 L_e471: call local_window_keyboard_select
-L_e474: mov bx,[0x3996]
+L_e474: mov bx,[transfer_protocol]
 L_e478: shl bx,1
 L_e47a: push word [bx+0x2d82]
 L_e47e: push word [0x25a6]
@@ -1252,7 +1253,7 @@ L_e4f8: dec al
 L_e4fa: jz short L_e55c
 L_e4fc: call sound_beep
 L_e4ff: jmp short L_e490
-L_e501: mov si,[0x3996]
+L_e501: mov si,[transfer_protocol]
 L_e505: jmp short L_e564
 L_e507: mov si,0xffff
 L_e50a: jmp short L_e564

@@ -175,6 +175,8 @@ CPU 8086
 %define ext_cf33 0xcf33
 %define ext_cf3f 0xcf3f
 %define ext_cf4b 0xcf4b
+%define transfer_flow_gate 0x1d1e ; DS global
+%define transfer_protocol 0x3996 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -487,7 +489,7 @@ L_0e21: add sp,0x2
 L_0e24: mov_load si,ax
 L_0e26: cmp si,0xffffffffffffffff
 L_0e29: jz short L_0e3b
-L_0e2b: mov [0x3996],si
+L_0e2b: mov [transfer_protocol],si
 L_0e2f: or_load di,di
 L_0e31: jz short L_0e38
 L_0e33: call ext_3ce0
@@ -1144,7 +1146,7 @@ L_3a64: or_load ax,ax
 L_3a66: jz short L_3a6d
 L_3a68: mov ax,0x1
 L_3a6b: jmp short L_3ab8
-L_3a6d: mov bx,[0x3996]
+L_3a6d: mov bx,[transfer_protocol]
 L_3a71: shl bx,1
 L_3a73: push word [bx+0x2d82]
 L_3a77: call ext_bbbf
@@ -1284,7 +1286,7 @@ L_3baa: pop bp
 L_3bab: ret
 
 fn_3bac:
-        mov ax,[0x3996]
+        mov ax,[transfer_protocol]
 L_3baf: dec ax
 L_3bb0: cmp ax,strict word 0x11
 L_3bb3: jna short L_3bb8
@@ -1439,7 +1441,7 @@ L_3cde: pop bp
 L_3cdf: ret
 
 fn_3ce0:
-        mov ax,[0x3996]
+        mov ax,[transfer_protocol]
 L_3ce3: dec ax
 L_3ce4: cmp ax,strict word 0x11
 L_3ce7: jna short L_3cec
@@ -1641,7 +1643,7 @@ L_40fc: mov ax,[0x206a]
 L_40ff: mov [0x7a52],ax
 L_4102: mov ax,[0x1d1c]
 L_4105: mov [0x3354],ax
-L_4108: mov ax,[0x1d1e]
+L_4108: mov ax,[transfer_flow_gate]
 L_410b: mov [0x3356],ax
 L_410e: mov ax,[0x1d22]
 L_4111: mov [0x9016],ax
@@ -2361,7 +2363,7 @@ L_54a2: mov cx,0x6
 L_54a5: imul cx
 L_54a7: mov_load bx,ax
 L_54a9: mov ax,[bx+0x4ddc]
-L_54ad: mov [0x3996],ax
+L_54ad: mov [transfer_protocol],ax
 L_54b0: push word [bp+0x4]
 L_54b3: call word near [bx+0x4dda]
 L_54b7: mov [0x203e],si
@@ -2656,7 +2658,7 @@ L_597a: pop bx
 L_597b: or_load ax,ax
 L_597d: jnz short L_5982
 L_597f: jmp near L_5a4f
-L_5982: mov si,[0x3996]
+L_5982: mov si,[transfer_protocol]
 L_5986: cmp si,0x6
 L_5989: jnz short L_5999
 L_598b: mov ax,0x2
@@ -2767,7 +2769,7 @@ L_5a67: pop bx
 L_5a68: or_load ax,ax
 L_5a6a: jnz short L_5a6f
 L_5a6c: jmp near L_5b4e
-L_5a6f: mov si,[0x3996]
+L_5a6f: mov si,[transfer_protocol]
 L_5a73: cmp si,0x6
 L_5a76: jnz short L_5a85
 L_5a78: mov ax,0x1

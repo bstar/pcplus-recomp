@@ -28,6 +28,15 @@ ORG 0xf0e0
 %define ext_e498 0xe498
 %define ext_ee10 0xee10
 %define ext_f0d4 0xf0d4
+%define transfer_flow_gate 0x1d1e ; DS global
+%define transfer_buffer 0x39c0 ; DS global
+%define transfer_received_bytes 0x8ffa ; DS global
+%define transfer_declared_length 0x9006 ; DS global
+%define transfer_session_bytes 0xcb2c ; DS global
+%define transfer_file 0xcbaa ; DS global
+%define transfer_block_number 0xcc9a ; DS global
+%define transfer_buffer_used 0xcd34 ; DS global
+%define transfer_accepted_count 0xcd80 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -49,8 +58,8 @@ L_f0f8: mov_load ax,di
 L_f0fa: cwd
 L_f0fb: mov cl,0x7
 L_f0fd: call ext_9ab4
-L_f100: mov [0x9006],ax
-L_f103: mov [0x9008],dx
+L_f100: mov [transfer_declared_length],ax
+L_f103: mov [transfer_declared_length+2],dx
 L_f107: sub_load ax,ax
 L_f109: push ax
 L_f10a: call ext_ee10
@@ -69,7 +78,7 @@ L_f124: mov ax,0xf
 L_f127: push ax
 L_f128: call ext_e498
 L_f12b: pop bx
-L_f12c: push word [0xcbaa]
+L_f12c: push word [transfer_file]
 L_f130: call crt_fclose
 L_f133: pop bx
 L_f134: sub_load ax,ax
@@ -102,7 +111,7 @@ L_f16d: push ax
 L_f16e: call crt_longjmp
 L_f171: pop bx
 L_f172: pop bx
-L_f173: mov si,[0xcd34]
+L_f173: mov si,[transfer_buffer_used]
 L_f177: mov word [bp-0x2],0x0
 L_f17c: call keyboard_escape_pressed
 L_f17f: or_load ax,ax
@@ -119,51 +128,51 @@ L_f193: push ax
 L_f194: call uart_available
 L_f197: mov [bp-0x4],ax
 L_f19a: mov al,[bp-0x4]
-L_f19d: mov bx,[0x39c0]
+L_f19d: mov bx,[transfer_buffer]
 L_f1a1: mov [bx+si],al
 L_f1a3: inc si
 L_f1a4: inc word [bp-0x2]
 L_f1a7: cmp word [bp-0x2],0x80
 L_f1ac: jl short L_f17c
 L_f1ae: mov di,[bp-0x8]
-L_f1b1: inc word [0xcd80]
-L_f1b5: inc word [0xcc9a]
-L_f1b9: add word [0xcd34],0x80
-L_f1bf: add word [0x8ffa],0x80
-L_f1c5: adc word [0x8ffc],0x0
-L_f1ca: add word [0xcb2c],0x80
-L_f1d0: adc word [0xcb2e],0x0
+L_f1b1: inc word [transfer_accepted_count]
+L_f1b5: inc word [transfer_block_number]
+L_f1b9: add word [transfer_buffer_used],0x80
+L_f1bf: add word [transfer_received_bytes],0x80
+L_f1c5: adc word [transfer_received_bytes+2],0x0
+L_f1ca: add word [transfer_session_bytes],0x80
+L_f1d0: adc word [transfer_session_bytes+2],0x0
 L_f1d5: call ext_e322
-L_f1d8: cmp word [0xcd34],0x2800
+L_f1d8: cmp word [transfer_buffer_used],0x2800
 L_f1de: jz short L_f1e3
 L_f1e0: jmp near L_f139
-L_f1e3: mov ax,[0x8ffa]
-L_f1e6: mov dx,[0x8ffc]
-L_f1ea: cmp [0x9008],dx
+L_f1e3: mov ax,[transfer_received_bytes]
+L_f1e6: mov dx,[transfer_received_bytes+2]
+L_f1ea: cmp [transfer_declared_length+2],dx
 L_f1ee: jnl short L_f1f3
 L_f1f0: jmp near L_f139
 L_f1f3: jg short L_f1fe
-L_f1f5: cmp [0x9006],ax
+L_f1f5: cmp [transfer_declared_length],ax
 L_f1f9: ja short L_f1fe
 L_f1fb: jmp near L_f139
-L_f1fe: mov word [0xcd34],0x0
-L_f204: cmp word [0x1d1e],0x0
+L_f1fe: mov word [transfer_buffer_used],0x0
+L_f204: cmp word [transfer_flow_gate],0x0
 L_f209: jz short L_f212
 L_f20b: sub_load ax,ax
 L_f20d: push ax
 L_f20e: call ext_abfa
 L_f211: pop bx
-L_f212: push word [0xcbaa]
+L_f212: push word [transfer_file]
 L_f216: mov ax,0x1
 L_f219: push ax
 L_f21a: mov cx,0x2800
 L_f21d: push cx
-L_f21e: push word [0x39c0]
+L_f21e: push word [transfer_buffer]
 L_f222: call crt_fwrite
 L_f225: add sp,0x8
 L_f228: cmp ax,strict word 0x1
 L_f22b: jc short L_f242
-L_f22d: cmp word [0x1d1e],0x0
+L_f22d: cmp word [transfer_flow_gate],0x0
 L_f232: jnz short L_f237
 L_f234: jmp near L_f139
 L_f237: mov ax,0x1
@@ -171,7 +180,7 @@ L_f23a: push ax
 L_f23b: call ext_abfa
 L_f23e: pop bx
 L_f23f: jmp near L_f139
-L_f242: cmp word [0x1d1e],0x0
+L_f242: cmp word [transfer_flow_gate],0x0
 L_f247: jz short L_f251
 L_f249: mov ax,0x1
 L_f24c: push ax
@@ -181,31 +190,31 @@ L_f251: mov ax,0x3
 L_f254: push ax
 L_f255: call ext_e498
 L_f258: pop bx
-L_f259: push word [0xcbaa]
+L_f259: push word [transfer_file]
 L_f25d: call crt_fclose
 L_f260: pop bx
 L_f261: call ext_379e
 L_f264: jmp near L_f134
-L_f267: cmp word [0x1d1e],0x0
+L_f267: cmp word [transfer_flow_gate],0x0
 L_f26c: jz short L_f275
 L_f26e: sub_load ax,ax
 L_f270: push ax
 L_f271: call ext_abfa
 L_f274: pop bx
-L_f275: push word [0xcbaa]
+L_f275: push word [transfer_file]
 L_f279: mov ax,0x1
 L_f27c: push ax
-L_f27d: push word [0xcd34]
-L_f281: push word [0x39c0]
+L_f27d: push word [transfer_buffer_used]
+L_f281: push word [transfer_buffer]
 L_f285: call crt_fwrite
 L_f288: add sp,0x8
-L_f28b: cmp word [0x1d1e],0x0
+L_f28b: cmp word [transfer_flow_gate],0x0
 L_f290: jz short L_f29a
 L_f292: mov ax,0x1
 L_f295: push ax
 L_f296: call ext_abfa
 L_f299: pop bx
-L_f29a: push word [0xcbaa]
+L_f29a: push word [transfer_file]
 L_f29e: call crt_fclose
 L_f2a1: pop bx
 L_f2a2: mov word [0xd124],0x0
@@ -234,15 +243,15 @@ L_f2cc: mov ax,0x2800
 L_f2cf: push ax
 L_f2d0: sub_load cx,cx
 L_f2d2: push cx
-L_f2d3: push word [0x39c0]
+L_f2d3: push word [transfer_buffer]
 L_f2d7: call aspect_string_fill
 L_f2da: add sp,0x6
-L_f2dd: push word [0xcbaa]
+L_f2dd: push word [transfer_file]
 L_f2e1: mov ax,0x2800
 L_f2e4: push ax
 L_f2e5: mov ax,0x1
 L_f2e8: push ax
-L_f2e9: push word [0x39c0]
+L_f2e9: push word [transfer_buffer]
 L_f2ed: call crt_fread
 L_f2f0: add sp,0x8
 L_f2f3: mov_load si,ax
@@ -252,7 +261,7 @@ L_f2f9: jmp near L_f3b5
 L_f2fc: or_load si,si
 L_f2fe: jnl short L_f303
 L_f300: jmp near L_f3a1
-L_f303: mov word [0xcd34],0x0
+L_f303: mov word [transfer_buffer_used],0x0
 L_f309: call keyboard_escape_pressed
 L_f30c: or_load ax,ax
 L_f30e: jz short L_f31d
@@ -277,20 +286,20 @@ L_f331: call uart_clear_receive_buffer
 L_f334: mov ax,0x55
 L_f337: push ax
 L_f338: call uart_transmit_byte
-L_f33b: mov ax,[0x39c0]
-L_f33e: add ax,[0xcd34]
+L_f33b: mov ax,[transfer_buffer]
+L_f33e: add ax,[transfer_buffer_used]
 L_f342: push ax
 L_f343: mov ax,0x80
 L_f346: push ax
 L_f347: call ext_ab92
-L_f34a: inc word [0xcd80]
-L_f34e: add word [0xcd34],0x80
-L_f354: add word [0x8ffa],0x80
-L_f35a: adc word [0x8ffc],0x0
-L_f35f: add word [0xcb2c],0x80
-L_f365: adc word [0xcb2e],0x0
+L_f34a: inc word [transfer_accepted_count]
+L_f34e: add word [transfer_buffer_used],0x80
+L_f354: add word [transfer_received_bytes],0x80
+L_f35a: adc word [transfer_received_bytes+2],0x0
+L_f35f: add word [transfer_session_bytes],0x80
+L_f365: adc word [transfer_session_bytes+2],0x0
 L_f36a: call ext_e322
-L_f36d: inc word [0xcc9a]
+L_f36d: inc word [transfer_block_number]
 L_f371: cmp word [0x8e20],0x0
 L_f376: jz short L_f395
 L_f378: call uart_receive_byte
@@ -306,7 +315,7 @@ L_f38f: push ax
 L_f390: call crt_longjmp
 L_f393: pop bx
 L_f394: pop bx
-L_f395: cmp [0xcd34],si
+L_f395: cmp [transfer_buffer_used],si
 L_f399: jnc short L_f39e
 L_f39b: jmp near L_f309
 L_f39e: jmp near L_f2cc
@@ -314,12 +323,12 @@ L_f3a1: mov ax,0x4
 L_f3a4: push ax
 L_f3a5: call ext_e498
 L_f3a8: pop bx
-L_f3a9: push word [0xcbaa]
+L_f3a9: push word [transfer_file]
 L_f3ad: call crt_fclose
 L_f3b0: pop bx
 L_f3b1: sub_load ax,ax
 L_f3b3: jmp short L_f3c6
-L_f3b5: push word [0xcbaa]
+L_f3b5: push word [transfer_file]
 L_f3b9: call crt_fclose
 L_f3bc: pop bx
 L_f3bd: mov word [0xd124],0x0

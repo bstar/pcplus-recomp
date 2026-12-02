@@ -66,7 +66,10 @@ other verified range.
   `reconstruction/symbols.json` (313 so far, including the C runtime as
   `crt_*`). Lifted code uses them for labels and for calls out of a range, so
   the lifts read `call uart_transmit_byte` rather than `call ext_ab0b`. Calls
-  between sections of one gap file use labels.
+  between sections of one gap file use labels. The same file lists DS globals
+  whose roles the transfer and ZMODEM documents establish (29 so far, such as
+  `transfer_file`, `zr_position`, `zm_rx_header`), and lifted code names
+  direct operands inside them: `push word [transfer_file]`.
 - **Proof.** Every unit is assembled whole and compared with the original.
   Each `recover.py --check` repeats that comparison for the committed sources.
 

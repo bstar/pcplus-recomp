@@ -43,6 +43,40 @@ CRT={0x8268:'strcpy',0x82b6:'sprintf',0x8318:'fclose',0x83c6:'strrchr',0x841a:'f
  0x8e88:'fputs',0x8ed8:'ftell',0x9048:'setjmp',0x9065:'longjmp',0x9086:'unlink',0x9128:'strupr',
  0x93de:'strcmpi',0x984e:'atoi',0x9be8:'strlwr',0x9c06:'strncmp'}
 
+# DS globals: (address, bytes, name, document that establishes the role).
+# Lifted code names direct [addr] operands inside these spans (name+k).
+GLOBALS=[
+ (0x3996,2,'transfer_protocol','docs/TRANSFER_SESSION.md'),
+ (0x39c0,2,'transfer_buffer','docs/TRANSFER_SESSION.md'),
+ (0xcd34,2,'transfer_buffer_used','docs/TRANSFER_SESSION.md'),
+ (0xcc9a,2,'transfer_block_number','docs/TRANSFER_SESSION.md'),
+ (0xcd80,2,'transfer_accepted_count','docs/TRANSFER_SESSION.md'),
+ (0xcd8a,2,'transfer_error_count','docs/TRANSFER_SESSION.md'),
+ (0x8ffa,4,'transfer_received_bytes','docs/TRANSFER_SESSION.md'),
+ (0xcb2c,4,'transfer_session_bytes','docs/TRANSFER_SESSION.md'),
+ (0x9006,4,'transfer_declared_length','docs/TRANSFER_SESSION.md'),
+ (0xcbaa,2,'transfer_file','docs/TRANSFER_SESSION.md'),
+ (0xcd94,10,'transfer_abort_context','docs/TRANSFER_SESSION.md'),
+ (0xcdcc,2,'transfer_streaming','docs/TRANSFER_SESSION.md'),
+ (0xce06,4,'transfer_start_time','docs/TRANSFER_SESSION.md'),
+ (0x905a,4,'transfer_rate','docs/TRANSFER_SESSION.md'),
+ (0x1d1e,2,'transfer_flow_gate','docs/TRANSFER_SESSION.md'),
+ (0x8fea,2,'zm_tx_frame_mode','docs/ZMODEM_NATIVE.md'),
+ (0x8ff2,2,'zm_tx_crc32','docs/ZMODEM_NATIVE.md'),
+ (0xd112,2,'zm_rx_frame_type','docs/ZMODEM_NATIVE.md'),
+ (0x9000,2,'zm_rx_crc32','docs/ZMODEM_NATIVE.md'),
+ (0xd006,2,'zm_escape_controls','docs/ZMODEM_NATIVE.md'),
+ (0x9002,2,'zm_last_sent','docs/ZMODEM_NATIVE.md'),
+ (0xcd26,4,'zm_rx_header','docs/ZMODEM_NATIVE.md'),
+ (0xcd2e,4,'zm_tx_header','docs/ZMODEM_NATIVE.md'),
+ (0xcb60,4,'zs_position','docs/ZMODEM_NATIVE.md'),
+ (0x904e,4,'zs_acked_position','docs/ZMODEM_NATIVE.md'),
+ (0x9052,4,'zr_position','docs/ZMODEM_NATIVE.md'),
+ (0xd11a,2,'zr_payload_count','docs/ZMODEM_NATIVE.md'),
+ (0x905e,4,'zr_file_size','docs/ZMODEM_NATIVE.md'),
+ (0xcb64,4,'zr_file_mtime','docs/ZMODEM_NATIVE.md'),
+]
+
 def entries():
  out=set()
  for p in (ROOT/'analysis/pcplus-main/functions').glob('*-asm.json'):
@@ -85,6 +119,9 @@ def main():
   table['%04x'%a]=dict(name=name,aliases=ranked[1:],docs=sorted(docs[a]))
  OUT.write_text(json.dumps(dict(
   scope='Resident function names cited by feature documents, keyed by CS-relative address. Analyst annotations, not original symbols.',
-  functions=table),indent=1)+'\n')
+  functions=table,
+  globals={'%04x'%a:dict(name=n,bytes=b,docs=[d]) for a,b,n,d in sorted(GLOBALS)}),indent=1)+'\n')
+ spans=sorted((a,a+b) for a,b,_,_ in GLOBALS)
+ assert all(x[1]<=y[0] for x,y in zip(spans,spans[1:])),'overlapping globals'
  print('%d resident function names (%d with aliases)'%(len(table),sum(1 for v in table.values() if v['aliases'])))
 if __name__=='__main__':main()

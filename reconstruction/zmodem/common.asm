@@ -51,6 +51,24 @@ ORG 0xd0d0
 %define uart_clear_receive_buffer 0xabca
 %define ext_d0b3 0xd0b3
 %define ext_d0bf 0xd0bf
+%define zm_tx_frame_mode 0x8fea ; DS global
+%define zm_tx_crc32 0x8ff2 ; DS global
+%define transfer_received_bytes 0x8ffa ; DS global
+%define zm_rx_crc32 0x9000 ; DS global
+%define zm_last_sent 0x9002 ; DS global
+%define transfer_declared_length 0x9006 ; DS global
+%define zs_acked_position 0x904e ; DS global
+%define zr_position 0x9052 ; DS global
+%define zr_file_size 0x905e ; DS global
+%define zs_position 0xcb60 ; DS global
+%define zr_file_mtime 0xcb64 ; DS global
+%define transfer_file 0xcbaa ; DS global
+%define zm_tx_header 0xcd2e ; DS global
+%define transfer_error_count 0xcd8a ; DS global
+%define transfer_start_time 0xce06 ; DS global
+%define zm_escape_controls 0xd006 ; DS global
+%define zm_rx_frame_type 0xd112 ; DS global
+%define zr_payload_count 0xd11a ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -72,8 +90,8 @@ L_d0ef: mov [0xd000],ax
 L_d0f2: mov [0xcffc],ax
 L_d0f5: mov [0xcf3a],ax
 L_d0f8: mov [0xcee8],ax
-L_d0fb: mov [0xd11a],ax
-L_d0fe: mov [0xd006],ax
+L_d0fb: mov [zr_payload_count],ax
+L_d0fe: mov [zm_escape_controls],ax
 L_d101: mov [0xcb5a],ax
 L_d104: mov [0xcb58],ax
 L_d107: mov [0xcb52],ax
@@ -82,16 +100,16 @@ L_d10d: mov [0xcb38],ax
 L_d110: mov [0xcb36],ax
 L_d113: mov [0xcb34],ax
 L_d116: mov [0xcb32],ax
-L_d119: mov [0x9060],ax
-L_d11c: mov [0x905e],ax
-L_d11f: mov [0x9054],ax
-L_d122: mov [0x9052],ax
-L_d125: mov [0x9050],ax
-L_d128: mov [0x904e],ax
-L_d12b: mov [0xcb66],ax
-L_d12e: mov [0xcb64],ax
-L_d131: mov [0xcb62],ax
-L_d134: mov [0xcb60],ax
+L_d119: mov [zr_file_size+2],ax
+L_d11c: mov [zr_file_size],ax
+L_d11f: mov [zr_position+2],ax
+L_d122: mov [zr_position],ax
+L_d125: mov [zs_acked_position+2],ax
+L_d128: mov [zs_acked_position],ax
+L_d12b: mov [zr_file_mtime+2],ax
+L_d12e: mov [zr_file_mtime],ax
+L_d131: mov [zs_position+2],ax
+L_d134: mov [zs_position],ax
 L_d137: mov word [0x39f0],0x1
 L_d13d: mov word [0x39e8],0x400
 L_d143: mov [0x9042],ax
@@ -241,11 +259,11 @@ L_d295: mov [bp-0x8],dx
 L_d298: call fn_d331
 L_d29b: call cursor_shape_hide
 L_d29e: sub_load ax,ax
-L_d2a0: mov [0x8ffc],ax
-L_d2a3: mov [0x8ffa],ax
-L_d2a6: mov [0x9008],ax
-L_d2a9: mov [0x9006],ax
-L_d2ac: mov [0xcd8a],ax
+L_d2a0: mov [transfer_received_bytes+2],ax
+L_d2a3: mov [transfer_received_bytes],ax
+L_d2a6: mov [transfer_declared_length+2],ax
+L_d2a9: mov [transfer_declared_length],ax
+L_d2ac: mov [transfer_error_count],ax
 L_d2af: mov [0xcd76],ax
 L_d2b2: mov [0xcd3a],ax
 L_d2b5: mov ax,0xcd94
@@ -254,9 +272,9 @@ L_d2b9: call crt_setjmp
 L_d2bc: pop bx
 L_d2bd: or_load ax,ax
 L_d2bf: jz short L_d2d8
-L_d2c1: cmp word [0xcbaa],0x0
+L_d2c1: cmp word [transfer_file],0x0
 L_d2c6: jz short L_d2d0
-L_d2c8: push word [0xcbaa]
+L_d2c8: push word [transfer_file]
 L_d2cc: call crt_fclose
 L_d2cf: pop bx
 L_d2d0: call fn_d675
@@ -315,22 +333,22 @@ fn_d347:
 L_d348: mov_load bp,sp
 L_d34a: push di
 L_d34b: push si
-L_d34c: mov word [0xcd8a],0x0
+L_d34c: mov word [transfer_error_count],0x0
 L_d352: cmp word [bp+0x4],0x0
 L_d356: jz short L_d368
-L_d358: mov bx,[0xcbaa]
+L_d358: mov bx,[transfer_file]
 L_d35c: mov al,[bx+0x7]
 L_d35f: sub_load ah,ah
 L_d361: push ax
 L_d362: call ext_9580
 L_d365: pop bx
 L_d366: jmp short L_d36f
-L_d368: mov ax,[0x905e]
-L_d36b: mov dx,[0x9060]
+L_d368: mov ax,[zr_file_size]
+L_d36b: mov dx,[zr_file_size+2]
 L_d36f: mov [0x900e],ax
 L_d372: mov [0x9010],dx
-L_d376: mov [0x9006],ax
-L_d379: mov [0x9008],dx
+L_d376: mov [transfer_declared_length],ax
+L_d379: mov [transfer_declared_length+2],dx
 L_d37d: mov ax,0x400
 L_d380: cwd
 L_d381: push dx
@@ -376,8 +394,8 @@ L_d3db: push word [bx+0x3270]
 L_d3df: call native_long_divide_value
 L_d3e2: push dx
 L_d3e3: push ax
-L_d3e4: push word [0x9008]
-L_d3e8: push word [0x9006]
+L_d3e4: push word [transfer_declared_length+2]
+L_d3e8: push word [transfer_declared_length]
 L_d3ec: call native_long_divide_value
 L_d3ef: push dx
 L_d3f0: push ax
@@ -404,8 +422,8 @@ L_d419: jnz short L_d425
 L_d41b: or_load ax,ax
 L_d41d: jnz short L_d425
 L_d41f: mov word [0xcb54],0x1
-L_d425: push word [0x9008]
-L_d429: push word [0x9006]
+L_d425: push word [transfer_declared_length+2]
+L_d429: push word [transfer_declared_length]
 L_d42d: mov ax,0x79b0
 L_d430: push ax
 L_d431: push word [0x1f76]
@@ -466,19 +484,19 @@ L_d4a6: push di
 L_d4a7: push si
 L_d4a8: mov ax,[bp+0x4]
 L_d4ab: mov dx,[bp+0x6]
-L_d4ae: mov [0x8ffa],ax
-L_d4b1: mov [0x8ffc],dx
-L_d4b5: mov ax,[0x9008]
-L_d4b8: or ax,[0x9006]
+L_d4ae: mov [transfer_received_bytes],ax
+L_d4b1: mov [transfer_received_bytes+2],dx
+L_d4b5: mov ax,[transfer_declared_length+2]
+L_d4b8: or ax,[transfer_declared_length]
 L_d4bc: jz short L_d539
-L_d4be: push word [0x9008]
-L_d4c2: push word [0x9006]
+L_d4be: push word [transfer_declared_length+2]
+L_d4c2: push word [transfer_declared_length]
 L_d4c6: mov ax,0x64
 L_d4c9: cwd
 L_d4ca: push dx
 L_d4cb: push ax
-L_d4cc: push word [0x8ffc]
-L_d4d0: push word [0x8ffa]
+L_d4cc: push word [transfer_received_bytes+2]
+L_d4d0: push word [transfer_received_bytes]
 L_d4d4: call native_long_multiply_value
 L_d4d7: push dx
 L_d4d8: push ax
@@ -520,8 +538,8 @@ L_d52f: mov al,0xdb
 L_d531: push ax
 L_d532: push word [0x1f76]
 L_d536: call ext_7d14
-L_d539: push word [0x8ffc]
-L_d53d: push word [0x8ffa]
+L_d539: push word [transfer_received_bytes+2]
+L_d53d: push word [transfer_received_bytes]
 L_d541: mov ax,0x79c5
 L_d544: push ax
 L_d545: push word [0x1f76]
@@ -529,7 +547,7 @@ L_d549: mov ax,0xd3e
 L_d54c: push ax
 L_d54d: call ui_printf
 L_d550: add sp,0xa
-L_d553: push word [0xcd8a]
+L_d553: push word [transfer_error_count]
 L_d557: mov ax,0x79cb
 L_d55a: push ax
 L_d55b: push word [0x1f76]
@@ -540,12 +558,12 @@ L_d566: add sp,0x8
 L_d569: call ext_77fe
 L_d56c: mov [0xce30],ax
 L_d56f: mov [0xce32],dx
-L_d573: sub ax,[0xce06]
-L_d577: sbb dx,[0xce08]
+L_d573: sub ax,[transfer_start_time]
+L_d577: sbb dx,[transfer_start_time+2]
 L_d57b: mov [0xce36],ax
 L_d57e: mov [0xce38],dx
-L_d582: mov ax,[0xce06]
-L_d585: mov dx,[0xce08]
+L_d582: mov ax,[transfer_start_time]
+L_d585: mov dx,[transfer_start_time+2]
 L_d589: cmp [0xce32],dx
 L_d58d: jg short L_d5b3
 L_d58f: jl short L_d597
@@ -553,8 +571,8 @@ L_d591: cmp [0xce30],ax
 L_d595: jnc short L_d5b3
 L_d597: mov ax,[0xce30]
 L_d59a: mov dx,[0xce32]
-L_d59e: sub ax,[0xce06]
-L_d5a2: sbb dx,[0xce08]
+L_d59e: sub ax,[transfer_start_time]
+L_d5a2: sbb dx,[transfer_start_time+2]
 L_d5a6: add ax,0xb0
 L_d5a9: adc dx,0x18
 L_d5ac: mov [0xce36],ax
@@ -625,11 +643,11 @@ L_d63c: cmp si,0xf
 L_d63f: jz short L_d65d
 L_d641: cmp word [0x9014],0x1
 L_d646: jnz short L_d651
-L_d648: mov ax,[0xcb60]
-L_d64b: mov dx,[0xcb62]
+L_d648: mov ax,[zs_position]
+L_d64b: mov dx,[zs_position+2]
 L_d64f: jmp short L_d658
-L_d651: mov ax,[0x9052]
-L_d654: mov dx,[0x9054]
+L_d651: mov ax,[zr_position]
+L_d654: mov dx,[zr_position+2]
 L_d658: push dx
 L_d659: push ax
 L_d65a: call fn_d4a0
@@ -680,8 +698,8 @@ L_d6b4: call uart_transmit_byte
 L_d6b7: mov ax,0x18
 L_d6ba: push ax
 L_d6bb: call uart_transmit_byte
-L_d6be: mov ax,[0x8fea]
-L_d6c1: mov [0x8ff2],ax
+L_d6be: mov ax,[zm_tx_frame_mode]
+L_d6c1: mov [zm_tx_crc32],ax
 L_d6c4: or_load ax,ax
 L_d6c6: jz short L_d6d3
 L_d6c8: push word [bp+0x4]
@@ -806,7 +824,7 @@ L_d7c4: push ax
 L_d7c5: call uart_transmit_byte
 L_d7c8: push word [bp+0x6]
 L_d7cb: call fn_df67
-L_d7ce: mov word [0x8ff2],0x0
+L_d7ce: mov word [zm_tx_crc32],0x0
 L_d7d4: push word [bp+0x6]
 L_d7d7: sub_load ax,ax
 L_d7d9: push ax
@@ -861,7 +879,7 @@ zm_send_data:
         push bp
 L_d842: mov_load bp,sp
 L_d844: sub sp,0x2
-L_d847: cmp word [0x8ff2],0x0
+L_d847: cmp word [zm_tx_crc32],0x0
 L_d84c: jz short L_d85d
 L_d84e: push word [bp+0x8]
 L_d851: push word [bp+0x6]
@@ -946,7 +964,7 @@ L_d909: sub_load ah,ah
 L_d90b: mov_load si,ax
 L_d90d: test si,0x60
 L_d911: jz short L_d91d
-L_d913: mov [0x9002],si
+L_d913: mov [zm_last_sent],si
 L_d917: push si
 L_d918: call uart_transmit_byte
 L_d91b: jmp short L_d921
@@ -1016,13 +1034,13 @@ L_d9a7: mov_load bp,sp
 L_d9a9: sub sp,0x8
 L_d9ac: push di
 L_d9ad: push si
-L_d9ae: cmp word [0xd112],0x43
+L_d9ae: cmp word [zm_rx_frame_type],0x43
 L_d9b3: jnz short L_d9c1
 L_d9b5: push word [bp+0x6]
 L_d9b8: push word [bp+0x4]
 L_d9bb: call zm_recv_data32
 L_d9be: jmp near L_da90
-L_d9c1: mov word [0xd11a],0x0
+L_d9c1: mov word [zr_payload_count],0x0
 L_d9c7: mov word [bp-0x4],0x0
 L_d9cc: mov si,[bp+0x6]
 L_d9cf: mov ax,[bp+0x4]
@@ -1054,7 +1072,7 @@ L_da0b: sub ax,strict word 0x50
 L_da0e: jl short L_da15
 L_da10: sub ax,strict word 0x3
 L_da13: jng short L_da1e
-L_da15: inc word [0xcd8a]
+L_da15: inc word [transfer_error_count]
 L_da19: mov ax,0x6
 L_da1c: jmp short L_da5d
 L_da1e: mov [bp-0x6],si
@@ -1083,7 +1101,7 @@ L_da4e: mov_load di,ax
 L_da50: or_load di,di
 L_da52: jz short L_da71
 L_da54: jmp short L_da82
-L_da56: inc word [0xcd8a]
+L_da56: inc word [transfer_error_count]
 L_da5a: mov ax,0x1
 L_da5d: push ax
 L_da5e: call fn_d617
@@ -1097,10 +1115,10 @@ L_da6f: jmp short L_da90
 L_da71: mov ax,[bp+0x4]
 L_da74: sub ax,[bp-0x8]
 L_da77: add ax,[bp+0x6]
-L_da7a: mov [0xd11a],ax
+L_da7a: mov [zr_payload_count],ax
 L_da7d: mov ax,[bp-0x6]
 L_da80: jmp short L_da90
-L_da82: inc word [0xcd8a]
+L_da82: inc word [transfer_error_count]
 L_da86: mov ax,0x6
 L_da89: push ax
 L_da8a: call fn_d617
@@ -1120,7 +1138,7 @@ L_da9f: push si
 L_daa0: mov di,[bp+0x6]
 L_daa3: mov word [bp-0x4],0xffff
 L_daa8: mov word [bp-0x2],0xffff
-L_daad: mov word [0xd11a],0x0
+L_daad: mov word [zr_payload_count],0x0
 L_dab3: mov ax,[bp+0x4]
 L_dab6: add_load ax,di
 L_dab8: mov [bp-0x8],ax
@@ -1152,7 +1170,7 @@ L_daf6: sub ax,strict word 0x50
 L_daf9: jl short L_db00
 L_dafb: sub ax,strict word 0x3
 L_dafe: jng short L_db0a
-L_db00: inc word [0xcd8a]
+L_db00: inc word [transfer_error_count]
 L_db04: mov ax,0x6
 L_db07: jmp near L_dba4
 L_db0a: mov [bp-0x6],si
@@ -1209,7 +1227,7 @@ L_db93: jnz short L_dbc9
 L_db95: cmp dx,0xdebb
 L_db99: jz short L_dbb8
 L_db9b: jmp short L_dbc9
-L_db9d: inc word [0xcd8a]
+L_db9d: inc word [transfer_error_count]
 L_dba1: mov ax,0x1
 L_dba4: push ax
 L_dba5: call fn_d617
@@ -1223,10 +1241,10 @@ L_dbb6: jmp short L_dbd7
 L_dbb8: mov ax,[bp+0x4]
 L_dbbb: sub ax,[bp-0x8]
 L_dbbe: add ax,[bp+0x6]
-L_dbc1: mov [0xd11a],ax
+L_dbc1: mov [zr_payload_count],ax
 L_dbc4: mov ax,[bp-0x6]
 L_dbc7: jmp short L_dbd7
-L_dbc9: inc word [0xcd8a]
+L_dbc9: inc word [transfer_error_count]
 L_dbcd: mov ax,0x6
 L_dbd0: push ax
 L_dbd1: call fn_d617
@@ -1254,7 +1272,7 @@ L_dbfd: mov [bp-0x4],ax
 L_dc00: mov [bp-0x2],dx
 L_dc03: sub_load ax,ax
 L_dc05: mov [0xd118],ax
-L_dc08: mov [0xd112],ax
+L_dc08: mov [zm_rx_frame_type],ax
 L_dc0b: mov di,0x5
 L_dc0e: push word [0x39ee]
 L_dc12: call fn_e1cd
@@ -1275,7 +1293,7 @@ L_dc35: sbb word [bp-0x2],0x0
 L_dc39: mov ax,[bp-0x2]
 L_dc3c: or ax,[bp-0x4]
 L_dc3f: jnz short L_dc0b
-L_dc41: inc word [0xcd8a]
+L_dc41: inc word [transfer_error_count]
 L_dc45: mov ax,0x6
 L_dc48: push ax
 L_dc49: call fn_d617
@@ -1336,19 +1354,19 @@ L_dcc3: sub ax,0x118
 L_dcc6: jnz short L_dccb
 L_dcc8: jmp near L_dd70
 L_dccb: jmp near L_dd73
-L_dcce: mov word [0xd112],0x41
-L_dcd4: mov word [0x9000],0x0
+L_dcce: mov word [zm_rx_frame_type],0x41
+L_dcd4: mov word [zm_rx_crc32],0x0
 L_dcda: push word [bp+0x4]
 L_dcdd: call zm_recv_binary_header
 L_dce0: jmp short L_dd05
-L_dce2: mov word [0xd112],0x42
-L_dce8: mov word [0x9000],0x0
+L_dce2: mov word [zm_rx_frame_type],0x42
+L_dce8: mov word [zm_rx_crc32],0x0
 L_dcee: push word [bp+0x4]
 L_dcf1: call fn_dec1
 L_dcf4: jmp short L_dd05
 L_dcf6: mov ax,0x43
-L_dcf9: mov [0xd112],ax
-L_dcfc: mov [0x9000],ax
+L_dcf9: mov [zm_rx_frame_type],ax
+L_dcfc: mov [zm_rx_crc32],ax
 L_dcff: push word [bp+0x4]
 L_dd02: call zm_recv_binary32_header
 L_dd05: mov_load si,ax
@@ -1450,7 +1468,7 @@ L_dde8: call transfer_crc_update_original
 L_ddeb: mov_load di,ax
 L_dded: or_load di,di
 L_ddef: jz short L_de01
-L_ddf1: inc word [0xcd8a]
+L_ddf1: inc word [transfer_error_count]
 L_ddf5: mov ax,0x6
 L_ddf8: push ax
 L_ddf9: call fn_d617
@@ -1521,7 +1539,7 @@ L_de92: cmp word [bp-0x4],0x20e3
 L_de97: jnz short L_dea0
 L_de99: cmp word [bp-0x2],0xdebb
 L_de9e: jz short L_deb0
-L_dea0: inc word [0xcd8a]
+L_dea0: inc word [transfer_error_count]
 L_dea4: mov ax,0x6
 L_dea7: push ax
 L_dea8: call fn_d617
@@ -1587,7 +1605,7 @@ L_df25: call transfer_crc_update_original
 L_df28: mov_load di,ax
 L_df2a: or_load di,di
 L_df2c: jz short L_df3e
-L_df2e: inc word [0xcd8a]
+L_df2e: inc word [transfer_error_count]
 L_df32: mov ax,0x6
 L_df35: push ax
 L_df36: call fn_d617
@@ -1661,14 +1679,14 @@ L_dfc7: jng short L_dffd
 L_dfc9: dec ax
 L_dfca: dec ax
 L_dfcb: jz short L_dffd
-L_dfcd: cmp word [0xd006],0x0
+L_dfcd: cmp word [zm_escape_controls],0x0
 L_dfd2: jz short L_e007
 L_dfd4: test si,0x60
 L_dfd8: jnz short L_e007
 L_dfda: jmp short L_dffd
-L_dfdc: cmp word [0xd006],0x0
+L_dfdc: cmp word [zm_escape_controls],0x0
 L_dfe1: jnz short L_dffd
-L_dfe3: mov al,[0x9002]
+L_dfe3: mov al,[zm_last_sent]
 L_dfe6: and al,0x7f
 L_dfe8: cmp al,0x40
 L_dfea: jmp short L_dfd8
@@ -1677,14 +1695,14 @@ L_dfef: push ax
 L_dff0: call uart_transmit_byte
 L_dff3: mov_load ax,si
 L_dff5: xor al,0x40
-L_dff7: mov [0x9002],ax
+L_dff7: mov [zm_last_sent],ax
 L_dffa: push ax
 L_dffb: jmp short L_e00c
 L_dffd: mov ax,0x18
 L_e000: push ax
 L_e001: call uart_transmit_byte
 L_e004: xor si,0x40
-L_e007: mov [0x9002],si
+L_e007: mov [zm_last_sent],si
 L_e00b: push si
 L_e00c: call uart_transmit_byte
 L_e00f: pop si
@@ -1750,7 +1768,7 @@ L_e082: jz short L_e062
 L_e084: dec ax
 L_e085: dec ax
 L_e086: jz short L_e062
-L_e088: cmp word [0xd006],0x0
+L_e088: cmp word [zm_escape_controls],0x0
 L_e08d: jz short L_e095
 L_e08f: test si,0x60
 L_e093: jz short L_e062
@@ -1802,7 +1820,7 @@ L_e0fe: jz short L_e09a
 L_e100: dec ax
 L_e101: dec ax
 L_e102: jz short L_e09a
-L_e104: cmp word [0xd006],0x0
+L_e104: cmp word [zm_escape_controls],0x0
 L_e109: jz short L_e111
 L_e10b: test si,0x60
 L_e10f: jz short L_e09a
@@ -1851,7 +1869,7 @@ L_e15c: sub al,0x4
 L_e15e: jz short L_e13b
 L_e160: sub al,0x2
 L_e162: jz short L_e13b
-L_e164: cmp word [0xd006],0x0
+L_e164: cmp word [zm_escape_controls],0x0
 L_e169: jz short L_e171
 L_e16b: test si,0x60
 L_e16f: jz short L_e13b
@@ -1863,16 +1881,16 @@ fn_e175:
         push bp
 L_e176: mov_load bp,sp
 L_e178: mov al,[bp+0x4]
-L_e17b: mov [0xcd2e],al
+L_e17b: mov [zm_tx_header],al
 L_e17e: mov ax,[bp+0x4]
 L_e181: mov dx,[bp+0x6]
 L_e184: mov cl,0x8
 L_e186: call native_long_shift_right_value
-L_e189: mov [0xcd2f],al
+L_e189: mov [zm_tx_header+1],al
 L_e18c: mov al,[bp+0x6]
-L_e18f: mov [0xcd30],al
+L_e18f: mov [zm_tx_header+2],al
 L_e192: mov al,[bp+0x7]
-L_e195: mov [0xcd31],al
+L_e195: mov [zm_tx_header+3],al
 L_e198: mov_load sp,bp
 L_e19a: pop bp
 L_e19b: ret word 0x4
@@ -1964,8 +1982,8 @@ L_e244: ret
 
 fn_e245:
         call ext_77fe
-L_e248: mov [0xce06],ax
-L_e24b: mov [0xce08],dx
+L_e248: mov [transfer_start_time],ax
+L_e24b: mov [transfer_start_time+2],dx
 L_e24f: mov bx,[0x1b86]
 L_e253: shl bx,1
 L_e255: shl bx,1
@@ -1984,8 +2002,8 @@ L_e274: shl bx,1
 L_e276: push word [bx+0x3272]
 L_e27a: push word [bx+0x3270]
 L_e27e: call native_long_divide_value
-L_e281: add [0xce06],ax
-L_e285: adc [0xce08],dx
+L_e281: add [transfer_start_time],ax
+L_e285: adc [transfer_start_time+2],dx
 L_e289: ret
 
 fn_e28a:

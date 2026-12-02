@@ -47,6 +47,15 @@ ORG 0xe320
 %define ext_e223 0xe223
 %define ext_e245 0xe245
 %define ext_e28a 0xe28a
+%define zm_tx_frame_mode 0x8fea ; DS global
+%define transfer_declared_length 0x9006 ; DS global
+%define zs_acked_position 0x904e ; DS global
+%define zs_position 0xcb60 ; DS global
+%define transfer_file 0xcbaa ; DS global
+%define zm_rx_header 0xcd26 ; DS global
+%define zm_tx_header 0xcd2e ; DS global
+%define transfer_error_count 0xcd8a ; DS global
+%define zm_escape_controls 0xd006 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -173,7 +182,7 @@ L_e426: push si
 L_e427: call crt_fopen
 L_e42a: pop bx
 L_e42b: pop bx
-L_e42c: mov [0xcbaa],ax
+L_e42c: mov [transfer_file],ax
 L_e42f: or_load ax,ax
 L_e431: jnz short L_e440
 L_e433: mov ax,0xd
@@ -211,14 +220,14 @@ L_e478: mov_load bp,sp
 L_e47a: sub sp,0x6
 L_e47d: push di
 L_e47e: push si
-L_e47f: mov bx,[0xcbaa]
+L_e47f: mov bx,[transfer_file]
 L_e483: mov al,[bx+0x7]
 L_e486: sub_load ah,ah
 L_e488: push ax
 L_e489: call ext_9580
 L_e48c: pop bx
-L_e48d: mov [0x9006],ax
-L_e490: mov [0x9008],dx
+L_e48d: mov [transfer_declared_length],ax
+L_e490: mov [transfer_declared_length+2],dx
 L_e494: call keyboard_escape_pressed
 L_e497: or_load ax,ax
 L_e499: jz short L_e4af
@@ -287,8 +296,8 @@ L_e526: push word [0xcb32]
 L_e52a: push word [0xcee8]
 L_e52e: push dx
 L_e52f: push ax
-L_e530: push word [0x9008]
-L_e534: push word [0x9006]
+L_e530: push word [transfer_declared_length+2]
+L_e534: push word [transfer_declared_length]
 L_e538: mov ax,0x7a01
 L_e53b: push ax
 L_e53c: push di
@@ -297,15 +306,15 @@ L_e540: add sp,0x12
 L_e543: mov ax,0x93e
 L_e546: push ax
 L_e547: push word [0x1f76]
-L_e54b: cmp word [0x8fea],0x0
+L_e54b: cmp word [zm_tx_frame_mode],0x0
 L_e550: jz short L_e557
 L_e552: mov ax,0x7862
 L_e555: jmp short L_e55a
 L_e557: mov ax,0x786a
 L_e55a: push ax
 L_e55b: call ui_write_string
-L_e55e: mov ax,[0x9006]
-L_e561: mov dx,[0x9008]
+L_e55e: mov ax,[transfer_declared_length]
+L_e561: mov dx,[transfer_declared_length+2]
 L_e565: sub [0xcb32],ax
 L_e569: sbb [0xcb34],dx
 L_e56d: dec word [0xcee8]
@@ -324,15 +333,15 @@ L_e593: cmp byte [bx+0x7d],0x0
 L_e597: jz short L_e5a1
 L_e599: mov word [0x39e8],0x400
 L_e59f: jmp short L_e5cf
-L_e5a1: mov ax,[0x9006]
+L_e5a1: mov ax,[transfer_declared_length]
 L_e5a4: add ax,strict word 0x7f
 L_e5a7: adc dx,0x0
 L_e5aa: mov cl,0x7
 L_e5ac: call native_long_shift_right_value
 L_e5af: mov bx,[0x39f4]
 L_e5b3: mov [bx+0x7f],al
-L_e5b6: mov ax,[0x9006]
-L_e5b9: mov dx,[0x9008]
+L_e5b6: mov ax,[transfer_declared_length]
+L_e5b9: mov dx,[transfer_declared_length+2]
 L_e5bd: add ax,strict word 0x7f
 L_e5c0: adc dx,0x0
 L_e5c3: mov cl,0xf
@@ -407,7 +416,7 @@ L_e658: mov ax,0xffff
 L_e65b: jmp short L_e66f
 L_e65d: sub_load ax,ax
 L_e65f: jmp short L_e66f
-L_e661: inc word [0xcd8a]
+L_e661: inc word [transfer_error_count]
 L_e665: mov ax,0x1
 L_e668: push ax
 L_e669: call ext_d617
@@ -420,7 +429,7 @@ L_e674: ret
 
 fn_e675:
         push si
-L_e676: push word [0xcbaa]
+L_e676: push word [transfer_file]
 L_e67a: push word [0x39e8]
 L_e67e: mov ax,0x1
 L_e681: push ax
@@ -462,7 +471,7 @@ L_e6c5: dec ax
 L_e6c6: jz short L_e6ee
 L_e6c8: mov ax,0x6
 L_e6cb: jmp short L_e6e4
-L_e6cd: cmp byte [0xcd29],0x12
+L_e6cd: cmp byte [zm_rx_header+3],0x12
 L_e6d2: jz short L_e6a0
 L_e6d4: jmp short L_e6c8
 L_e6d6: push word [0xcb5a]
@@ -481,21 +490,21 @@ L_e6f2: call ext_e175
 L_e6f5: sub_load ax,ax
 L_e6f7: jmp short L_e6e4
 L_e6f9: mov word [0x901c],0x0
-L_e6ff: mov al,[0xcd29]
+L_e6ff: mov al,[zm_rx_header+3]
 L_e702: sub_load ah,ah
 L_e704: mov [0x39ec],ax
 L_e707: cmp word [0x1fba],0x0
 L_e70c: jnz short L_e71d
 L_e70e: test byte [0x39ec],0x20
 L_e713: jz short L_e71d
-L_e715: mov word [0x8fea],0x1
+L_e715: mov word [zm_tx_frame_mode],0x1
 L_e71b: jmp short L_e723
-L_e71d: mov word [0x8fea],0x0
+L_e71d: mov word [zm_tx_frame_mode],0x0
 L_e723: mov al,[0x39ec]
 L_e726: and ax,strict word 0x40
-L_e729: or [0xd006],ax
-L_e72d: mov al,[0xcd26]
-L_e730: mov ah,[0xcd27]
+L_e729: or [zm_escape_controls],ax
+L_e72d: mov al,[zm_rx_header]
+L_e730: mov ah,[zm_rx_header+1]
 L_e734: mov [0x9046],ax
 L_e737: test byte [0x39ec],0x1
 L_e73c: jnz short L_e744
@@ -542,7 +551,7 @@ zs_send_sinit:
         push si
 L_e7a8: cmp byte [0x39f2],0x0
 L_e7ad: jnz short L_e7c1
-L_e7af: cmp word [0xd006],0x0
+L_e7af: cmp word [zm_escape_controls],0x0
 L_e7b4: jz short L_e7bd
 L_e7b6: test byte [0x39ec],0x40
 L_e7bb: jz short L_e7c1
@@ -554,9 +563,9 @@ L_e7c3: sub_load ax,ax
 L_e7c5: push ax
 L_e7c6: push ax
 L_e7c7: call ext_e175
-L_e7ca: cmp word [0xd006],0x0
+L_e7ca: cmp word [zm_escape_controls],0x0
 L_e7cf: jz short L_e7e3
-L_e7d1: or byte [0xcd31],0x40
+L_e7d1: or byte [zm_tx_header+3],0x40
 L_e7d6: mov ax,0x2
 L_e7d9: push ax
 L_e7da: mov ax,0xcd2e
@@ -609,12 +618,12 @@ L_e83b: cmp word [0x1fb6],0x0
 L_e840: jnz short L_e847
 L_e842: or byte [0xcd4c],0x7
 L_e847: mov al,[0xcc92]
-L_e84a: mov [0xcd31],al
+L_e84a: mov [zm_tx_header+3],al
 L_e84d: mov al,[0xcd4c]
-L_e850: mov [0xcd30],al
+L_e850: mov [zm_tx_header+2],al
 L_e853: mov al,[0xcc98]
-L_e856: mov [0xcd2f],al
-L_e859: mov byte [0xcd2e],0x0
+L_e856: mov [zm_tx_header+1],al
+L_e859: mov byte [zm_tx_header],0x0
 L_e85e: mov ax,0x4
 L_e861: push ax
 L_e862: mov ax,0xcd2e
@@ -652,7 +661,7 @@ L_e8d7: push word [bp-0x4]
 L_e8da: call ext_d67f
 L_e8dd: mov [bp-0x4],ax
 L_e8e0: mov [bp-0x2],dx
-L_e8e3: push word [0xcbaa]
+L_e8e3: push word [transfer_file]
 L_e8e7: call ext_998a
 L_e8ea: pop bx
 L_e8eb: mov_load si,ax
@@ -662,7 +671,7 @@ L_e8f2: sub_load ax,ax
 L_e8f4: push ax
 L_e8f5: push ax
 L_e8f6: push ax
-L_e8f7: push word [0xcbaa]
+L_e8f7: push word [transfer_file]
 L_e8fb: call crt_fseek
 L_e8fe: add sp,0x8
 L_e901: mov ax,[bp-0x4]
@@ -680,7 +689,7 @@ L_e91a: mov ax,0xcd2e
 L_e91d: push ax
 L_e91e: call zm_send_binary_header
 L_e921: jmp near L_e876
-L_e924: push word [0xcbaa]
+L_e924: push word [transfer_file]
 L_e928: call crt_fclose
 L_e92b: pop bx
 L_e92c: mov_load ax,si
@@ -692,7 +701,7 @@ L_e939: sub_load ax,ax
 L_e93b: push ax
 L_e93c: push word [0xcb5a]
 L_e940: push word [0xcb58]
-L_e944: push word [0xcbaa]
+L_e944: push word [transfer_file]
 L_e948: call crt_fseek
 L_e94b: add sp,0x8
 L_e94e: or_load ax,ax
@@ -704,16 +713,16 @@ L_e959: mov ax,0xffff
 L_e95c: jmp short L_e993
 L_e95e: mov ax,[0xcb58]
 L_e961: mov dx,[0xcb5a]
-L_e965: mov [0xcb60],ax
-L_e968: mov [0xcb62],dx
+L_e965: mov [zs_position],ax
+L_e968: mov [zs_position+2],dx
 L_e96c: mov [0xcb36],ax
 L_e96f: mov [0xcb38],dx
 L_e973: sub ax,strict word 0x1
 L_e976: sbb dx,0x0
 L_e979: mov [0xcb50],ax
 L_e97c: mov [0xcb52],dx
-L_e980: mov ax,[0xcb62]
-L_e983: or ax,[0xcb60]
+L_e980: mov ax,[zs_position+2]
+L_e983: or ax,[zs_position]
 L_e987: jz short L_e990
 L_e989: mov ax,0x16
 L_e98c: push ax
@@ -734,18 +743,18 @@ L_e9a2: sub_load ax,ax
 L_e9a4: mov [bp-0x4],ax
 L_e9a7: mov [bp-0x6],ax
 L_e9aa: mov word [bp-0xc],0x1
-L_e9af: mov [0x9050],ax
-L_e9b2: mov [0x904e],ax
+L_e9af: mov [zs_acked_position+2],ax
+L_e9b2: mov [zs_acked_position],ax
 L_e9b5: mov [bp-0xa],ax
 L_e9b8: mov [0xd000],ax
 L_e9bb: mov word [0x9042],0x0
-L_e9c1: push word [0xcb62]
-L_e9c5: push word [0xcb60]
+L_e9c1: push word [zs_position+2]
+L_e9c5: push word [zs_position]
 L_e9c9: call ext_e175
 L_e9cc: cmp word [bp-0xc],0x0
 L_e9d0: jz short L_e9e8
-L_e9d2: mov ax,[0xcb60]
-L_e9d5: mov dx,[0xcb62]
+L_e9d2: mov ax,[zs_position]
+L_e9d5: mov dx,[zs_position+2]
 L_e9d9: mov [0xce66],ax
 L_e9dc: mov [0xce68],dx
 L_e9e0: call ext_e245
@@ -809,10 +818,10 @@ L_ea7e: cmp [0xd002],ax
 L_ea82: jng short L_eac3
 L_ea84: mov ax,[bp-0x6]
 L_ea87: mov dx,[bp-0x4]
-L_ea8a: cmp [0xcb62],dx
+L_ea8a: cmp [zs_position+2],dx
 L_ea8e: jl short L_eac3
 L_ea90: jg short L_ea98
-L_ea92: cmp [0xcb60],ax
+L_ea92: cmp [zs_position],ax
 L_ea96: jna short L_eac3
 L_ea98: shl word [0x39e8],1
 L_ea9c: mov ax,0x3
@@ -825,16 +834,16 @@ L_eaa8: shl bx,1
 L_eaaa: push word [bx+0x3272]
 L_eaae: push word [bx+0x3270]
 L_eab2: call native_long_divide_value
-L_eab5: add ax,[0xcb60]
-L_eab9: adc dx,[0xcb62]
+L_eab5: add ax,[zs_position]
+L_eab9: adc dx,[zs_position+2]
 L_eabd: mov [bp-0x6],ax
 L_eac0: mov [bp-0x4],dx
 L_eac3: mov_load ax,di
 L_eac5: cwd
-L_eac6: add [0xcb60],ax
-L_eaca: adc [0xcb62],dx
-L_eace: mov ax,[0xcb60]
-L_ead1: mov dx,[0xcb62]
+L_eac6: add [zs_position],ax
+L_eaca: adc [zs_position+2],dx
+L_eace: mov ax,[zs_position]
+L_ead1: mov dx,[zs_position+2]
 L_ead5: mov [0xcb36],ax
 L_ead8: mov [0xcb38],dx
 L_eadc: push dx
@@ -881,11 +890,11 @@ L_eb3c: shl bx,1
 L_eb3e: push word [bx+0x3272]
 L_eb42: push word [bx+0x3270]
 L_eb46: call native_long_divide_value
-L_eb49: add ax,[0xcb60]
-L_eb4d: adc dx,[0xcb62]
+L_eb49: add ax,[zs_position]
+L_eb4d: adc dx,[zs_position+2]
 L_eb51: mov [bp-0x6],ax
 L_eb54: mov [bp-0x4],dx
-L_eb57: inc word [0xcd8a]
+L_eb57: inc word [transfer_error_count]
 L_eb5b: mov ax,0x6
 L_eb5e: push ax
 L_eb5f: call ext_d617
@@ -895,15 +904,15 @@ L_eb66: push word [0x1f76]
 L_eb6a: mov ax,0x2dd6
 L_eb6d: push ax
 L_eb6e: call ui_write_string
-L_eb71: push word [0xcb62]
-L_eb75: push word [0xcb60]
+L_eb71: push word [zs_position+2]
+L_eb75: push word [zs_position]
 L_eb79: call ext_d4a0
 L_eb7c: jmp short L_ebb6
 L_eb7e: cmp word [0x9030],0x0
 L_eb83: jz short L_ebfe
 L_eb85: mov si,[bp-0x2]
-L_eb88: mov ax,[0xcb60]
-L_eb8b: sub ax,[0x904e]
+L_eb88: mov ax,[zs_position]
+L_eb8b: sub ax,[zs_acked_position]
 L_eb8f: cmp ax,[0x9030]
 L_eb93: jc short L_ebfe
 L_eb95: cmp si,0x6a
@@ -942,9 +951,9 @@ L_ebdf: jmp near L_ecee
 L_ebe2: mov ax,0x15
 L_ebe5: push ax
 L_ebe6: call ext_d617
-L_ebe9: cmp word [0xcbaa],0x0
+L_ebe9: cmp word [transfer_file],0x0
 L_ebee: jz short L_ebf8
-L_ebf0: push word [0xcbaa]
+L_ebf0: push word [transfer_file]
 L_ebf4: call crt_fclose
 L_ebf7: pop bx
 L_ebf8: mov ax,0xffff
@@ -953,12 +962,12 @@ L_ebfe: mov [bp-0x8],di
 L_ec01: cmp word [0xcf3a],0x0
 L_ec06: jnz short L_ec0b
 L_ec08: jmp near L_e9f3
-L_ec0b: push word [0xcb62]
-L_ec0f: push word [0xcb60]
+L_ec0b: push word [zs_position+2]
+L_ec0f: push word [zs_position]
 L_ec13: call ext_d4a0
 L_ec16: mov [bp-0x8],di
-L_ec19: push word [0xcb62]
-L_ec1d: push word [0xcb60]
+L_ec19: push word [zs_position+2]
+L_ec1d: push word [zs_position]
 L_ec21: call ext_e175
 L_ec24: mov ax,0xb
 L_ec27: push ax
@@ -1014,11 +1023,11 @@ L_ec99: shl bx,1
 L_ec9b: push word [bx+0x3272]
 L_ec9f: push word [bx+0x3270]
 L_eca3: call native_long_divide_value
-L_eca6: add ax,[0xcb60]
-L_ecaa: adc dx,[0xcb62]
+L_eca6: add ax,[zs_position]
+L_ecaa: adc dx,[zs_position+2]
 L_ecae: mov [bp-0x6],ax
 L_ecb1: mov [bp-0x4],dx
-L_ecb4: inc word [0xcd8a]
+L_ecb4: inc word [transfer_error_count]
 L_ecb8: mov ax,0x6
 L_ecbb: push ax
 L_ecbc: call ext_d617
@@ -1028,8 +1037,8 @@ L_ecc3: push word [0x1f76]
 L_ecc7: mov ax,0x2dd6
 L_ecca: push ax
 L_eccb: call ui_write_string
-L_ecce: push word [0xcb62]
-L_ecd2: push word [0xcb60]
+L_ecce: push word [zs_position+2]
+L_ecd2: push word [zs_position]
 L_ecd6: call ext_d4a0
 L_ecd9: jmp near L_ebc4
 L_ecdc: sub_load ax,ax
@@ -1040,7 +1049,7 @@ L_ece5: mov_load di,ax
 L_ece7: jmp near L_ebc4
 L_ecea: sub_load ax,ax
 L_ecec: jmp short L_ecf8
-L_ecee: push word [0xcbaa]
+L_ecee: push word [transfer_file]
 L_ecf2: call crt_fclose
 L_ecf5: pop bx
 L_ecf6: mov_load ax,di
@@ -1075,19 +1084,19 @@ L_ed48: call zm_send_binary_header
 L_ed4b: jmp short L_ed02
 L_ed4d: mov ax,[0xcb58]
 L_ed50: mov dx,[0xcb5a]
-L_ed54: mov [0x904e],ax
-L_ed57: mov [0x9050],dx
+L_ed54: mov [zs_acked_position],ax
+L_ed57: mov [zs_acked_position+2],dx
 L_ed5b: cmp word [bp+0x4],0x0
 L_ed5f: jnz short L_ed6d
-L_ed61: cmp [0xcb60],ax
+L_ed61: cmp [zs_position],ax
 L_ed65: jnz short L_ed02
-L_ed67: cmp [0xcb62],dx
+L_ed67: cmp [zs_position+2],dx
 L_ed6b: jnz short L_ed02
 L_ed6d: mov ax,0x3
 L_ed70: jmp near L_edf9
 L_ed73: mov ax,0xffff
 L_ed76: jmp near L_edf9
-L_ed79: push word [0xcbaa]
+L_ed79: push word [transfer_file]
 L_ed7d: call crt_fclose
 L_ed80: pop bx
 L_ed81: jmp short L_edf7
@@ -1095,7 +1104,7 @@ L_ed83: sub_load ax,ax
 L_ed85: push ax
 L_ed86: push word [0xcb5a]
 L_ed8a: push word [0xcb58]
-L_ed8e: push word [0xcbaa]
+L_ed8e: push word [transfer_file]
 L_ed92: call crt_fseek
 L_ed95: add sp,0x8
 L_ed98: or_load ax,ax
@@ -1103,10 +1112,10 @@ L_ed9a: jnz short L_ed73
 L_ed9c: mov [0xcf3a],ax
 L_ed9f: mov ax,[0xcb58]
 L_eda2: mov dx,[0xcb5a]
-L_eda6: mov [0xcb60],ax
-L_eda9: mov [0xcb62],dx
-L_edad: mov [0x904e],ax
-L_edb0: mov [0x9050],dx
+L_eda6: mov [zs_position],ax
+L_eda9: mov [zs_position+2],dx
+L_edad: mov [zs_acked_position],ax
+L_edb0: mov [zs_acked_position+2],dx
 L_edb4: mov [0xcb36],ax
 L_edb7: mov [0xcb38],dx
 L_edbb: cmp ax,[0xcb50]
@@ -1207,7 +1216,7 @@ L_ee86: push ax
 L_ee87: call crt_fopen
 L_ee8a: pop bx
 L_ee8b: pop bx
-L_ee8c: mov [0xcbaa],ax
+L_ee8c: mov [transfer_file],ax
 L_ee8f: mov_load bx,ax
 L_ee91: mov al,[bx+0x7]
 L_ee94: sub_load ah,ah
@@ -1216,7 +1225,7 @@ L_ee97: call ext_9580
 L_ee9a: pop bx
 L_ee9b: add [0xcb32],ax
 L_ee9f: adc [0xcb34],dx
-L_eea3: push word [0xcbaa]
+L_eea3: push word [transfer_file]
 L_eea7: call crt_fclose
 L_eeaa: pop bx
 L_eeab: sub_load ax,ax

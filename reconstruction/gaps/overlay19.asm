@@ -43,6 +43,8 @@ CPU 8086
 %define ext_e772 0xe772
 %define ext_e798 0xe798
 %define ext_eee2 0xeee2
+%define transfer_flow_gate 0x1d1e ; DS global
+%define transfer_protocol 0x3996 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -521,7 +523,7 @@ L_ea2f: push ax
 L_ea30: call ext_e6bb
 L_ea33: cmp word [0xe38e],0x0
 L_ea38: jnz short L_ea40
-L_ea3a: mov ax,[0x1d1e]
+L_ea3a: mov ax,[transfer_flow_gate]
 L_ea3d: mov [0x3356],ax
 L_ea40: ret
 
@@ -646,10 +648,10 @@ L_eb4a: mov cx,0x6
 L_eb4d: imul cx
 L_eb4f: mov_load bx,ax
 L_eb51: mov ax,[bx+0x4ddc]
-L_eb55: mov [0x3996],ax
+L_eb55: mov [transfer_protocol],ax
 L_eb58: ret
 L_eb59: mov ax,0x6
-L_eb5c: imul word [0x3996]
+L_eb5c: imul word [transfer_protocol]
 L_eb60: mov_load bx,ax
 L_eb62: push word [bx+0x4dd8]
 L_eb66: call ext_de3a

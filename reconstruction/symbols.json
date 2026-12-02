@@ -3615,5 +3615,210 @@
     "src/aspect/receive_commands.asm"
    ]
   }
+ },
+ "globals": {
+  "1d1e": {
+   "name": "transfer_flow_gate",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "3996": {
+   "name": "transfer_protocol",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "39c0": {
+   "name": "transfer_buffer",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "8fea": {
+   "name": "zm_tx_frame_mode",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "8ff2": {
+   "name": "zm_tx_crc32",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "8ffa": {
+   "name": "transfer_received_bytes",
+   "bytes": 4,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "9000": {
+   "name": "zm_rx_crc32",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "9002": {
+   "name": "zm_last_sent",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "9006": {
+   "name": "transfer_declared_length",
+   "bytes": 4,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "904e": {
+   "name": "zs_acked_position",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "9052": {
+   "name": "zr_position",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "905a": {
+   "name": "transfer_rate",
+   "bytes": 4,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "905e": {
+   "name": "zr_file_size",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "cb2c": {
+   "name": "transfer_session_bytes",
+   "bytes": 4,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cb60": {
+   "name": "zs_position",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "cb64": {
+   "name": "zr_file_mtime",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "cbaa": {
+   "name": "transfer_file",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cc9a": {
+   "name": "transfer_block_number",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cd26": {
+   "name": "zm_rx_header",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "cd2e": {
+   "name": "zm_tx_header",
+   "bytes": 4,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "cd34": {
+   "name": "transfer_buffer_used",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cd80": {
+   "name": "transfer_accepted_count",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cd8a": {
+   "name": "transfer_error_count",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cd94": {
+   "name": "transfer_abort_context",
+   "bytes": 10,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "cdcc": {
+   "name": "transfer_streaming",
+   "bytes": 2,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "ce06": {
+   "name": "transfer_start_time",
+   "bytes": 4,
+   "docs": [
+    "docs/TRANSFER_SESSION.md"
+   ]
+  },
+  "d006": {
+   "name": "zm_escape_controls",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "d112": {
+   "name": "zm_rx_frame_type",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  },
+  "d11a": {
+   "name": "zr_payload_count",
+   "bytes": 2,
+   "docs": [
+    "docs/ZMODEM_NATIVE.md"
+   ]
+  }
  }
 }

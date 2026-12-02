@@ -51,6 +51,7 @@ CPU 8086
 %define ext_e0e4 0xe0e4
 %define ext_f08e 0xf08e
 %define ext_f2a9 0xf2a9
+%define transfer_protocol 0x3996 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -123,7 +124,7 @@ L_e7a6: call aspect_dispatch_read
 L_e7a9: mov_load si,ax
 L_e7ab: cmp si,0x2
 L_e7ae: jnz short L_e7b6
-L_e7b0: mov word [0x3996],0x6
+L_e7b0: mov word [transfer_protocol],0x6
 L_e7b6: cmp si,0x5
 L_e7b9: jl short L_e7bf
 L_e7bb: sub_load di,di
