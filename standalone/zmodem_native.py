@@ -3,8 +3,9 @@
 Source only: every executed byte is assembled from committed exact sources,
 placed at its original address in one flat code segment.
 - the lifted overlay (reconstruction/zmodem/<unit>.asm, ORG = its load address);
+  overlays 29 (send) and 30 (receive) load at 0xe320 over their parent, overlay 28;
 - the recovered resident CRC16 helpers (reconstruction/transfer_blocks);
-- the long shift helpers (src/aspect/long_arithmetic.asm, flat units);
+- the resident long arithmetic helpers (src/aspect/long_arithmetic.asm, flat units);
 - every resident gap section (reconstruction/gaps/resident.asm at its vstart).
 
 Resident services that touch hardware or the screen are declared fixtures:
@@ -18,17 +19,19 @@ original's stack convention. The fixtures are:
 - `crt_longjmp` ends the call as an abort.
 Any other address outside the loaded code is filled with INT3 and fails the run.
 
-DS data the overlay reads are re-authored protocol constants: the CCITT and
-CRC-32 tables, the hex digit string, the cancel string and the baud table.
+DS data the overlay reads are re-authored constants: the CCITT and CRC-32
+tables, the hex digit string, the cancel string, the baud table and, for the
+session units, the buffer pointers, file modes, ZFILE format and month table.
 Their SHA-256 values against the original are recorded in
-docs/validation/zmodem-native-framing.json; nothing here reads the original.
+docs/validation/zmodem-native-framing.json and zmodem-native-sessions.json;
+nothing here reads the original.
 """
 import re
 import struct
 import subprocess
 from pathlib import Path
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR, UC_HOOK_BLOCK
 from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_CS,
     UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
     UC_X86_REG_BP, UC_X86_REG_EFLAGS)
@@ -100,7 +103,20 @@ DS_CONSTANTS = {
     'zm_hex_digits': (0x79ec, b'0123456789abcdef'),
     'zm_cancel_string': (0x79d6, b'\x18' * 10 + b'\x08' * 10 + b'\x00\x00'),
     'baud_rate_table': (0x3270, struct.pack('<9I', 300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200)),
+    # Session units: an empty attention string, then the static pointers to the send data,
+    # receive data, attention and path buffers.
+    'zm_buffer_pointers': (0x39f2, b'\x00\x00' + struct.pack('<4H', 0x98c8, 0x9062, 0xa561, 0xa12e)),
+    'zs_open_mode': (0x79fe, b'rb\x00'),
+    'zs_zfile_format': (0x7a01, b'%lu %lo 0 0 %d %ld\x00'),   # ZMODEM file information: length, mtime, mode, serial, files, bytes
+    'zs_tally_mode': (0x7a16, b'rb\x00'),
+    'zr_create_mode': (0x7a1a, b'wb\x00'),
+    'zr_append_mode': (0x7a1d, b'ab\x00'),
+    'zr_resume_mode': (0x7a20, b'ab\x00'),
+    'month_days': (0x3ffc, struct.pack('<12H', 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)),
 }
+UNITS = {'common': 28, 'send': 29, 'receive': 30}
+LONG_UNITS = {1: 0x9950, 2: 0x9a1a, 3: 0x9ab4, 4: 0x9af2, 5: 0x9b12, 6: 0x9b90, 7: 0x9bb0, 8: 0x9bcc,
+              9: 0x9c7c, 10: 0x9d1c}
 
 # DS globals the framing layer reads or writes (reconstruction/names/names.json).
 G = dict(config_baud_index=0x1b86, carrier_monitor_enabled=0x206c, zm_header_seen=0x39e6,
@@ -126,11 +142,17 @@ class Abort(Exception):
 
 
 class Overlay:
-    """One overlay unit loaded with its resident dependencies."""
+    """One overlay unit (with its parent, overlay 28, for send and receive) loaded
+    with its resident dependencies.
+
+    statuses: True replaces zm_show_status with a recording fixture; 'observe'
+    records the code and lets the original routine run."""
+
+    service_table = SERVICES
 
     def __init__(self, unit='common', statuses=True):
         self.unit = unit
-        self.executed = set()   # overlay instruction addresses run so far, across resets
+        self.blocks = set()     # executed (address, size) basic blocks, across resets
         OUT.mkdir(parents=True, exist_ok=True)
         code = bytearray(b'\xcc' * 0x10000)
         for at, raw in gap_sections():
@@ -138,24 +160,39 @@ class Overlay:
         for name, at in (('crc_update', 0x5c42), ('crc_finish', 0x5c5c)):
             raw, _ = nasm(ROOT / 'reconstruction/transfer_blocks' / (name + '.asm'), OUT / (name + '.bin'))
             code[at:at + len(raw)] = raw
-        for unit_no, at in ((3, 0x9ab4), (10, 0x9d1c)):
+        for unit_no, at in LONG_UNITS.items():
             raw, _ = nasm(ROOT / 'src/aspect/long_arithmetic.asm', OUT / ('long%d.bin' % unit_no),
                           '-DASPECT_LONG_FLAT', '-DASPECT_LONG_UNIT=%d' % unit_no)
             code[at:at + len(raw)] = raw
-        raw, self.labels = nasm(ROOT / 'reconstruction/zmodem' / (unit + '.asm'), OUT / (unit + '.bin'), symbols=True)
-        assert self.labels and raw, unit
-        org = int(re.search(r'^ORG (0x[0-9a-f]+)', (ROOT / 'reconstruction/zmodem' / (unit + '.asm')).read_text(), re.M)[1], 16)
-        code[org:org + len(raw)] = raw
-        self.org, self.raw = org, raw
+        self.units = {}         # unit -> (org, raw, labels)
+        self.labels = {}
+        for name in (['common'] if unit != 'common' else []) + [unit]:
+            src = ROOT / 'reconstruction/zmodem' / (name + '.asm')
+            raw, labels = nasm(src, OUT / (name + '.bin'), symbols=True)
+            assert labels and raw, name
+            org = int(re.search(r'^ORG (0x[0-9a-f]+)', src.read_text(), re.M)[1], 16)
+            code[org:org + len(raw)] = raw
+            self.units[name] = (org, raw, labels)
+            self.labels.update(labels)
+        self.org, self.raw = self.units[unit][:2]
         self.code = bytes(code)
         self.hooked_status = statuses
         self.reset()
 
+    def unit_of(self, name):
+        return next(u for u, (_, _, labels) in self.units.items() if name in labels)
+
     def extent(self, name):
-        """(start, end) of a function: up to the next function label."""
-        start = self.labels[name]
-        later = [a for a in self.labels.values() if a > start]
-        return start, min(later) if later else self.org + len(self.raw)
+        """(start, end) of a function: up to the next function label in its unit."""
+        org, raw, labels = self.units[self.unit_of(name)]
+        start = labels[name]
+        later = [a for a in labels.values() if a > start]
+        return start, min(later) if later else org + len(raw)
+
+    def function_bytes(self, name):
+        org, raw, _ = self.units[self.unit_of(name)]
+        start, end = self.extent(name)
+        return raw[start - org:end - org]
 
     def reset(self):
         uc = self.uc = Uc(UC_ARCH_X86, UC_MODE_16)
@@ -172,13 +209,17 @@ class Overlay:
         self.key = None
         self.ticks = 0
         self.services = []
-        hooks = dict(SERVICES)
-        if self.hooked_status and 'zm_show_status' in self.labels:
+        hooks = dict(self.service_table)
+        if self.hooked_status is True and 'zm_show_status' in self.labels:
             hooks[self.labels['zm_show_status']] = ('zm_show_status', 2)
+        elif self.hooked_status == 'observe':
+            at = self.labels['zm_show_status']
+            uc.hook_add(UC_HOOK_CODE, self._observe_status, None, CS * 16 + at, CS * 16 + at)
         for at, (name, pops) in hooks.items():
             uc.hook_add(UC_HOOK_CODE, self._service, (name, pops), CS * 16 + at, CS * 16 + at)
         uc.hook_add(UC_HOOK_INTR, self._trap)
-        uc.hook_add(UC_HOOK_CODE, self._trace, None, CS * 16 + self.org, CS * 16 + self.org + len(self.raw) - 1)
+        for org, raw, _ in self.units.values():
+            uc.hook_add(UC_HOOK_BLOCK, self._trace, None, CS * 16 + org, CS * 16 + org + len(raw) - 1)
         self.put('zm_rx_timeout', 100)
         self.put('config_baud_index', 2)
         self._sync_rx()
@@ -258,7 +299,26 @@ class Overlay:
         self._sync_rx()
 
     def _trace(self, uc, address, size, data):
-        self.executed.add(address - CS * 16)
+        # Basic blocks: every instruction from address to address+size runs.
+        self.blocks.add((address - CS * 16, size))
+
+    @property
+    def executed_ranges(self):
+        return self.blocks
+
+    def ran(self, instructions):
+        """The subset of instruction addresses covered by an executed block."""
+        spans = sorted(self.blocks)
+        out = set()
+        for a in instructions:
+            for start, size in spans:
+                if start <= a < start + size:
+                    out.add(a)
+                    break
+        return out
+
+    def _observe_status(self, uc, address, size, data):
+        self.statuses.append(self._arg(0))
 
     def _trap(self, uc, number, data):
         ip = uc.reg_read(UC_X86_REG_IP)

@@ -399,8 +399,8 @@ def provenance(o):
     rows = []
     for name in sorted(TESTED, key=lambda n: o.labels[n]):
         start, end = o.extent(name)
-        raw = o.raw[start - o.org:end - o.org]
-        ran = len([a for a in o.executed if start <= a < end])
+        raw = o.function_bytes(name)
+        ran = len(o.ran(INSTRUCTIONS[name]))
         total = len(INSTRUCTIONS[name]) if name in INSTRUCTIONS else None
         rows.append(dict(name=name, overlay=28, address='0x%04x' % start, file_offset=unit['file_offset'] + start - o.org,
                          bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(), executed_instructions=ran,

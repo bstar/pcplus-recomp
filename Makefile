@@ -797,6 +797,11 @@ test: test-zmodem-native
 test-zmodem-native:
 	python3 standalone/check_zmodem_native_framing.py
 
+.PHONY: test-zmodem-sessions
+test: test-zmodem-sessions
+test-zmodem-sessions:
+	python3 standalone/check_zmodem_native_sessions.py
+
 .PHONY: test-zmodem-autostart
 test: test-zmodem-autostart
 test-zmodem-autostart:

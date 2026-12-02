@@ -1,11 +1,12 @@
 # Native ZMODEM evidence
 
 This report describes the original PCPlus 2.01 ZMODEM overlays: static REA
-evidence for all three, and an executed, tested framing layer for overlay 28.
-The overlays are exact source in [`reconstruction/zmodem/`](../reconstruction/zmodem)
-(see [RECOVERY_COVERAGE.md](RECOVERY_COVERAGE.md)). The send and receive state
-machines (overlays 29 and 30) are not yet tested, and nothing here is linked into
-a product. The maintained wire codec is an independent source implementation;
+evidence for all three, an executed, tested framing layer for overlay 28, and
+whole sessions of the send and receive state machines (overlays 29 and 30)
+against lrzsz. The overlays are exact source in
+[`reconstruction/zmodem/`](../reconstruction/zmodem) (see
+[RECOVERY_COVERAGE.md](RECOVERY_COVERAGE.md)). Nothing here is linked into a
+product. The maintained wire codec is an independent source implementation;
 these observations establish original responsibilities and useful comparison
 cases, rather than an instruction to preserve every original quirk.
 
@@ -86,6 +87,117 @@ What the run establishes:
     loss aborts with status 15 when the relevant check is enabled.
 - **Timing**: a read with timeout *n* (DS:39ee for most reads) waits 2*n*+1
   BIOS tick changes, about 0.11 s per unit.
+
+## Tested sessions (overlays 29 and 30)
+
+`standalone/check_zmodem_native_sessions.py` (`make test-zmodem-sessions`) runs
+complete transfers. The original sender runs against lrzsz `rz`, and lrzsz `sz`
+runs against the original receiver. lrzsz 0.12.20 comes from the pinned
+toolchain and is an independent implementation. The check needs no original
+executable and takes a few seconds.
+
+- **What runs.** `standalone/zmodem_session.py` extends the framing harness:
+  - Overlay 28 and either overlay 29 or overlay 30 are loaded at their
+    original addresses.
+  - Every long-arithmetic unit is loaded at its original address.
+  - The session starts at `zm_transfer_entry(filespec, receive)`, as the
+    transfer menu does.
+- **Fixtures.** The following are declared fixtures with the original's stack
+  conventions:
+  - the C library and DOS services the overlays call: file I/O on a scratch
+    directory, find-first/next, free space, setjmp/longjmp, sprintf and
+    string routines;
+  - the screen, sound and clock routines;
+  - the UART, coupled to the peer through pipes.
+
+  A BIOS tick passes only when the peer has been silent for a short real-time
+  wait, so the original's timeouts work without making runs slow. The status
+  routine still runs as original code; the harness only observes its argument.
+  Re-authored DS constants are checked against hashes from the original:
+  - the buffer pointer table;
+  - the `fopen` modes;
+  - the ZFILE format string;
+  - the month-length table.
+- **Scope.** 97 checks in 25 scenarios. Each scenario checks:
+  - the files on both sides;
+  - the timestamps;
+  - the status codes shown;
+  - the error count, transfer status and failure flag;
+  - the peer's exit status.
+
+  The scenarios cover:
+  - batches at CRC-32 and CRC-16, including an empty file, every byte value and
+    a file dense in ZDLE and flow-control bytes;
+  - escaped control characters, requested by either side;
+  - a 2 KB sliding window;
+  - line noise in each direction;
+  - skip, overwrite and crash recovery;
+  - too little disk space and a short write;
+  - no matching files and a silent peer;
+  - local Escape and carrier loss in each direction.
+
+  The run covers 39 functions: all of overlays 29 and 30 and nine session
+  functions of overlay 28. About 90% of their instructions run. Live sessions
+  are timing dependent, so the exact count varies a little from run to run and
+  is not compared. Ranges and hashes are in
+  [docs/validation/zmodem-native-sessions.json](validation/zmodem-native-sessions.json).
+
+What the runs establish:
+
+- **Batches.** Both directions complete batches with lrzsz at CRC-16 and
+  CRC-32, with and without control escaping. Both recover from line noise
+  through ZRPOS: status 6 is shown and the error count rises. Empty files and
+  1K-aligned files transfer correctly.
+- **CRC width.** The receiver offers CRC-32 unless the configuration turns it
+  off (DS:1fba). The sender uses CRC-32 when it is offered and the same option
+  allows it.
+- **File information.** ZFILE carries the name, then a field string in this
+  order:
+  - length;
+  - mtime in octal;
+  - mode 0 and serial 0;
+  - files left;
+  - bytes left.
+
+  The mtime is the DOS date and time converted with no time-zone adjustment,
+  so a DOS local time is sent as if it were UTC, to two seconds. Dates checked
+  include 29 February 2000 and 31 December 1999.
+- **Timestamps on receive.** The receiver converts the mtime back the same
+  way. It sets the file's date only when the set-timestamp option (DS:1fb2) is
+  on.
+- **Send option (DS:1fb6).** The value sets the management flags the sender
+  asks for:
+  - 0 asks the receiver to protect existing files (ZMPROT); the receiver
+    answers ZSKIP, status 19 is shown, and the next file is still sent;
+  - 3 asks the receiver to overwrite (ZMCLOB);
+  - 2 asks for crash recovery (ZCRESUM); the sender then starts at the
+    receiver's ZRPOS and shows status 22.
+- **Existing files on receive (DS:1fb4).** An existing file is skipped (status
+  19), and the skip counts as success. It is not skipped in these cases:
+  - Overwriting is allowed and the sender asks for it: the file is opened
+    `wb`.
+  - The sender asks for resume, or the option is 2: the file is opened `ab`
+    and data is requested from its length, with status 22.
+- **Disk space.** The receiver compares the advertised length with free disk
+  space:
+  - a file that does not fit is skipped with status 20;
+  - a write that falls short ends the session with status 20 and a cancel.
+- **No answer.** A silent line ends a send after 12 ZRQINIT headers (status 1)
+  and a receive after 5 ZRINIT headers. No match for the filespec shows status
+  13.
+- **Aborts.** Every abort goes back through `longjmp` to `zm_transfer_entry`:
+  - local Escape (status 11);
+  - carrier loss (status 15);
+  - a disk error.
+
+  Each abort closes the open file, sends the cancel string, sets the failure
+  flag (DS:d124) and sets transfer status 0x80.
+
+Not covered:
+- the interactive file prompt in `zm_transfer_entry`;
+- ZCRC file comparison;
+- the attention string;
+- real DOS file and screen services and a real UART.
 
 ## Artifact identity and coordinates
 
@@ -220,10 +332,11 @@ replace the explicit final-offset test (30:1e391, 1e729, 1ea12).
   file-management modes, pathname policy and write-failure cleanup are only
   partly understood. The timeout unit is now measured (above); the timeout
   values the state machines choose are not yet.
-- Overlay 28's framing layer is executed and tested (above). Overlays 29 and 30
-  have no executed wire capture, DOS peer transcript or packet loss test yet.
-  Empty files, long transfers, offset overflow and final-handshake failures
-  remain runtime unknowns. No evidence here establishes ZedZap, variable headers,
+- Overlay 28's framing layer and whole sessions of overlays 29 and 30 are
+  executed and tested against lrzsz (above), including line noise, empty files
+  and crash recovery. There is no capture from a real DOS run yet. Long
+  transfers, offset overflow, the odd-length heuristic and final-handshake
+  failures remain runtime unknowns. No evidence here establishes ZedZap, variable headers,
   RLE, compression, encryption, ESC8 or remote command support.
 
 ## Independent implementation and validation boundary
@@ -244,15 +357,14 @@ recovery at 2437/2507. This establishes a source reference and available native
 peer; it does not claim a session was run during this review.
 
 The repository-pinned nixpkgs revision in `nix/flake.nix` supplies independent
-lrzsz 0.12.20. Read-only evaluation resolved its output to
-`/nix/store/78dra5pddiyzxcn4zcdhg90ppkxkfai1-lrzsz-0.12.20`; it was not realized
-or invoked in this review. Neither default dev PATH nor this evidence review
-establishes an already installed `lsz/lrz` command.
+lrzsz 0.12.20. Its `rz` and `sz` are the peers in the session check (above).
 
 High-value regressions suggested by the original are CR/0x8a hex framing,
 conditional CR quoting, all four terminators, CRC16/CRC32 switching, ZRUB0/1,
 fragmented escape sequences, stale ACKs, repeated same-position ZRPOS, wrong
 ZDATA/ZEOF offsets, dropped acknowledgments, cancel versus quoted CAN payload,
 empty files and odd lengths. The framing items (hex endings, conditional CR,
-terminators, CRC switching, ZRUB0/1, cancel) are now tested for overlay 28; the
-session-level items remain proposed tests for overlays 29 and 30.
+terminators, CRC switching, ZRUB0/1, cancel) are tested for overlay 28. Of the
+session items, empty files and repeated ZRPOS under line noise are tested
+against lrzsz. Stale ACKs, wrong ZDATA/ZEOF offsets and dropped
+acknowledgments still need a scripted peer.

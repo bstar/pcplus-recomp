@@ -318,8 +318,8 @@
   "src/aspect/long_arithmetic.asm": "6e47e9439ea53a30f5ca06d4d16a798ee619457360a613442b37e3fb5a8a00d7",
   "reconstruction/gaps/resident.asm": "a4a1d4a2f1ab35ac9316508ad59875765caca0f49d9deb3d2d1431158d44d14e",
   "src/transfer/zmodem_wire.c": "fdae5d7c899ac2b32efe4b2f9d14d6c66ca323263b2fff5bf5da33f5915c1a6b",
-  "standalone/zmodem_native.py": "38cb72e8bcdb09f3e9ab396c2fbd00845d9a78c2c9f35b98fb488db8597c4ea7",
-  "standalone/check_zmodem_native_framing.py": "74187d51ed3cc26765ae4091ed66b0e815d45bda1a40dd0e4b38d817e90980e9"
+  "standalone/zmodem_native.py": "fda59373ed792c5a4625459d7aeb0b4aca134a11bcbf3a381c7e9cdf763e0e49",
+  "standalone/check_zmodem_native_framing.py": "4a69bff1857b98e35f8ade33187fa403a45da6d57d0a99238238fa862639783c"
  },
  "findings": [
   "Escaping follows Forsberg zsendline: ZDLE, DLE, XON, XOFF and DLE|0x80, XON|0x80, XOFF|0x80 always; CR and CR|0x80 after @; every control character when escape-controls is set. ZDLE|0x80 (0x98) and 0xFF are sent unquoted. The maintained codec also quotes 0x98 and sends 0xFF as ZRUB1; the original decodes both.",

@@ -5835,7 +5835,7 @@
   "28:d675": {
    "name": "zm_send_cancel",
    "summary": "Transmits a fixed abort string from DS (the cancel sequence) and flushes the UART receive buffer; used on abort paths.",
-   "confidence": "medium"
+   "confidence": "high"
   },
   "28:d67f": {
    "name": "zm_crc32_update",
@@ -5935,7 +5935,7 @@
   "28:e19e": {
    "name": "zm_header_position",
    "summary": "Assembles four header bytes from a buffer into a 32-bit position.",
-   "confidence": "medium"
+   "confidence": "high"
   },
   "28:e1cd": {
    "name": "zm_read_byte",
@@ -6034,13 +6034,13 @@
   },
   "29:ef0a": {
    "name": "zs_dos_time_to_unix",
-   "summary": "Converts unpacked DOS date/time fields into seconds since 1970 for the ZFILE modification time.",
-   "confidence": "medium"
+   "summary": "Converts unpacked DOS date/time fields, taken as UTC, into seconds since 1970 for the ZFILE modification time.",
+   "confidence": "high"
   },
   "29:ef7b": {
    "name": "zs_days_from_date",
    "summary": "Computes a day count from year, month and day with leap-year correction, used by the Unix time conversion.",
-   "confidence": "medium"
+   "confidence": "high"
   },
   "30:e320": {
    "name": "zr_entry",
@@ -6095,7 +6095,7 @@
   "30:eae2": {
    "name": "zr_disk_free_space",
    "summary": "Returns free disk space for the drive named by a path, used for ZFREECNT and size checks.",
-   "confidence": "medium"
+   "confidence": "high"
   },
   "30:eaf5": {
    "name": "zr_unix_time_to_dos",
