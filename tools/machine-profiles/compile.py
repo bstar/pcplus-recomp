@@ -37,6 +37,13 @@ def compile_profiles(root,output,default='GREEN'):
             if m:modes.append((m[1].upper(),m[2].strip()))
         if not 1<=len(modes)<=9:raise ValueError('DOS menus support one to nine visible choices')
         mode_default='EM' if any(m[0]=='EM' for m in modes) else modes[0][0]
+        declared_defaults=[m[1].upper() for line in mapping['MENU']
+                           if (m:=re.match(r'(?i)^\s*menudefault\s*=\s*([^,\s]+)',line))]
+        if len(declared_defaults)>1:raise ValueError(f'{machine}: multiple menu defaults')
+        if declared_defaults:
+            mode_default=declared_defaults[0]
+            if mode_default not in {mode for mode,_ in modes}:
+                raise ValueError(f'{machine}: default {mode_default} is not a visible mode')
         config += [f'[{machine}]',f'REM {title}']
         for mode,label in modes:
             if mode not in mapping:raise ValueError(f'{machine}: missing [{mode}]')

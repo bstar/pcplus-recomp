@@ -5,9 +5,11 @@ CD-ROM or network mode. The machine choices are GREENTREE, DTK, CHIPS, ENOS and
 BAH. This selects CONFIG.SYS directives before device drivers load, instead of
 trying to replace CONFIG.SYS from an already-running AUTOEXEC.BAT.
 
-GREENTREE is the default machine. Its default mode remains Expanded memory +
-Mouse. To reach the management FTP server choose **GREENTREE → Network
-management (Ethernet / FTP)**. Backspace returns from a submenu to the machine
+GREENTREE is the default machine. Its default mode is **LOC SHELL (Ethernet /
+FTP)**, which initializes MMOUSE, the packet driver and DHCP before opening
+LOC SHELL with its integrated FTP server. Its other memory/CD-ROM modes also
+open LOC SHELL, with networking unavailable until a packet driver is loaded.
+Backspace returns from a submenu to the machine
 menu, per [Microsoft's DOS submenu documentation](https://jeffpar.github.io/kbarchive/kb/096/Q96556/).
 
 ## Files
@@ -35,7 +37,12 @@ a source CONFIG.SYS requires rebuilding/deploying the combined menu. Changes
 to per-machine AUTOEXEC.BAT are read at the next selected boot without rebuilding.
 The compiler supports the existing named mode sections and recursive INCLUDE
 with validation; all machine menu identifiers remain at most eight characters.
-It emits45 distinct choices from the current nine modes per machine.
+It emits45 distinct choices from the current nine modes per machine and honors
+the default mode declared in each source CONFIG.SYS menu.
+
+The GREENTREE network startup calls NETMGR.BAT LOCSHELL; without that argument,
+NETMGR retains the classic FTP startup used by the other profiles. Driver or
+DHCP failures still open LOC SHELL when requested, allowing local browsing.
 
 The root AUTOEXEC.BAT is a stable dispatcher. ROUTE.BAT maps DOS's selected
 menu identifier to MACHINE and the original CONFIG mode, then Windows settings
