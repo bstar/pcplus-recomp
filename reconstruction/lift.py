@@ -15,6 +15,9 @@ reproduced exactly is an error.
 Branch and call targets inside the lifted range become labels. Function entries
 take the caller's names, or fn_XXXX. Targets outside the range keep their
 numeric address through a named %define, so the flat image is position-exact.
+Resident functions named in reconstruction/symbols.json (reconstruction/symbols.py)
+use those names, both as labels inside a lifted range and as %defines outside it;
+anything else is fn_XXXX, L_XXXX or ext_XXXX.
 """
 import hashlib,json,re,subprocess,tempfile
 from pathlib import Path
@@ -26,6 +29,12 @@ INCLUDE=str(ROOT/'reconstruction/uart')+'/'
 INCLUDE2=str(ROOT/'reconstruction')+'/'
 HEADER=0x1200;RESIDENT=53456
 LOAD_DIRECTION=(0x02,0x03,0x0a,0x0b,0x12,0x13,0x1a,0x1b,0x22,0x23,0x2a,0x2b,0x32,0x33,0x3a,0x3b,0x8a,0x8b)
+
+def symbols():
+ """CS-relative resident address -> name from reconstruction/symbols.json."""
+ path=ROOT/'reconstruction/symbols.json'
+ if not path.exists():return {}
+ return {int(a,16):v['name'] for a,v in json.loads(path.read_text())['functions'].items()}
 
 def image():
  data=ORIGINAL.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA,'wrong original';return data
@@ -194,6 +203,9 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   else:split.append(r)
  rows=split
  table_targets={t for r in rows if r[0]=='table' for t in r[3]}
+ known=symbols()
+ for a,n in known.items():
+  if start<=a<end and a<RESIDENT and (a in entries or a in code_addresses):names.setdefault(a,n)
  for a in entries:names.setdefault(a,'fn_%04x'%a)
  # branch/call targets
  targets={}
@@ -210,7 +222,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   if start<=a<end:labels[a]=n
  outside={}
  for _,_,tgt in targets.values():
-  if tgt not in labels:outside[tgt]=externals.get(tgt,'ext_%04x'%tgt)
+  if tgt not in labels:outside[tgt]=externals.get(tgt) or (known.get(tgt) if tgt<RESIDENT else None) or 'ext_%04x'%tgt
  body=[]
  for kind,at,raw,text in rows:
   if at in labels and labels[at]==names.get(at):
@@ -241,7 +253,8 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   '; bytes (SHA-256 %s).'%SHA,
   '; Region: %s, CS-relative [0x%04x, 0x%04x), file offset %d, %d bytes.'%(
    'resident code' if where=='resident' else 'overlay %d'%where,start,end,fo+start-base,len(blob)),
-  '; Names are analyst annotations; ext_XXXX are services outside this range.',
+  '; Names are analyst annotations (reconstruction/symbols.json for resident services);',
+  '; ext_XXXX are unnamed services outside this range.',
   'BITS 16','CPU 8086','ORG 0x%04x'%start]
  lines+=['%%define %s 0x%04x'%(n,a) for a,n in sorted(outside.items())]
  lines+=['%include "encodings.inc"','%include "lift.inc"','']+body
@@ -260,7 +273,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
   encoding_macros=len(fixed),rejected_rea_instructions=len(rejected),functions=len(entries),external_targets=len(outside),
   file_offset=fo+start-base,bytes=len(blob),sha256=hashlib.sha256(blob).hexdigest(),
   rea_function_evidence={'0x%04x'%a:e for a,e in sorted(entries.items())})
- stats['_body']=body;stats['_outside']=outside
+ stats['_body']=body;stats['_outside']=outside;stats['_labels']=labels
  return asm,blob,stats
 
 def lift_sections(where,ranges,names=None,title=''):
@@ -270,14 +283,19 @@ def lift_sections(where,ranges,names=None,title=''):
  lines=['; '+title,
   '; Not original source: an exact, editable re-expression of original PCPlus 2.01',
   '; bytes (SHA-256 %s). Each SECTION holds one range at its original address;'%SHA,
-  '; the flat output is the ranges concatenated. ext_XXXX are services outside them.',
+  '; the flat output is the ranges concatenated. Calls between sections use labels;',
+  '; ext_XXXX are unnamed services outside every range.',
   'BITS 16','CPU 8086']
- bodies=[];outside={};blobs=[];units=[];offset=0
+ bodies=[];outside={};inside={};blobs=[];units=[];offset=0
  for i,(start,end) in enumerate(ranges):
   _,blob,stats=_lift(where,start,end,names=names)
-  outside.update(stats.pop('_outside'));body=stats.pop('_body')
+  outside.update(stats.pop('_outside'));body=stats.pop('_body');inside.update(stats.pop('_labels'))
   bodies+=['','SECTION r%04x start=%d vstart=0x%04x'%(start,offset,start)]+body
   offset+=len(blob);blobs.append(blob);units.append(dict(start=start,end=end,**stats))
+ # a service lifted as a label in another section is referenced by that label
+ outside={a:n for a,n in outside.items() if inside.get(a)!=n}
+ clash={n for a,n in outside.items()}&set(inside.values())
+ assert not clash,'names used for two addresses: %s'%sorted(clash)
  lines+=['%%define %s 0x%04x'%(n,a) for a,n in sorted(outside.items())]
  lines+=['%include "encodings.inc"','%include "lift.inc"']+bodies
  asm='\n'.join(lines)+'\n'

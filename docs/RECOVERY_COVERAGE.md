@@ -61,6 +61,12 @@ other verified range.
   become `dw` label lists. The 12-byte PLINK86 trampolines become
   `overlay_trampoline target, overlay` (`reconstruction/lift.inc`); there are
   448 of them in the resident gaps.
+- **Names.** `reconstruction/symbols.py` collects the names that feature
+  documents and recovered modules already give resident functions into
+  `reconstruction/symbols.json` (313 so far, including the C runtime as
+  `crt_*`). Lifted code uses them for labels and for calls out of a range, so
+  the lifts read `call uart_transmit_byte` rather than `call ext_ab0b`. Calls
+  between sections of one gap file use labels.
 - **Proof.** Every unit is assembled whole and compared with the original.
   Each `recover.py --check` repeats that comparison for the committed sources.
 

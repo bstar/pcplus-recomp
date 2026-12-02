@@ -1,27 +1,28 @@
 ; Recovered PCPlus 2.01 overlay 14: ranges no named module covers yet.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
-; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+; the flat output is the ranges concatenated. Calls between sections use labels;
+; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
 %define ext_0730 0x0730
 %define ext_0bc0 0x0bc0
-%define ext_1bbe 0x1bbe
-%define ext_1c8c 0x1c8c
+%define screen_set_cursor 0x1bbe
+%define attributes_normal 0x1c8c
 %define ext_1caa 0x1caa
 %define ext_1cb2 0x1cb2
 %define ext_1cce 0x1cce
 %define ext_1ce4 0x1ce4
-%define ext_1cf0 0x1cf0
+%define attributes_reverse 0x1cf0
 %define ext_1d6c 0x1d6c
-%define ext_1e0c 0x1e0c
-%define ext_1e30 0x1e30
-%define ext_1ea0 0x1ea0
-%define ext_1efc 0x1efc
+%define screen_cursor_down 0x1e0c
+%define screen_cursor_left 0x1e30
+%define screen_cursor_right 0x1ea0
+%define screen_cursor_up 0x1efc
 %define ext_1f70 0x1f70
-%define ext_246c 0x246c
-%define ext_5ca0 0x5ca0
-%define ext_ab0b 0xab0b
+%define csi_clear_tabs 0x246c
+%define uart_header_byte 0x5ca0
+%define uart_transmit_byte 0xab0b
 %define ext_abac 0xabac
 %define ext_d270 0xd270
 %define ext_d440 0xd440
@@ -47,7 +48,7 @@ L_eeaf: db 0x90
 fn_eeb0:
         push di
 L_eeb1: push si
-L_eeb2: call ext_5ca0
+L_eeb2: call uart_header_byte
 L_eeb5: mov_load si,ax
 L_eeb7: or_load si,si
 L_eeb9: jz short L_eeb2
@@ -60,7 +61,7 @@ L_eec8: xchg ax,bx
 L_eec9: jmp word near [cs:bx-0x1132]
 ; jump table
 L_eece: dw L_ef42,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_ef6a,L_ef70,L_ef74,L_ef7a,L_ef7a,L_f02b,L_efce,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_efc8,L_f02b,L_efc8,L_f02b,L_f02b,L_efd4,L_efda,L_efe0,L_efe6,L_f02b,L_f02b,L_f02b,L_efec,L_eff4,L_effc,L_f002,L_f002,L_f02b,L_f008,L_f00e,L_f014,L_f022,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f02b,L_f028,L_f028
-L_ef42: call ext_5ca0
+L_ef42: call uart_header_byte
 L_ef45: sub ax,strict word 0x31
 L_ef48: jz short L_ef52
 L_ef4a: sub ax,strict word 0x5
@@ -70,7 +71,7 @@ L_ef50: pop di
 L_ef51: ret
 L_ef52: mov ax,0x2
 L_ef55: push ax
-L_ef56: call ext_246c
+L_ef56: call csi_clear_tabs
 L_ef59: add sp,0x2
 L_ef5c: pop si
 L_ef5d: pop di
@@ -93,9 +94,9 @@ L_ef74: call ext_0bc0
 L_ef77: pop si
 L_ef78: pop di
 L_ef79: ret
-L_ef7a: call ext_5ca0
+L_ef7a: call uart_header_byte
 L_ef7d: mov_load di,ax
-L_ef7f: call ext_1c8c
+L_ef7f: call attributes_normal
 L_ef82: test di,0x2
 L_ef86: jz short L_ef8b
 L_ef88: call ext_1cce
@@ -104,7 +105,7 @@ L_ef8f: jz short L_ef94
 L_ef91: call ext_1cb2
 L_ef94: test di,0x1
 L_ef98: jz short L_ef9d
-L_ef9a: call ext_1cf0
+L_ef9a: call attributes_reverse
 L_ef9d: test di,0x4
 L_efa1: jz short L_efa6
 L_efa3: call ext_1ce4
@@ -118,10 +119,10 @@ L_efb9: jnz short L_f02b
 L_efbb: mov_load ax,di
 L_efbd: test al,0x40
 L_efbf: jnz short L_f02b
-L_efc1: call ext_5ca0
+L_efc1: call uart_header_byte
 L_efc4: test al,0x40
 L_efc6: jnz short L_f02b
-L_efc8: call ext_5ca0
+L_efc8: call uart_header_byte
 L_efcb: jmp short L_f02b
 ; bytes REA does not decode as code
 L_efcd: db 0x90
@@ -129,25 +130,25 @@ L_efce: mov ax,0x7559
 L_efd1: jmp short L_ef63
 ; bytes REA does not decode as code
 L_efd3: db 0x90
-L_efd4: call ext_1efc
+L_efd4: call screen_cursor_up
 L_efd7: jmp short L_f02b
 ; bytes REA does not decode as code
 L_efd9: db 0x90
-L_efda: call ext_1e0c
+L_efda: call screen_cursor_down
 L_efdd: jmp short L_f02b
 ; bytes REA does not decode as code
 L_efdf: db 0x90
-L_efe0: call ext_1ea0
+L_efe0: call screen_cursor_right
 L_efe3: jmp short L_f02b
 ; bytes REA does not decode as code
 L_efe5: db 0x90
-L_efe6: call ext_1e30
+L_efe6: call screen_cursor_left
 L_efe9: jmp short L_f02b
 ; bytes REA does not decode as code
 L_efeb: db 0x90
 L_efec: sub_load ax,ax
 L_efee: cwd
-L_efef: call ext_1bbe
+L_efef: call screen_set_cursor
 L_eff2: jmp short L_f02b
 L_eff4: sub_load ax,ax
 L_eff6: push ax
@@ -170,7 +171,7 @@ L_f011: jmp short L_f02b
 ; bytes REA does not decode as code
 L_f013: db 0x90
 L_f014: call ext_d270
-L_f017: call ext_5ca0
+L_f017: call uart_header_byte
 L_f01a: push ax
 L_f01b: call ext_0730
 L_f01e: jmp near L_ef59
@@ -191,7 +192,7 @@ fn_f12c:
         push bp
 L_f12d: mov_load bp,sp
 L_f12f: push si
-L_f130: call ext_5ca0
+L_f130: call uart_header_byte
 L_f133: mov_load si,ax
 L_f135: or_load si,si
 L_f137: jz short L_f130
@@ -218,7 +219,7 @@ L_f15f: pop bp
 L_f160: ret
 ; bytes REA does not decode as code
 L_f161: db 0x90
-L_f162: call ext_1c8c
+L_f162: call attributes_normal
 L_f165: jmp short L_f19f
 ; bytes REA does not decode as code
 L_f167: db 0x90
@@ -234,7 +235,7 @@ L_f175: ret
 L_f176: mov ax,[0x1f70]
 L_f179: cmp [0x1d32],ax
 L_f17d: jnz short L_f162
-L_f17f: call ext_1cf0
+L_f17f: call attributes_reverse
 L_f182: pop si
 L_f183: mov_load sp,bp
 L_f185: pop bp
@@ -263,7 +264,7 @@ L_f1a3: ret
 
 fn_f1a4:
         push si
-L_f1a5: call ext_5ca0
+L_f1a5: call uart_header_byte
 L_f1a8: mov_load si,ax
 L_f1aa: or_load si,si
 L_f1ac: jz short L_f1a5
@@ -312,23 +313,23 @@ L_f21e: call ext_1ce4
 L_f221: jmp short L_f273
 ; bytes REA does not decode as code
 L_f223: db 0x90
-L_f224: call ext_1c8c
+L_f224: call attributes_normal
 L_f227: jmp short L_f273
 ; bytes REA does not decode as code
 L_f229: db 0x90
-L_f22a: call ext_1efc
+L_f22a: call screen_cursor_up
 L_f22d: jmp short L_f273
 ; bytes REA does not decode as code
 L_f22f: db 0x90
-L_f230: call ext_1e0c
+L_f230: call screen_cursor_down
 L_f233: jmp short L_f273
 ; bytes REA does not decode as code
 L_f235: db 0x90
-L_f236: call ext_1ea0
+L_f236: call screen_cursor_right
 L_f239: jmp short L_f273
 ; bytes REA does not decode as code
 L_f23b: db 0x90
-L_f23c: call ext_1e30
+L_f23c: call screen_cursor_left
 L_f23f: jmp short L_f273
 ; bytes REA does not decode as code
 L_f241: db 0x90
@@ -338,7 +339,7 @@ L_f245: jmp short L_f273
 L_f247: db 0x90
 L_f248: sub_load ax,ax
 L_f24a: cwd
-L_f24b: call ext_1bbe
+L_f24b: call screen_set_cursor
 L_f24e: jmp short L_f273
 L_f250: mov ax,0x1
 L_f253: push ax
@@ -364,7 +365,7 @@ L_f26d: pop si
 L_f26e: ret
 ; bytes REA does not decode as code
 L_f26f: db 0x90
-L_f270: call ext_1cf0
+L_f270: call attributes_reverse
 L_f273: pop si
 L_f274: ret
 ; bytes REA does not decode as code
@@ -372,7 +373,7 @@ L_f275: db 0x90
 
 fn_f276:
         push si
-L_f277: call ext_5ca0
+L_f277: call uart_header_byte
 L_f27a: mov_load si,ax
 L_f27c: or_load si,si
 L_f27e: jz short L_f277
@@ -409,8 +410,8 @@ L_f2c1: pop si
 L_f2c2: ret
 ; bytes REA does not decode as code
 L_f2c3: db 0x90
-L_f2c4: call ext_1c8c
-L_f2c7: call ext_5ca0
+L_f2c4: call attributes_normal
+L_f2c7: call uart_header_byte
 L_f2ca: sub ax,strict word 0x40
 L_f2cd: cmp ax,strict word 0x3b
 L_f2d0: jna short L_f2d5
@@ -427,7 +428,7 @@ L_f2dd: db 0x90,0x56,0xf3,0x5c,0xf3,0x65,0xf3,0x62,0xf3,0x79,0xf3,0xb3,0xf3,0xb3
         db 0xf3,0x7e,0xf3,0x7e,0xf3,0x84,0xf3,0x84,0xf3,0xb3,0xf3,0xb3,0xf3,0xb3,0xf3,0xb3
         db 0xf3,0x6a,0xf3,0x6a,0xf3,0x70,0xf3,0x70,0xf3,0xb3,0xf3,0xb3,0xf3,0xb3,0xf3,0xb3
         db 0xf3,0x6a,0xf3,0x6a,0xf3,0x70,0xf3,0x70,0xf3
-L_f356: call ext_1c8c
+L_f356: call attributes_normal
 L_f359: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f35b: db 0x90
@@ -438,15 +439,15 @@ L_f361: db 0x90
 L_f362: call ext_1caa
 L_f365: call ext_1ce4
 L_f368: jmp short L_f3b3
-L_f36a: call ext_1cf0
+L_f36a: call attributes_reverse
 L_f36d: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f36f: db 0x90
-L_f370: call ext_1cf0
+L_f370: call attributes_reverse
 L_f373: jmp short L_f365
 ; bytes REA does not decode as code
 L_f375: db 0x90
-L_f376: call ext_1cf0
+L_f376: call attributes_reverse
 L_f379: call ext_1d6c
 L_f37c: jmp short L_f3b3
 L_f37e: call ext_1cce
@@ -495,7 +496,7 @@ fn_f3b6:
         push bp
 L_f3b7: mov_load bp,sp
 L_f3b9: push si
-L_f3ba: call ext_5ca0
+L_f3ba: call uart_header_byte
 L_f3bd: mov_load si,ax
 L_f3bf: or_load si,si
 L_f3c1: jz short L_f3ba
@@ -546,10 +547,10 @@ L_f40d: jmp short L_f413
 L_f40f: db 0x90
 L_f410: mov ax,0x40
 L_f413: push ax
-L_f414: call ext_ab0b
+L_f414: call uart_transmit_byte
 L_f417: mov ax,0x59
 L_f41a: push ax
-L_f41b: call ext_ab0b
+L_f41b: call uart_transmit_byte
 L_f41e: pop si
 L_f41f: mov_load sp,bp
 L_f421: pop bp
@@ -567,7 +568,7 @@ L_f432: pop bp
 L_f433: ret
 L_f434: sub_load ax,ax
 L_f436: jmp short L_f427
-L_f438: call ext_5ca0
+L_f438: call uart_header_byte
 L_f43b: cmp ax,strict word 0x46
 L_f43e: jnz short L_f447
 L_f440: mov ax,0x1

@@ -2,24 +2,25 @@
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 23, CS-relative [0xf100, 0xf550), file offset 136112, 1104 bytes.
-; Names are analyst annotations; ext_XXXX are services outside this range.
+; Names are analyst annotations (reconstruction/symbols.json for resident services);
+; ext_XXXX are unnamed services outside this range.
 BITS 16
 CPU 8086
 ORG 0xf100
-%define ext_3f4b 0x3f4b
+%define keyboard_escape_pressed 0x3f4b
 %define ext_4861 0x4861
 %define ext_5c77 0x5c77
-%define ext_6b72 0x6b72
-%define ext_6bf0 0x6bf0
-%define ext_8318 0x8318
-%define ext_845a 0x845a
-%define ext_853a 0x853a
-%define ext_8ed8 0x8ed8
-%define ext_9065 0x9065
-%define ext_9736 0x9736
-%define ext_aa65 0xaa65
-%define ext_aad9 0xaad9
-%define ext_ab0b 0xab0b
+%define aspect_end_wait_delay 0x6b72
+%define ui_write_string 0x6bf0
+%define crt_fclose 0x8318
+%define crt_fread 0x845a
+%define crt_fseek 0x853a
+%define crt_ftell 0x8ed8
+%define crt_longjmp 0x9065
+%define aspect_string_fill 0x9736
+%define uart_receive_byte 0xaa65
+%define uart_available 0xaad9
+%define uart_transmit_byte 0xab0b
 %define ext_e322 0xe322
 %define ext_e498 0xe498
 %define ext_f050 0xf050
@@ -51,7 +52,7 @@ L_f134: mov ax,0x93e
 L_f137: push ax
 L_f138: push word [0x1f76]
 L_f13c: push word [0x2e46]
-L_f140: call ext_6bf0
+L_f140: call ui_write_string
 L_f143: call ext_f0e0
 L_f146: call ext_f0d4
 L_f149: mov ax,[0xcd7a]
@@ -87,7 +88,7 @@ L_f190: mov [0xcd7c],ax
 L_f193: cmp ax,[0xcd7a]
 L_f197: jng short L_f15b
 L_f199: push word [0xcbaa]
-L_f19d: call ext_8318
+L_f19d: call crt_fclose
 L_f1a0: pop bx
 L_f1a1: cmp word [0x39be],0xf
 L_f1a6: jz short L_f1ab
@@ -120,11 +121,11 @@ L_f1f0: imul word [0xcd88]
 L_f1f4: push dx
 L_f1f5: push ax
 L_f1f6: push word [0xcbaa]
-L_f1fa: call ext_853a
+L_f1fa: call crt_fseek
 L_f1fd: add sp,0x8
 L_f200: call fn_f3b6
 L_f203: push word [0xcbaa]
-L_f207: call ext_8ed8
+L_f207: call crt_ftell
 L_f20a: pop bx
 L_f20b: mov [bp-0x4],ax
 L_f20e: mov ax,[0x8ffa]
@@ -141,14 +142,14 @@ L_f22d: sub ax,[bp-0x4]
 L_f230: sub ax,[0xcb5e]
 L_f234: add ax,[0xcdc0]
 L_f238: mov [0xcd34],ax
-L_f23b: call ext_3f4b
+L_f23b: call keyboard_escape_pressed
 L_f23e: or_load ax,ax
 L_f240: jz short L_f24f
 L_f242: mov ax,0x7
 L_f245: push ax
 L_f246: mov ax,0xcd94
 L_f249: push ax
-L_f24a: call ext_9065
+L_f24a: call crt_longjmp
 L_f24d: pop bx
 L_f24e: pop bx
 L_f24f: call ext_4861
@@ -158,7 +159,7 @@ L_f256: mov ax,0xf
 L_f259: push ax
 L_f25a: mov ax,0xcd94
 L_f25d: push ax
-L_f25e: call ext_9065
+L_f25e: call crt_longjmp
 L_f261: pop bx
 L_f262: pop bx
 L_f263: cmp word [0x39bc],0x0
@@ -166,7 +167,7 @@ L_f268: jz short L_f26d
 L_f26a: call fn_f389
 L_f26d: mov ax,0x16
 L_f270: push ax
-L_f271: call ext_ab0b
+L_f271: call uart_transmit_byte
 L_f274: mov ax,0x1
 L_f277: push ax
 L_f278: call fn_f33f
@@ -217,10 +218,10 @@ L_f2de: jmp near L_f149
 L_f2e1: mov si,0x5
 L_f2e4: mov ax,0x4
 L_f2e7: push ax
-L_f2e8: call ext_ab0b
+L_f2e8: call uart_transmit_byte
 L_f2eb: mov ax,0xa
 L_f2ee: push ax
-L_f2ef: call ext_aad9
+L_f2ef: call uart_available
 L_f2f2: mov [bp-0x1],al
 L_f2f5: sub_load ah,ah
 L_f2f7: push ax
@@ -286,11 +287,11 @@ L_f370: push word [bp+0x4]
 L_f373: jmp short L_f382
 L_f375: mov ax,0x10
 L_f378: push ax
-L_f379: call ext_ab0b
+L_f379: call uart_transmit_byte
 L_f37c: mov ax,[bp+0x4]
 L_f37f: xor al,0x40
 L_f381: push ax
-L_f382: call ext_ab0b
+L_f382: call uart_transmit_byte
 L_f385: mov_load sp,bp
 L_f387: pop bp
 L_f388: ret
@@ -305,7 +306,7 @@ L_f393: pop bx
 L_f394: dec si
 L_f395: mov ax,0x1
 L_f398: push ax
-L_f399: call ext_6b72
+L_f399: call aspect_end_wait_delay
 L_f39c: cmp word [0x39bc],0x0
 L_f3a1: jz short L_f3a7
 L_f3a3: or_load si,si
@@ -325,14 +326,14 @@ L_f3bf: push si
 L_f3c0: sub_load ax,ax
 L_f3c2: push ax
 L_f3c3: push word [0x39c0]
-L_f3c7: call ext_9736
+L_f3c7: call aspect_string_fill
 L_f3ca: add sp,0x6
 L_f3cd: push word [0xcbaa]
 L_f3d1: push si
 L_f3d2: mov ax,0x1
 L_f3d5: push ax
 L_f3d6: push word [0x39c0]
-L_f3da: call ext_845a
+L_f3da: call crt_fread
 L_f3dd: add sp,0x8
 L_f3e0: mov [0xcdc0],ax
 L_f3e3: pop si
@@ -342,7 +343,7 @@ fn_f3e5:
         push bp
 L_f3e6: mov_load bp,sp
 L_f3e8: push si
-L_f3e9: call ext_aa65
+L_f3e9: call uart_receive_byte
 L_f3ec: mov_load si,ax
 L_f3ee: cmp si,0xffffffffffffffff
 L_f3f1: jg short L_f3f6
@@ -432,16 +433,16 @@ L_f50c: cmp word [bp+0x4],0x0
 L_f510: jng short L_f51c
 L_f512: mov ax,0x1
 L_f515: push ax
-L_f516: call ext_6b72
+L_f516: call aspect_end_wait_delay
 L_f519: dec word [bp+0x4]
-L_f51c: call ext_3f4b
+L_f51c: call keyboard_escape_pressed
 L_f51f: or_load ax,ax
 L_f521: jz short L_f530
 L_f523: mov ax,0x7
 L_f526: push ax
 L_f527: mov ax,0xcd94
 L_f52a: push ax
-L_f52b: call ext_9065
+L_f52b: call crt_longjmp
 L_f52e: pop bx
 L_f52f: pop bx
 L_f530: cmp word [bp+0x4],0x0

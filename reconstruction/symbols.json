@@ -1,0 +1,3619 @@
+{
+ "scope": "Resident function names cited by feature documents, keyed by CS-relative address. Analyst annotations, not original symbols.",
+ "functions": {
+  "03a7": {
+   "name": "directory_dial_reconfigure",
+   "aliases": [],
+   "docs": [
+    "reconstruction/directory_dial/apply_fragment.asm"
+   ]
+  },
+  "0610": {
+   "name": "aspect_console_emit_byte",
+   "aliases": [
+    "translation_dispatch",
+    "modem_send_echo_character"
+   ],
+   "docs": [
+    "reconstruction/modem_send/send.asm",
+    "reconstruction/translation/receive.asm",
+    "src/aspect/console_commands.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "09b6": {
+   "name": "terminal_log_character",
+   "aliases": [],
+   "docs": [
+    "docs/INPUT_DISPATCH.md",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "0b4e": {
+   "name": "modes_keyboard_map",
+   "aliases": [
+    "terminal_keyboard_mode"
+   ],
+   "docs": [
+    "docs/MODES.md",
+    "docs/TERMINAL_SERVICES.md"
+   ]
+  },
+  "0cd2": {
+   "name": "keymap_reload",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keymap_launcher/launch.asm"
+   ]
+  },
+  "0fb0": {
+   "name": "terminal_control_0fb0",
+   "aliases": [],
+   "docs": [
+    "reconstruction/input_dispatch/tables.asm"
+   ]
+  },
+  "12c8": {
+   "name": "screen_wrap_forward",
+   "aliases": [
+    "csi_service_12c8",
+    "ansi_escape_service_12c8"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "docs/SCROLL.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/ansi/escape.asm",
+    "reconstruction/input_dispatch/tab.asm",
+    "reconstruction/input_dispatch/tables.asm",
+    "reconstruction/screen/right.asm"
+   ]
+  },
+  "1604": {
+   "name": "monitor_dispatch_key",
+   "aliases": [
+    "aspect_when_dispatch_key"
+   ],
+   "docs": [
+    "reconstruction/monitor/owner.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "1aaa": {
+   "name": "keyboard_service_1aaa",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "1bbe": {
+   "name": "screen_set_cursor",
+   "aliases": [
+    "print_set_cursor",
+    "aspect_get_set_cursor",
+    "aspect_screen_set_cursor",
+    "chat_service_1bbe",
+    "keyboard_service_1bbe"
+   ],
+   "docs": [
+    "docs/MODES.md",
+    "docs/SCREEN.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/attribute_boundary/boundary.asm",
+    "reconstruction/chat/character.asm",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/cursor_state/core.asm",
+    "reconstruction/display_modes/dispatch.asm",
+    "reconstruction/input_controls/start_heading.asm",
+    "reconstruction/input_controls/vertical_tab.asm",
+    "reconstruction/input_dispatch/backspace.asm",
+    "reconstruction/input_dispatch/carriage_return.asm",
+    "reconstruction/input_dispatch/home.asm",
+    "reconstruction/input_dispatch/linefeed.asm",
+    "reconstruction/input_dispatch/tab.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/line_edit/insert_line.asm",
+    "reconstruction/local_controls/status_toggle.asm",
+    "reconstruction/modes/core.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/render/character.asm",
+    "reconstruction/screen/down.asm",
+    "reconstruction/screen/left.asm",
+    "reconstruction/screen/right.asm",
+    "reconstruction/screen/up.asm",
+    "reconstruction/scroll/index.asm",
+    "reconstruction/scroll/linefeed.asm",
+    "reconstruction/scroll/reverse_index.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "reconstruction/terminal_reset/protected_home.asm",
+    "reconstruction/terminal_reset/reset.asm",
+    "reconstruction/terminal_services/clear_home.asm",
+    "reconstruction/vt52/cursor.asm",
+    "reconstruction/vt52/parser.asm",
+    "src/aspect/get_native.asm",
+    "src/aspect/screen_commands.asm",
+    "src/terminal/control_clear_screen.asm"
+   ]
+  },
+  "1c66": {
+   "name": "program_service_1c66",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "1c8c": {
+   "name": "attributes_normal",
+   "aliases": [],
+   "docs": [
+    "docs/ATTRIBUTES.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "1cf0": {
+   "name": "attributes_reverse",
+   "aliases": [],
+   "docs": [
+    "docs/ATTRIBUTES.md",
+    "reconstruction/ansi/dispatch-layout.inc"
+   ]
+  },
+  "1d88": {
+   "name": "screen_linefeed",
+   "aliases": [],
+   "docs": [
+    "docs/SCROLL.md",
+    "reconstruction/input_controls/vertical_tab.asm",
+    "reconstruction/input_dispatch/linefeed.asm",
+    "reconstruction/scroll/wrap_forward.asm",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "1e0c": {
+   "name": "screen_cursor_down",
+   "aliases": [
+    "keyboard_service_1e0c"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/substitute_control/substitute.asm",
+    "reconstruction/vt52/parser.asm"
+   ]
+  },
+  "1e30": {
+   "name": "screen_cursor_left",
+   "aliases": [
+    "keyboard_service_1e30"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/chat/character.asm",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/input_dispatch/backspace.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm",
+    "reconstruction/vt52/parser.asm"
+   ]
+  },
+  "1ea0": {
+   "name": "screen_cursor_right",
+   "aliases": [
+    "session_download_prefix",
+    "keyboard_service_1ea0"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/input_dispatch/tab.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm",
+    "reconstruction/transfer_session/entry.asm",
+    "reconstruction/vt52/parser.asm",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "1efc": {
+   "name": "screen_cursor_up",
+   "aliases": [
+    "keyboard_service_1efc"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/input_controls/vertical_tab.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/substitute_control/substitute.asm",
+    "reconstruction/vt52/parser.asm"
+   ]
+  },
+  "1f56": {
+   "name": "terminal_control_home",
+   "aliases": [
+    "reverse_tab_protected_home",
+    "terminal_reset_protected_home"
+   ],
+   "docs": [
+    "docs/INPUT_DISPATCH.md",
+    "reconstruction/input_dispatch/backspace.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "1fc4": {
+   "name": "scroll_up",
+   "aliases": [],
+   "docs": [
+    "docs/SCROLL.md",
+    "reconstruction/input_dispatch/carriage_return.asm",
+    "reconstruction/local_controls/status_toggle.asm",
+    "reconstruction/render/character.asm",
+    "reconstruction/scroll/linefeed.asm"
+   ]
+  },
+  "20a4": {
+   "name": "csi_reset_terminal",
+   "aliases": [
+    "vt52_profile_reset",
+    "terminal_reset_native",
+    "aspect_emulation_reset",
+    "terminal_reset_original",
+    "ansi_escape_service_20a4",
+    "ac_call_service_20a4",
+    "keyboard_service_20a4"
+   ],
+   "docs": [
+    "docs/MODES.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/ansi/escape.asm",
+    "reconstruction/display_modes/reflow.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/local_controls/reset.asm",
+    "reconstruction/modes/core.asm",
+    "reconstruction/modes/width_request.asm",
+    "reconstruction/vt52/parser.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/emulate_native.asm"
+   ]
+  },
+  "246c": {
+   "name": "csi_clear_tabs",
+   "aliases": [],
+   "docs": [
+    "docs/TERMINAL_SERVICES.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "24da": {
+   "name": "attributes_reset",
+   "aliases": [
+    "aspect_screen_reset_attribute"
+   ],
+   "docs": [
+    "docs/ATTRIBUTES.md",
+    "reconstruction/attributes/core.asm",
+    "reconstruction/terminal_services/clear_home.asm",
+    "src/aspect/screen_commands.asm"
+   ]
+  },
+  "24e2": {
+   "name": "terminal_clear_home",
+   "aliases": [
+    "monitor_clear",
+    "aspect_screen_clear_home"
+   ],
+   "docs": [
+    "docs/TERMINAL_SERVICES.md",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/terminal_reset/reset.asm",
+    "src/aspect/screen_commands.asm",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "2518": {
+   "name": "terminal_reset_cursor_default",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "2530": {
+   "name": "chat_scroll",
+   "aliases": [
+    "csi_service_2530"
+   ],
+   "docs": [
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/chat/character.asm",
+    "reconstruction/erase/display_after.asm",
+    "reconstruction/erase/display_before.asm",
+    "reconstruction/erase/line_before.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/line_edit/insert_line.asm",
+    "reconstruction/local_controls/status_clear.asm",
+    "reconstruction/scroll/index.asm",
+    "reconstruction/scroll/reverse_index.asm",
+    "reconstruction/scroll/scroll_up.asm",
+    "reconstruction/terminal_services/clear_home.asm",
+    "src/terminal/control_clear_screen.asm"
+   ]
+  },
+  "27ea": {
+   "name": "terminal_reset_clear_shadow",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/geometry.asm",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "281c": {
+   "name": "terminal_reset_geometry",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "2a36": {
+   "name": "terminal_reset_width",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/geometry.asm"
+   ]
+  },
+  "2a6e": {
+   "name": "modes_screen_width",
+   "aliases": [],
+   "docs": [
+    "docs/MODES.md",
+    "reconstruction/modes/core.asm"
+   ]
+  },
+  "2a90": {
+   "name": "screen_width_transition",
+   "aliases": [],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/screen/down.asm",
+    "reconstruction/screen/up.asm",
+    "reconstruction/scroll/linefeed.asm"
+   ]
+  },
+  "2adc": {
+   "name": "screen_adjust_attribute_boundary",
+   "aliases": [],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/input_dispatch/home.asm",
+    "reconstruction/input_dispatch/tab.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm",
+    "reconstruction/render/character.asm",
+    "reconstruction/screen/left.asm",
+    "reconstruction/screen/right.asm",
+    "reconstruction/screen/up.asm",
+    "reconstruction/scroll/linefeed.asm",
+    "reconstruction/terminal_reset/protected_home.asm"
+   ]
+  },
+  "2b86": {
+   "name": "attribute_position_to_video",
+   "aliases": [],
+   "docs": [
+    "reconstruction/attribute_boundary/offset.asm",
+    "reconstruction/attribute_repair/advance.asm",
+    "reconstruction/attribute_repair/repair.asm",
+    "reconstruction/protected_erase/protected.asm"
+   ]
+  },
+  "2bde": {
+   "name": "attribute_offset_to_position",
+   "aliases": [],
+   "docs": [
+    "reconstruction/attribute_boundary/boundary.asm"
+   ]
+  },
+  "2c3a": {
+   "name": "attribute_repair_write",
+   "aliases": [],
+   "docs": [
+    "reconstruction/attribute_repair/repair.asm",
+    "reconstruction/protected_erase/protected.asm"
+   ]
+  },
+  "2cf2": {
+   "name": "attribute_repair_advance",
+   "aliases": [],
+   "docs": [
+    "reconstruction/attribute_repair/repair.asm",
+    "reconstruction/protected_erase/protected.asm"
+   ]
+  },
+  "2d38": {
+   "name": "erase_default_attribute",
+   "aliases": [],
+   "docs": [
+    "reconstruction/attribute_repair/repair.asm",
+    "reconstruction/erase/previous_attribute.asm"
+   ]
+  },
+  "2d4c": {
+   "name": "erase_previous_attribute",
+   "aliases": [],
+   "docs": [
+    "reconstruction/alternate_output/output.asm",
+    "reconstruction/attribute_repair/repair.asm",
+    "reconstruction/erase/display_after.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/line_edit/insert_line.asm",
+    "reconstruction/render/character.asm",
+    "reconstruction/scroll/scroll_up.asm"
+   ]
+  },
+  "2d6c": {
+   "name": "erase_scan_attributes",
+   "aliases": [],
+   "docs": [
+    "reconstruction/erase/display_after.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/scroll/scroll_up.asm"
+   ]
+  },
+  "2d98": {
+   "name": "erase_repair_attributes",
+   "aliases": [],
+   "docs": [
+    "reconstruction/character_edit/delete_character.asm",
+    "reconstruction/erase/display_after.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/protected_erase/protected.asm",
+    "reconstruction/render/character.asm",
+    "reconstruction/scroll/scroll_up.asm",
+    "reconstruction/terminal_reset/geometry.asm"
+   ]
+  },
+  "2eaa": {
+   "name": "program_service_2eaa",
+   "aliases": [
+    "keyboard_service_2eaa"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "2f16": {
+   "name": "display_commit",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/dispatch.asm"
+   ]
+  },
+  "2f58": {
+   "name": "display_policy",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/commit.asm"
+   ]
+  },
+  "2f78": {
+   "name": "modes_cursor_shape",
+   "aliases": [
+    "controller_cursor_shape",
+    "keyboard_service_2f78"
+   ],
+   "docs": [
+    "docs/CURSOR_SHAPE.md",
+    "docs/MODES.md",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/modes/core.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/terminal_reset/cursor_default.asm"
+   ]
+  },
+  "2fb8": {
+   "name": "screen_viewport_refresh",
+   "aliases": [
+    "printer_status",
+    "monitor_status",
+    "snapshot_refresh",
+    "aspect_chain_status",
+    "status_refresh_original",
+    "aspect_set_status_refresh",
+    "aspect_break_status_refresh",
+    "terminal_reset_status_refresh",
+    "ac_call_service_2fb8",
+    "keyboard_service_2fb8"
+   ],
+   "docs": [
+    "docs/MODES.md",
+    "docs/SCREEN.md",
+    "reconstruction/input_dispatch/logging.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/local_controls/status_toggle.asm",
+    "reconstruction/modes/core.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/printer/toggle.asm",
+    "reconstruction/screen/set_cursor.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/terminal_reset/reset.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/chain_command.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/set_commands.asm"
+   ]
+  },
+  "31bb": {
+   "name": "ui_notice",
+   "aliases": [
+    "snapshot_status",
+    "auto_answer_notice",
+    "aspect_break_notice",
+    "pcplus_flow_message",
+    "ac_call_service_31bb"
+   ],
+   "docs": [
+    "reconstruction/local_controls/auto_answer.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/uart/layout.inc",
+    "src/aspect/break_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "3226": {
+   "name": "ui_status_message",
+   "aliases": [
+    "controller_status",
+    "pause_center_text",
+    "print_status_message",
+    "local_window_status_draw",
+    "terminal_reset_status_message"
+   ],
+   "docs": [
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/script_menu/window.asm",
+    "reconstruction/terminal_reset/status_refresh.asm"
+   ]
+  },
+  "3250": {
+   "name": "ui_flow_region_cells",
+   "aliases": [
+    "snapshot_video_columns",
+    "aspect_break_screen_end"
+   ],
+   "docs": [
+    "docs/SCREEN_SNAPSHOT_NATIVE.md",
+    "docs/UI_WINDOWS.md",
+    "reconstruction/snapshot/row.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/break_commands.asm",
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "3323": {
+   "name": "dial_seconds",
+   "aliases": [
+    "alarm_seconds",
+    "pcplus_seconds",
+    "program_notice_clock",
+    "aspect_receive_seconds"
+   ],
+   "docs": [
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/uart/layout.inc",
+    "src/aspect/alarm_native.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "33f3": {
+   "name": "snapshot_prepare_screen",
+   "aliases": [],
+   "docs": [
+    "reconstruction/snapshot/writer.asm"
+   ]
+  },
+  "3446": {
+   "name": "snapshot_row_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/snapshot/writer.asm"
+   ]
+  },
+  "3496": {
+   "name": "snapshot_write_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/snapshot/keyboard.asm"
+   ]
+  },
+  "353d": {
+   "name": "help_resolve",
+   "aliases": [
+    "keymap_locate",
+    "phone_log_resolve",
+    "translation_resolve",
+    "monitor_resolve_original",
+    "meta_keys_resolve_program",
+    "keyboard_service_353d"
+   ],
+   "docs": [
+    "reconstruction/context_help/handoff.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keymap_launcher/launch.asm",
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/phone_log/controller.asm",
+    "reconstruction/translation/files.asm"
+   ]
+  },
+  "3673": {
+   "name": "phone_log_exists",
+   "aliases": [
+    "aspect_file_info_test"
+   ],
+   "docs": [
+    "reconstruction/phone_log/controller.asm",
+    "src/aspect/file_info.asm"
+   ]
+  },
+  "36d4": {
+   "name": "directory_accounting_date_original",
+   "aliases": [
+    "elapsed_date",
+    "phone_log_date",
+    "ac_call_service_36d4"
+   ],
+   "docs": [
+    "reconstruction/directory_accounting/success_fragment.asm",
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/phone_log/controller.asm",
+    "src/aspect/clock_builtins.asm",
+    "src/aspect/clock_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "36fc": {
+   "name": "printer_byte_original",
+   "aliases": [
+    "terminal_sink_36fc",
+    "keyboard_state_36fc"
+   ],
+   "docs": [
+    "reconstruction/input_dispatch/logging.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/print_screen/selection.asm"
+   ]
+  },
+  "3717": {
+   "name": "session_path_test",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_session/entry.asm"
+   ]
+  },
+  "3745": {
+   "name": "program_service_3745",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "376d": {
+   "name": "sound_beep",
+   "aliases": [
+    "monitor_beep",
+    "line_port_bell",
+    "aspect_get_bell",
+    "abort_choice_bell",
+    "program_notice_bell",
+    "attribute_boundary_notice",
+    "redisplay_alert_376d"
+   ],
+   "docs": [
+    "reconstruction/attribute_boundary/boundary.asm",
+    "reconstruction/line_port/key.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/redisplay_entry/snapshot_alert.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "3778": {
+   "name": "pcplus_flow_bell",
+   "aliases": [
+    "sound_information",
+    "program_notice_tone",
+    "terminal_control_3778"
+   ],
+   "docs": [
+    "reconstruction/input_dispatch/tables.asm",
+    "reconstruction/local_controls/auto_answer.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/uart/layout.inc"
+   ]
+  },
+  "37a5": {
+   "name": "elapsed_update",
+   "aliases": [
+    "phone_log_stop_clock"
+   ],
+   "docs": [
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/phone_log/controller.asm"
+   ]
+  },
+  "39fc": {
+   "name": "transfer_crc_table",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_blocks/crc_update.asm"
+   ]
+  },
+  "3abd": {
+   "name": "aspect_console_print_line",
+   "aliases": [],
+   "docs": [
+    "src/aspect/console_commands.asm"
+   ]
+  },
+  "3adb": {
+   "name": "aspect_console_print",
+   "aliases": [
+    "keyboard_service_3adb"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/echo.asm",
+    "src/aspect/console_commands.asm"
+   ]
+  },
+  "3af8": {
+   "name": "files_receive_timestamp",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/tail.asm"
+   ]
+  },
+  "3b56": {
+   "name": "metadata_stat_file",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_metadata/send_telink.asm"
+   ]
+  },
+  "3d94": {
+   "name": "chat_service_3d94",
+   "aliases": [],
+   "docs": [
+    "reconstruction/chat/chat.asm"
+   ]
+  },
+  "3ea4": {
+   "name": "metadata_basename",
+   "aliases": [
+    "session_display_path",
+    "send_filename_display"
+   ],
+   "docs": [
+    "reconstruction/transfer_metadata/send_telink.asm",
+    "reconstruction/transfer_metadata/send_ymodem.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/entry_display.asm"
+   ]
+  },
+  "3f4b": {
+   "name": "keyboard_escape_pressed",
+   "aliases": [
+    "session_local_cancel",
+    "metadata_local_cancel",
+    "send_local_cancel",
+    "pcplus_escape_pressed"
+   ],
+   "docs": [
+    "reconstruction/transfer_metadata/send_telink.asm",
+    "reconstruction/transfer_metadata/send_ymodem.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/handshake.asm",
+    "reconstruction/transfer_session/retry.asm",
+    "reconstruction/transfer_session/wait.asm",
+    "reconstruction/uart/layout.inc"
+   ]
+  },
+  "3f73": {
+   "name": "elapsed_seconds",
+   "aliases": [],
+   "docs": [
+    "reconstruction/local_controls/timer_start.asm",
+    "reconstruction/local_controls/timer_update.asm"
+   ]
+  },
+  "3f9c": {
+   "name": "aspect_get_string_filter",
+   "aliases": [
+    "dial_resource_3f9c"
+   ],
+   "docs": [
+    "reconstruction/modem_responses/attempt.asm",
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "3fc7": {
+   "name": "ui_window_save",
+   "aliases": [
+    "abort_window_save",
+    "local_window_save",
+    "elapsed_window_open",
+    "monitor_save_window",
+    "program_notice_save",
+    "ac_call_service_3fc7"
+   ],
+   "docs": [
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "reconstruction/script_menu/window.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "4015": {
+   "name": "ui_window_restore",
+   "aliases": [
+    "abort_window_restore",
+    "elapsed_window_close",
+    "local_window_restore",
+    "monitor_restore_window",
+    "program_notice_restore",
+    "ac_call_service_4015"
+   ],
+   "docs": [
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "reconstruction/script_menu/window.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "4056": {
+   "name": "ui_window_draw",
+   "aliases": [
+    "local_window_draw",
+    "aspect_screen_draw_box",
+    "ac_call_service_4056"
+   ],
+   "docs": [
+    "reconstruction/script_menu/window.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/screen_commands.asm"
+   ]
+  },
+  "4097": {
+   "name": "terminal_reset_status_fill",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/reset.asm",
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "40c9": {
+   "name": "terminal_reset_underline_default",
+   "aliases": [
+    "program_service_40c9"
+   ],
+   "docs": [
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "40df": {
+   "name": "terminal_reset_underline_configured",
+   "aliases": [
+    "program_service_40df"
+   ],
+   "docs": [
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "414c": {
+   "name": "meta_keys_hook",
+   "aliases": [],
+   "docs": [
+    "reconstruction/meta_keys/invoke.asm"
+   ]
+  },
+  "427f": {
+   "name": "ui_error_message",
+   "aliases": [
+    "meta_keys_message",
+    "snapshot_error",
+    "phone_log_notice",
+    "aspect_abort_print",
+    "redisplay_empty_notice",
+    "terminal_reset_application_error",
+    "program_service_427f",
+    "terminal_sink_427f",
+    "keyboard_service_427f"
+   ],
+   "docs": [
+    "reconstruction/input_dispatch/logging.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/meta_keys/invoke.asm",
+    "reconstruction/meta_keys/validate_name.asm",
+    "reconstruction/phone_log/controller.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/program_exec/validate_name.asm",
+    "reconstruction/redisplay_entry/enter.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "src/aspect/abort.asm"
+   ]
+  },
+  "433d": {
+   "name": "meta_keys_program_service",
+   "aliases": [
+    "help_execute",
+    "keymap_program",
+    "external_execute",
+    "keyboard_service_433d"
+   ],
+   "docs": [
+    "reconstruction/context_help/handoff.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keymap_launcher/launch.asm",
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/meta_keys/invoke.asm",
+    "src/aspect/external_commands.asm"
+   ]
+  },
+  "46ba": {
+   "name": "keyboard_service_46ba",
+   "aliases": [
+    "local_status_toggle_46ba"
+   ],
+   "docs": [
+    "reconstruction/display_modes/reflow.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "4735": {
+   "name": "files_copy_wrapper",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fwrite.asm"
+   ]
+  },
+  "4748": {
+   "name": "program_validate_name",
+   "aliases": [
+    "meta_keys_validate_name"
+   ],
+   "docs": [
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "476a": {
+   "name": "display_reflow",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/policy.asm"
+   ]
+  },
+  "4795": {
+   "name": "status_clear_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/local_controls/status_toggle.asm"
+   ]
+  },
+  "47b6": {
+   "name": "meta_keys_invoke",
+   "aliases": [
+    "keyboard_service_47b6"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/meta_keys/alt_digit.asm"
+   ]
+  },
+  "482a": {
+   "name": "screen_viewport_enter",
+   "aliases": [],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/screen/set_cursor.asm"
+   ]
+  },
+  "4850": {
+   "name": "screen_viewport_leave",
+   "aliases": [],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/screen/set_cursor.asm"
+   ]
+  },
+  "4870": {
+   "name": "keymap_restore_screen",
+   "aliases": [
+    "redisplay_restore_or_alert",
+    "program_service_4870",
+    "keyboard_service_4870"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keymap_launcher/launch.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm"
+   ]
+  },
+  "488f": {
+   "name": "redisplay_snapshot_alert",
+   "aliases": [],
+   "docs": [
+    "reconstruction/redisplay_entry/restore_or_alert.asm"
+   ]
+  },
+  "48a1": {
+   "name": "phone_log_prepare",
+   "aliases": [],
+   "docs": [
+    "reconstruction/phone_log/controller.asm"
+   ]
+  },
+  "48cc": {
+   "name": "modem_send_original",
+   "aliases": [
+    "aspect_serial_send_formatted",
+    "dial_send_command",
+    "meta_keys_send_text",
+    "chat_service_48cc",
+    "ac_call_service_48cc"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/local_controls/auto_answer.asm",
+    "reconstruction/local_controls/init_modem.asm",
+    "reconstruction/meta_keys/invoke.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/serial_commands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "4934": {
+   "name": "aspect_console_decode",
+   "aliases": [
+    "meta_keys_expand",
+    "modem_expand_original"
+   ],
+   "docs": [
+    "reconstruction/meta_keys/text.asm",
+    "reconstruction/modem_send/send.asm",
+    "src/aspect/console_commands.asm",
+    "src/aspect/serial_commands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "498b": {
+   "name": "aspect_clock_time_format",
+   "aliases": [
+    "elapsed_time",
+    "phone_log_time",
+    "dial_ui_choices",
+    "ac_call_service_498b"
+   ],
+   "docs": [
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/phone_log/controller.asm",
+    "src/aspect/clock_builtins.asm",
+    "src/aspect/clock_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "4a04": {
+   "name": "meta_editor_inverse",
+   "aliases": [],
+   "docs": [
+    "reconstruction/meta_editor/row.asm"
+   ]
+  },
+  "4a1d": {
+   "name": "modem_response_match_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/modem_responses/attempt.asm"
+   ]
+  },
+  "4b1f": {
+   "name": "meta_keys_aspect_service",
+   "aliases": [],
+   "docs": [
+    "reconstruction/meta_keys/invoke.asm"
+   ]
+  },
+  "4c3c": {
+   "name": "aspect_end_wait_receive",
+   "aliases": [
+    "aspect_serial_receive",
+    "aspect_dispatch_wait"
+   ],
+   "docs": [
+    "docs/ASPECT_END_WAIT_NATIVE.md",
+    "src/aspect/dispatch.asm",
+    "src/aspect/end_wait.asm",
+    "src/aspect/receive_commands.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "4c4f": {
+   "name": "aspect_receive_read_control",
+   "aliases": [],
+   "docs": [
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "4c74": {
+   "name": "aspect_receive_character",
+   "aliases": [
+    "aspect_receive_policy_read"
+   ],
+   "docs": [
+    "src/aspect/receive_commands.asm",
+    "src/aspect/receive_policy.asm"
+   ]
+  },
+  "4cb4": {
+   "name": "aspect_dispatch_read",
+   "aliases": [
+    "aspect_globals_read"
+   ],
+   "docs": [
+    "src/aspect/case_commands.asm",
+    "src/aspect/dispatch.asm",
+    "src/aspect/emulate_native.asm",
+    "src/aspect/expression_support.asm",
+    "src/aspect/external_commands.asm",
+    "src/aspect/fetch_command.asm",
+    "src/aspect/get_native.asm",
+    "src/aspect/global_strings.asm",
+    "src/aspect/numeric_operands.asm",
+    "src/aspect/numeric_operations.asm",
+    "src/aspect/parameters.asm",
+    "src/aspect/serial_commands.asm",
+    "src/aspect/set_commands.asm",
+    "src/aspect/string_operands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "4cd7": {
+   "name": "terminal_control_4cd7",
+   "aliases": [],
+   "docs": [
+    "reconstruction/input_dispatch/tables.asm"
+   ]
+  },
+  "4e6b": {
+   "name": "aspect_get_cancel_pending",
+   "aliases": [
+    "aspect_when_confirm_abort"
+   ],
+   "docs": [
+    "src/aspect/get_native.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "4ebc": {
+   "name": "aspect_when_abort",
+   "aliases": [
+    "aspect_get_cancel_dispatch"
+   ],
+   "docs": [
+    "src/aspect/get_native.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "4efb": {
+   "name": "aspect_string_error",
+   "aliases": [
+    "enum_warning",
+    "aspect_flow_error",
+    "aspect_arith_error",
+    "aspect_stack_error",
+    "config_report_error",
+    "aspect_globals_error",
+    "aspect_dispatch_error",
+    "aspect_script_file_error"
+   ],
+   "docs": [
+    "reconstruction/display_config/fields.asm",
+    "src/aspect/arithmetic.asm",
+    "src/aspect/control_flow.asm",
+    "src/aspect/dispatch.asm",
+    "src/aspect/enumeration.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/global_strings.asm",
+    "src/aspect/script_file_services.asm",
+    "src/aspect/string_commands.asm",
+    "src/aspect/string_operands.asm",
+    "src/aspect/value_stack.asm"
+   ]
+  },
+  "50c7": {
+   "name": "aspect_receive_rget",
+   "aliases": [],
+   "docs": [
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "5188": {
+   "name": "aspect_serial_wait_for",
+   "aliases": [],
+   "docs": [
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "52d0": {
+   "name": "aspect_receive_wait_quiet",
+   "aliases": [],
+   "docs": [
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "534e": {
+   "name": "translation_script",
+   "aliases": [
+    "aspect_when_monitor"
+   ],
+   "docs": [
+    "reconstruction/translation/receive.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "53c2": {
+   "name": "aspect_when_trigger",
+   "aliases": [],
+   "docs": [
+    "src/aspect/when.asm"
+   ]
+  },
+  "5440": {
+   "name": "aspect_receive_read_integer",
+   "aliases": [],
+   "docs": [
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "5695": {
+   "name": "ac_call_shared",
+   "aliases": [],
+   "docs": [
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "57ae": {
+   "name": "keyboard_debug_callback",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm"
+   ]
+  },
+  "5832": {
+   "name": "terminal_history_character",
+   "aliases": [
+    "chat_service_5832"
+   ],
+   "docs": [
+    "docs/INPUT_DISPATCH.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/input_dispatch/carriage_return.asm",
+    "reconstruction/input_dispatch/dispatch.asm",
+    "reconstruction/input_dispatch/linefeed.asm",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "58ce": {
+   "name": "terminal_history_pair",
+   "aliases": [],
+   "docs": [
+    "docs/INPUT_DISPATCH.md",
+    "reconstruction/input_dispatch/history.asm"
+   ]
+  },
+  "5c20": {
+   "name": "terminal_set_underline_scanline",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/underline_configured.asm",
+    "reconstruction/terminal_reset/underline_default.asm"
+   ]
+  },
+  "5c42": {
+   "name": "transfer_crc_update_original",
+   "aliases": [],
+   "docs": [
+    "docs/TRANSFER_BLOCKS.md",
+    "reconstruction/transfer_blocks/crc_buffer.asm",
+    "reconstruction/transfer_blocks/crc_finish.asm",
+    "reconstruction/transfer_receive/validate.asm"
+   ]
+  },
+  "5c5c": {
+   "name": "transfer_crc_finish_original",
+   "aliases": [],
+   "docs": [
+    "docs/TRANSFER_BLOCKS.md",
+    "reconstruction/transfer_blocks/crc_buffer.asm",
+    "reconstruction/transfer_receive/validate.asm"
+   ]
+  },
+  "5ca0": {
+   "name": "uart_header_byte",
+   "aliases": [
+    "ansi_next_byte",
+    "receive_header_byte",
+    "transfer_uart_header_byte",
+    "send_header_byte",
+    "translation_wait",
+    "controller_next_byte",
+    "aspect_receive_native_delayed_read"
+   ],
+   "docs": [
+    "docs/TRANSFER_UART.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/ansi/escape.asm",
+    "reconstruction/ansi/parameters.asm",
+    "reconstruction/input_controls/vertical_tab.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/transfer_receive/cancel.asm",
+    "reconstruction/transfer_receive/header.asm",
+    "reconstruction/transfer_send/cancel.asm",
+    "reconstruction/translation/receive.asm",
+    "reconstruction/vt52/cursor.asm",
+    "reconstruction/vt52/parser.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "63fa": {
+   "name": "erase_far_fill",
+   "aliases": [],
+   "docs": [
+    "reconstruction/erase/rectangle.asm",
+    "reconstruction/terminal_reset/clear_shadow.asm"
+   ]
+  },
+  "6412": {
+   "name": "erase_far_move",
+   "aliases": [],
+   "docs": [
+    "reconstruction/character_edit/delete_character.asm",
+    "reconstruction/character_edit/insert_character.asm",
+    "reconstruction/erase/rectangle.asm"
+   ]
+  },
+  "644c": {
+   "name": "viewport_copy",
+   "aliases": [],
+   "docs": [
+    "reconstruction/viewport/switch.asm"
+   ]
+  },
+  "64b8": {
+   "name": "snapshot_copy_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/snapshot/row.asm"
+   ]
+  },
+  "64fe": {
+   "name": "keyboard_read",
+   "aliases": [
+    "monitor_keyboard_read",
+    "alarm_read",
+    "pause_read_key",
+    "elapsed_read_key",
+    "controller_read_key",
+    "program_notice_read",
+    "aspect_when_read_key",
+    "abort_choice_key_read",
+    "local_window_key_read",
+    "chat_service_64fe",
+    "keyboard_service_64fe"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/keyboard/core.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/line_edit/wait_control_n.asm",
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "reconstruction/script_menu/window.asm",
+    "src/aspect/alarm_native.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "651a": {
+   "name": "keyboard_peek",
+   "aliases": [
+    "aspect_end_wait_key_ready",
+    "alarm_peek",
+    "aspect_when_key_ready",
+    "monitor_keyboard_available"
+   ],
+   "docs": [
+    "docs/ASPECT_END_WAIT_NATIVE.md",
+    "reconstruction/keyboard/core.asm",
+    "reconstruction/line_edit/wait_control_n.asm",
+    "reconstruction/monitor/owner.asm",
+    "src/aspect/alarm_native.asm",
+    "src/aspect/end_wait.asm",
+    "src/aspect/hitkey.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "6530": {
+   "name": "keyboard_poll",
+   "aliases": [
+    "dial_key_pending",
+    "elapsed_key_ready",
+    "program_notice_poll",
+    "local_window_key_poll",
+    "controller_key_available",
+    "chat_service_6530"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/keyboard/core.asm",
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/script_menu/window.asm"
+   ]
+  },
+  "65ca": {
+   "name": "program_environment_tail",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawn_extension.asm"
+   ]
+  },
+  "684a": {
+   "name": "program_spawn_extension",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawnv.asm"
+   ]
+  },
+  "68ee": {
+   "name": "program_spawnv",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/system.asm"
+   ]
+  },
+  "6a22": {
+   "name": "program_exec",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawn_extension.asm"
+   ]
+  },
+  "6b42": {
+   "name": "ui_cursor_pop",
+   "aliases": [
+    "abort_cursor_pop",
+    "window_cursor_pop",
+    "monitor_prompt_unlock",
+    "aspect_break_cursor_pop",
+    "chat_service_6b42",
+    "ac_call_service_6b42",
+    "program_service_6b42"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "6b5a": {
+   "name": "ui_cursor_push",
+   "aliases": [
+    "abort_cursor_push",
+    "window_cursor_push",
+    "monitor_prompt_lock",
+    "aspect_break_cursor_push",
+    "chat_service_6b5a",
+    "ac_call_service_6b5a",
+    "program_service_6b5a"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "6b72": {
+   "name": "aspect_end_wait_delay",
+   "aliases": [
+    "receive_delay",
+    "sound_delay",
+    "meta_keys_pace",
+    "aspect_break_delay",
+    "keyboard_mapping_pace",
+    "modem_send_delay_calibrated",
+    "aspect_serial_character_delay"
+   ],
+   "docs": [
+    "docs/ASPECT_END_WAIT_NATIVE.md",
+    "reconstruction/keyboard_mapping/emit.asm",
+    "reconstruction/meta_keys/text.asm",
+    "reconstruction/modem_send/send.asm",
+    "reconstruction/program_sound/tone.asm",
+    "reconstruction/transfer_receive/drain.asm",
+    "reconstruction/transfer_receive/eot.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/end_wait.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "6b98": {
+   "name": "ui_tick_delay",
+   "aliases": [
+    "session_delay_ticks",
+    "alarm_ticks",
+    "meta_keys_tick_delay",
+    "modem_send_delay_bios",
+    "aspect_break_wait_ticks",
+    "aspect_serial_pause_ticks",
+    "aspect_console_native_wait_ticks"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/meta_keys/text.asm",
+    "reconstruction/modem_send/send.asm",
+    "reconstruction/transfer_session/handshake.asm",
+    "reconstruction/transfer_session/wait.asm",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/alarm_native.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/console_commands.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "6bb6": {
+   "name": "aspect_console_wait_second",
+   "aliases": [
+    "snapshot_wait_key",
+    "ac_call_service_6bb6"
+   ],
+   "docs": [
+    "reconstruction/snapshot/writer.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/console_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "6bbe": {
+   "name": "display_snapshot",
+   "aliases": [
+    "keymap_save_screen",
+    "program_service_6bbe",
+    "keyboard_service_6bbe"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keymap_launcher/launch.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm"
+   ]
+  },
+  "6bf0": {
+   "name": "ui_write_string",
+   "aliases": [
+    "session_ui_print",
+    "monitor_draw_text",
+    "elapsed_print",
+    "dial_ui_draw_text",
+    "send_display_text",
+    "abort_choice_write",
+    "local_window_write",
+    "program_notice_write",
+    "aspect_break_screen_text",
+    "chat_service_6bf0",
+    "ac_call_service_6bf0"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "reconstruction/script_menu/window.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/entry_display.asm",
+    "reconstruction/transfer_session/handshake.asm",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/connection_commands.asm",
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "6c20": {
+   "name": "text_fill_cells",
+   "aliases": [
+    "aspect_break_screen_fill"
+   ],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/render/character.asm",
+    "reconstruction/terminal_reset/clear_video.asm",
+    "reconstruction/terminal_reset/status_fill.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/break_commands.asm"
+   ]
+  },
+  "6c4a": {
+   "name": "text_write_bios",
+   "aliases": [
+    "chat_bios_character"
+   ],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/chat/character.asm",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/input_dispatch/backspace.asm",
+    "reconstruction/text/cell.asm"
+   ]
+  },
+  "6c5e": {
+   "name": "text_write_cell",
+   "aliases": [],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/alternate_output/output.asm",
+    "reconstruction/render/character.asm"
+   ]
+  },
+  "6c84": {
+   "name": "text_write_char",
+   "aliases": [
+    "aspect_screen_write_video_byte"
+   ],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/attribute_repair/write.asm",
+    "reconstruction/character_edit/insert_character.asm",
+    "reconstruction/render/character.asm",
+    "src/aspect/screen_commands.asm"
+   ]
+  },
+  "6cb4": {
+   "name": "text_write_packed",
+   "aliases": [],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/render/character.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "reconstruction/ui_windows/restore.asm"
+   ]
+  },
+  "6d1a": {
+   "name": "display_geometry",
+   "aliases": [
+    "program_service_6d1a"
+   ],
+   "docs": [
+    "reconstruction/display_modes/baseline.asm",
+    "reconstruction/display_modes/detect.asm",
+    "reconstruction/display_modes/rows.asm",
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "6dca": {
+   "name": "cursor_shape_show",
+   "aliases": [
+    "pause_show_cursor",
+    "abort_cursor_enable",
+    "dial_cursor_refresh",
+    "redisplay_cursor_show",
+    "aspect_chain_cursor_show",
+    "chat_service_6dca",
+    "monitor_cursor_6dca",
+    "ac_call_service_6dca",
+    "program_service_6dca",
+    "keyboard_service_6dca",
+    "terminal_control_6dca"
+   ],
+   "docs": [
+    "docs/CURSOR_SHAPE.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/cursor_shape/shape.asm",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/chain_command.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "6dde": {
+   "name": "aspect_abort_yesno",
+   "aliases": [
+    "monitor_yesno_original"
+   ],
+   "docs": [
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/script_abort/confirm.asm"
+   ]
+  },
+  "6e5a": {
+   "name": "cursor_shape_hide",
+   "aliases": [
+    "pause_hide_cursor",
+    "abort_cursor_disable",
+    "redisplay_cursor_hide",
+    "controller_hide_cursor",
+    "chat_service_6e5a",
+    "monitor_cursor_6e5a",
+    "ac_call_service_6e5a",
+    "program_service_6e5a",
+    "keyboard_service_6e5a"
+   ],
+   "docs": [
+    "docs/CURSOR_SHAPE.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/cursor_shape/shape.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/redisplay_entry/enter.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "6e66": {
+   "name": "screen_cursor_pack",
+   "aliases": [
+    "meta_editor_cursor",
+    "dial_cursor_position",
+    "chat_service_6e66"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/meta_editor/row.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/screen/set_cursor.asm"
+   ]
+  },
+  "6e78": {
+   "name": "screen_cursor_output",
+   "aliases": [
+    "abort_cursor_set",
+    "monitor_cursor_position",
+    "aspect_break_cursor_write",
+    "chat_service_6e78",
+    "program_service_6e78"
+   ],
+   "docs": [
+    "docs/SCREEN.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/monitor/yesno.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/screen/cursor_pack.asm",
+    "reconstruction/script_abort/confirm.asm",
+    "src/aspect/break_commands.asm"
+   ]
+  },
+  "6ec2": {
+   "name": "erase_scroll_down",
+   "aliases": [],
+   "docs": [
+    "reconstruction/erase/rectangle.asm"
+   ]
+  },
+  "6edc": {
+   "name": "erase_scroll_up",
+   "aliases": [
+    "terminal_reset_bios_rectangle",
+    "aspect_screen_scroll_rectangle",
+    "chat_service_6edc"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "reconstruction/erase/rectangle.asm",
+    "reconstruction/terminal_reset/reset.asm",
+    "src/aspect/screen_commands.asm"
+   ]
+  },
+  "6ef6": {
+   "name": "display_select_rows",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/commit.asm",
+    "reconstruction/display_modes/reflow.asm"
+   ]
+  },
+  "6f3e": {
+   "name": "display_set_mode",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/dispatch.asm"
+   ]
+  },
+  "6f60": {
+   "name": "terminal_reset_clear_video",
+   "aliases": [
+    "program_service_6f60"
+   ],
+   "docs": [
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/terminal_reset/reset.asm"
+   ]
+  },
+  "6f76": {
+   "name": "display_baseline",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/dispatch.asm"
+   ]
+  },
+  "6fa0": {
+   "name": "ui_read_byte",
+   "aliases": [
+    "alternate_output_read",
+    "aspect_screen_read_video_byte"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/alternate_output/attribute.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/ui_windows/read_packed.asm",
+    "src/aspect/screen_commands.asm"
+   ]
+  },
+  "6fd0": {
+   "name": "ui_read_packed",
+   "aliases": [],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/ui_windows/save.asm"
+   ]
+  },
+  "7500": {
+   "name": "controller_open_mode",
+   "aliases": [],
+   "docs": [
+    "reconstruction/print_controller/controller.asm"
+   ]
+  },
+  "7508": {
+   "name": "program_service_7508",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "7558": {
+   "name": "display_restore",
+   "aliases": [],
+   "docs": [
+    "reconstruction/redisplay_entry/restore_or_alert.asm"
+   ]
+  },
+  "758a": {
+   "name": "program_service_758a",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "75ae": {
+   "name": "aspect_path_change_directory",
+   "aliases": [],
+   "docs": [
+    "src/aspect/path_commands.asm"
+   ]
+  },
+  "75e8": {
+   "name": "ui_printf",
+   "aliases": [
+    "dial_ui_printf",
+    "local_window_format",
+    "meta_editor_draw_kind",
+    "ac_call_service_75e8",
+    "terminal_reset_ui_75e8"
+   ],
+   "docs": [
+    "reconstruction/meta_editor/row.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/script_menu/window.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "7630": {
+   "name": "terminal_reset_ui_7630",
+   "aliases": [],
+   "docs": [
+    "reconstruction/terminal_reset/status_refresh.asm"
+   ]
+  },
+  "765c": {
+   "name": "pcplus_screen_save",
+   "aliases": [
+    "controller_save",
+    "pause_save_cells",
+    "aspect_break_screen_save"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/uart/layout.inc",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/break_commands.asm"
+   ]
+  },
+  "7682": {
+   "name": "pcplus_screen_restore",
+   "aliases": [
+    "controller_restore",
+    "pause_restore_cells",
+    "aspect_break_screen_restore"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/uart/layout.inc",
+    "reconstruction/ui_windows/flow_message.asm",
+    "src/aspect/break_commands.asm"
+   ]
+  },
+  "76b0": {
+   "name": "program_get_ds",
+   "aliases": [
+    "meta_keys_get_ds",
+    "native_string_get_ds"
+   ],
+   "docs": [
+    "reconstruction/context_help/handoff.asm",
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawn_extension.asm",
+    "src/aspect/string_operands.asm"
+   ]
+  },
+  "76b4": {
+   "name": "program_service_76b4",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "76ea": {
+   "name": "program_service_76ea",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "7722": {
+   "name": "sound_tone",
+   "aliases": [
+    "alarm_tone",
+    "redisplay_tone_7722"
+   ],
+   "docs": [
+    "reconstruction/program_sound/bell.asm",
+    "reconstruction/program_sound/switch.asm",
+    "reconstruction/redisplay_entry/snapshot_alert.asm",
+    "src/aspect/alarm_native.asm"
+   ]
+  },
+  "774e": {
+   "name": "sound_bell",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_sound/switch.asm"
+   ]
+  },
+  "776e": {
+   "name": "directory_accounting_getdate_original",
+   "aliases": [],
+   "docs": [
+    "reconstruction/directory_accounting/date_original.asm"
+   ]
+  },
+  "778c": {
+   "name": "elapsed_gettime",
+   "aliases": [
+    "aspect_receive_native_time",
+    "transfer_dos_time"
+   ],
+   "docs": [
+    "reconstruction/local_controls/timer_seconds.asm",
+    "reconstruction/local_controls/timer_start.asm",
+    "reconstruction/transfer_uart/clock.asm",
+    "src/aspect/clock_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "77ae": {
+   "name": "ui_cga_unblank",
+   "aliases": [
+    "character_cga_restore",
+    "snapshot_video_end"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/character_edit/delete_character.asm",
+    "reconstruction/character_edit/insert_character.asm",
+    "reconstruction/snapshot/row.asm",
+    "reconstruction/ui_windows/write_string.asm",
+    "reconstruction/viewport/copy.asm",
+    "reconstruction/viewport/switch.asm"
+   ]
+  },
+  "77be": {
+   "name": "ui_cga_blank",
+   "aliases": [
+    "character_cga_disable",
+    "enum_dotdot",
+    "snapshot_video_begin"
+   ],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/character_edit/delete_character.asm",
+    "reconstruction/character_edit/insert_character.asm",
+    "reconstruction/snapshot/row.asm",
+    "reconstruction/ui_windows/write_string.asm",
+    "reconstruction/viewport/copy.asm",
+    "reconstruction/viewport/switch.asm",
+    "src/aspect/enumeration.asm"
+   ]
+  },
+  "77d2": {
+   "name": "keyboard_normalize_bios",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm",
+    "src/aspect/hitkey.asm"
+   ]
+  },
+  "780e": {
+   "name": "local_window_keyboard_select",
+   "aliases": [
+    "ac_call_service_780e"
+   ],
+   "docs": [
+    "reconstruction/script_menu/window.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "7836": {
+   "name": "keyboard_bios_read",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm"
+   ]
+  },
+  "7842": {
+   "name": "keyboard_bios_peek",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm"
+   ]
+  },
+  "7858": {
+   "name": "keyboard_queue_read",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm"
+   ]
+  },
+  "7878": {
+   "name": "dial_read_key",
+   "aliases": [
+    "meta_editor_read_key",
+    "keyboard_read_extended"
+   ],
+   "docs": [
+    "reconstruction/keyboard/core.asm",
+    "reconstruction/meta_editor/row.asm",
+    "reconstruction/modem_responses/attempt.asm"
+   ]
+  },
+  "7880": {
+   "name": "dial_edit_number",
+   "aliases": [
+    "meta_editor_edit_text"
+   ],
+   "docs": [
+    "reconstruction/meta_editor/row.asm",
+    "reconstruction/modem_responses/attempt.asm"
+   ]
+  },
+  "798e": {
+   "name": "aspect_get_cursor",
+   "aliases": [
+    "aspect_break_cursor_read",
+    "chat_service_798e"
+   ],
+   "docs": [
+    "reconstruction/chat/chat.asm",
+    "src/aspect/break_commands.asm",
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "79d4": {
+   "name": "aspect_get_field",
+   "aliases": [],
+   "docs": [
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "7e02": {
+   "name": "ui_coordinate_offset",
+   "aliases": [],
+   "docs": [
+    "docs/UI_WINDOWS.md",
+    "reconstruction/ui_windows/write_string.asm"
+   ]
+  },
+  "7e0e": {
+   "name": "status_cga_byte",
+   "aliases": [],
+   "docs": [
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "7e20": {
+   "name": "text_cga_word",
+   "aliases": [
+    "uart_rx_buffer"
+   ],
+   "docs": [
+    "docs/TEXT.md",
+    "reconstruction/text/fill.asm",
+    "reconstruction/text/packed.asm",
+    "reconstruction/uart/layout.inc"
+   ]
+  },
+  "7e58": {
+   "name": "cursor_shape_bios",
+   "aliases": [],
+   "docs": [
+    "docs/CURSOR_SHAPE.md",
+    "reconstruction/cursor_shape/hide.asm",
+    "reconstruction/cursor_shape/show.asm"
+   ]
+  },
+  "7e72": {
+   "name": "display_font_ega14",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7e78": {
+   "name": "display_font_ega8",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7e7e": {
+   "name": "display_font_vga16",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7e8a": {
+   "name": "display_font_vga14",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7e98": {
+   "name": "display_font_vga43",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7ea6": {
+   "name": "display_font_vga50",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/rows.asm"
+   ]
+  },
+  "7ee8": {
+   "name": "display_scanlines",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/baseline.asm",
+    "reconstruction/display_modes/fonts.asm"
+   ]
+  },
+  "7f0f": {
+   "name": "display_font_reset",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/fonts.asm"
+   ]
+  },
+  "7f2b": {
+   "name": "display_cursor_eight",
+   "aliases": [],
+   "docs": [
+    "reconstruction/display_modes/baseline.asm",
+    "reconstruction/display_modes/fonts.asm"
+   ]
+  },
+  "7fa0": {
+   "name": "sound_off",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_sound/tone.asm"
+   ]
+  },
+  "7fa7": {
+   "name": "sound_on",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_sound/tone.asm"
+   ]
+  },
+  "7fae": {
+   "name": "sound_divisor",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_sound/tone.asm"
+   ]
+  },
+  "7fe2": {
+   "name": "keyboard_normalize_extended",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard/core.asm"
+   ]
+  },
+  "8224": {
+   "name": "program_service_8224",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/stack_probe.asm"
+   ]
+  },
+  "8252": {
+   "name": "aspect_serial_upper_byte",
+   "aliases": [],
+   "docs": [
+    "src/aspect/serial_commands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "8268": {
+   "name": "crt_strcpy",
+   "aliases": [
+    "program_strcpy",
+    "enum_strcpy",
+    "meta_keys_strcpy",
+    "aspect_chain_copy",
+    "files_string_copy",
+    "script_file_strcpy",
+    "directory_accounting_copy",
+    "ac_call_service_8268"
+   ],
+   "docs": [
+    "reconstruction/context_help/handoff.asm",
+    "reconstruction/directory_accounting/success_fragment.asm",
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawnv.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/transfer_files/fclose.asm",
+    "src/aspect/case_commands.asm",
+    "src/aspect/chain_command.asm",
+    "src/aspect/clock_commands.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/enumeration.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/external_commands.asm",
+    "src/aspect/find_commands.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "829a": {
+   "name": "aspect_break_in",
+   "aliases": [],
+   "docs": [
+    "src/aspect/break_commands.asm"
+   ]
+  },
+  "82a8": {
+   "name": "aspect_break_out",
+   "aliases": [
+    "ac_call_service_82a8"
+   ],
+   "docs": [
+    "src/aspect/break_commands.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "82b6": {
+   "name": "crt_sprintf",
+   "aliases": [
+    "enum_sprintf",
+    "clock_sprintf",
+    "keymap_format",
+    "status_sprintf",
+    "system_sprintf",
+    "elapsed_sprintf",
+    "help_format_tail",
+    "phone_log_sprintf",
+    "file_times_sprintf",
+    "aspect_abort_format",
+    "terminal_reset_sprintf",
+    "directory_accounting_sprintf",
+    "program_service_82b6",
+    "keyboard_service_82b6"
+   ],
+   "docs": [
+    "reconstruction/context_help/handoff.asm",
+    "reconstruction/directory_accounting/date_original.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keymap_launcher/launch.asm",
+    "reconstruction/local_controls/timer_update.asm",
+    "reconstruction/phone_log/controller.asm",
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "src/aspect/abort.asm",
+    "src/aspect/clock_commands.asm",
+    "src/aspect/enumeration.asm",
+    "src/aspect/file_times.asm",
+    "src/aspect/system_query.asm",
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "830c": {
+   "name": "terminal_signed_divide",
+   "aliases": [
+    "reverse_tab_signed_divide"
+   ],
+   "docs": [
+    "docs/INPUT_DISPATCH.md",
+    "reconstruction/attribute_boundary/offset.asm",
+    "reconstruction/input_dispatch/tab.asm",
+    "reconstruction/keyboard_reverse_tab/reverse_tab.asm"
+   ]
+  },
+  "8318": {
+   "name": "crt_fclose",
+   "aliases": [
+    "printer_close",
+    "files_fclose",
+    "monitor_close",
+    "snapshot_close",
+    "file_info_close",
+    "phone_log_close",
+    "send_close_file",
+    "file_times_close",
+    "aspect_chain_close",
+    "translation_fclose",
+    "aspect_dispatch_close",
+    "script_file_crt_close",
+    "session_file_close_boundary"
+   ],
+   "docs": [
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/phone_log/controller.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/printer/toggle.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/transfer_files/periodic.asm",
+    "reconstruction/transfer_files/tail.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/handshake.asm",
+    "reconstruction/translation/files.asm",
+    "src/aspect/chain_command.asm",
+    "src/aspect/dispatch.asm",
+    "src/aspect/file_info.asm",
+    "src/aspect/file_times.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "83c6": {
+   "name": "crt_strrchr",
+   "aliases": [
+    "program_strrchr"
+   ],
+   "docs": [
+    "reconstruction/program_exec/spawnv.asm",
+    "reconstruction/transfer_metadata/basename.asm"
+   ]
+  },
+  "841a": {
+   "name": "crt_fopen",
+   "aliases": [
+    "printer_open",
+    "monitor_open",
+    "snapshot_open",
+    "file_info_open",
+    "phone_log_open",
+    "send_open_file",
+    "file_times_open",
+    "session_file_open",
+    "translation_fopen",
+    "script_file_crt_open"
+   ],
+   "docs": [
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/phone_log/controller.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/printer/toggle.asm",
+    "reconstruction/snapshot/writer.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/entry.asm",
+    "reconstruction/translation/files.asm",
+    "src/aspect/file_info.asm",
+    "src/aspect/file_times.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "8436": {
+   "name": "crt_putc",
+   "aliases": [
+    "printer_putc",
+    "monitor_putc",
+    "script_file_crt_putc",
+    "terminal_sink_8436"
+   ],
+   "docs": [
+    "reconstruction/input_dispatch/logging.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/printer/byte.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "845a": {
+   "name": "crt_fread",
+   "aliases": [
+    "aspect_flow_fread",
+    "send_read_file",
+    "translation_fread",
+    "script_file_crt_read"
+   ],
+   "docs": [
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/translation/files.asm",
+    "src/aspect/control_flow.asm",
+    "src/aspect/script_file_commands.asm",
+    "src/aspect/string_operands.asm"
+   ]
+  },
+  "853a": {
+   "name": "crt_fseek",
+   "aliases": [
+    "file_info_seek",
+    "aspect_flow_fseek",
+    "aspect_dispatch_seek",
+    "script_file_crt_seek",
+    "directory_accounting_seek"
+   ],
+   "docs": [
+    "reconstruction/directory_accounting/write_original.asm",
+    "src/aspect/control_flow.asm",
+    "src/aspect/dispatch.asm",
+    "src/aspect/file_info.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "85b4": {
+   "name": "crt_memmove",
+   "aliases": [
+    "erase_move_bytes",
+    "files_copy",
+    "enum_memmove",
+    "aspect_get_copy",
+    "aspect_stack_copy"
+   ],
+   "docs": [
+    "reconstruction/character_edit/delete_character.asm",
+    "reconstruction/character_edit/insert_character.asm",
+    "reconstruction/erase/rectangle.asm",
+    "reconstruction/line_edit/delete_line.asm",
+    "reconstruction/line_edit/insert_line.asm",
+    "reconstruction/scroll/scroll_up.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "reconstruction/transfer_files/copy_wrapper.asm",
+    "src/aspect/enumeration.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/expression_support.asm",
+    "src/aspect/get_native.asm",
+    "src/aspect/numeric_operations.asm",
+    "src/aspect/string_commands.asm",
+    "src/aspect/string_operands.asm",
+    "src/aspect/value_stack.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "85fc": {
+   "name": "aspect_globals_free",
+   "aliases": [
+    "aspect_chain_far_free",
+    "terminal_reset_free_far",
+    "program_service_85fc"
+   ],
+   "docs": [
+    "reconstruction/program_exec/executor.asm",
+    "reconstruction/program_exec/spawn_extension.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "src/aspect/chain_command.asm",
+    "src/aspect/global_strings.asm"
+   ]
+  },
+  "860f": {
+   "name": "aspect_globals_alloc",
+   "aliases": [
+    "terminal_reset_allocate_far",
+    "program_service_860f"
+   ],
+   "docs": [
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/terminal_reset/geometry.asm",
+    "src/aspect/global_strings.asm"
+   ]
+  },
+  "868c": {
+   "name": "files_close",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fclose.asm"
+   ]
+  },
+  "86ac": {
+   "name": "crt_fwrite",
+   "aliases": [
+    "files_fwrite",
+    "session_file_write",
+    "translation_fwrite",
+    "script_file_crt_write",
+    "directory_accounting_fwrite"
+   ],
+   "docs": [
+    "reconstruction/directory_accounting/write_original.asm",
+    "reconstruction/transfer_files/periodic.asm",
+    "reconstruction/transfer_files/tail.asm",
+    "reconstruction/transfer_session/error_file_cleanup.asm",
+    "reconstruction/translation/files.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "896a": {
+   "name": "crt_system",
+   "aliases": [
+    "program_system"
+   ],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "89fa": {
+   "name": "meta_keys_decimal32",
+   "aliases": [],
+   "docs": [
+    "reconstruction/meta_keys/hook.asm"
+   ]
+  },
+  "8bea": {
+   "name": "crt_strcat",
+   "aliases": [
+    "program_strcat",
+    "meta_keys_strcat",
+    "files_string_append"
+   ],
+   "docs": [
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/transfer_files/fclose.asm"
+   ]
+  },
+  "8c2a": {
+   "name": "crt_strchr",
+   "aliases": [
+    "program_strchr",
+    "enum_strchr"
+   ],
+   "docs": [
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/spawnv.asm",
+    "src/aspect/enumeration.asm",
+    "src/aspect/external_commands.asm"
+   ]
+  },
+  "8c54": {
+   "name": "crt_fflush",
+   "aliases": [
+    "files_fflush",
+    "printer_flush",
+    "script_file_crt_flush",
+    "directory_accounting_flush"
+   ],
+   "docs": [
+    "reconstruction/directory_accounting/write_original.asm",
+    "reconstruction/print_screen/screen.asm",
+    "reconstruction/printer/byte.asm",
+    "reconstruction/transfer_files/fclose.asm",
+    "reconstruction/transfer_files/fwrite.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "8cce": {
+   "name": "files_flush_all",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fflush.asm"
+   ]
+  },
+  "8d18": {
+   "name": "crt_strlen",
+   "aliases": [
+    "program_strlen",
+    "aspect_string_strlen",
+    "script_file_strlen",
+    "program_notice_strlen",
+    "directory_dial_length_original",
+    "ac_call_service_8d18"
+   ],
+   "docs": [
+    "reconstruction/directory_dial/expand_original.asm",
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/getenv.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/spawnv.asm",
+    "reconstruction/program_notice/core.asm",
+    "reconstruction/snapshot/writer.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/find_commands.asm",
+    "src/aspect/script_file_commands.asm",
+    "src/aspect/string_commands.asm",
+    "src/status/status_helpers.asm"
+   ]
+  },
+  "8d34": {
+   "name": "program_spawnl",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/executor.asm"
+   ]
+  },
+  "8d48": {
+   "name": "elapsed_divide",
+   "aliases": [],
+   "docs": [
+    "reconstruction/local_controls/timer_update.asm"
+   ]
+  },
+  "8da8": {
+   "name": "elapsed_remainder",
+   "aliases": [],
+   "docs": [
+    "reconstruction/local_controls/timer_update.asm"
+   ]
+  },
+  "8e12": {
+   "name": "crt_getenv",
+   "aliases": [
+    "program_getenv",
+    "monitor_getenv",
+    "external_getenv",
+    "environment_get_native"
+   ],
+   "docs": [
+    "reconstruction/monitor/resolver.asm",
+    "reconstruction/program_exec/spawn_extension.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/system.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/external_commands.asm"
+   ]
+  },
+  "8e6c": {
+   "name": "crt_itoa",
+   "aliases": [
+    "aspect_conversion_itoa",
+    "ac_call_itoa",
+    "csi_report_decimal",
+    "dial_format_integer",
+    "meta_keys_decimal16",
+    "files_unsigned_decimal",
+    "aspect_get_integer_text"
+   ],
+   "docs": [
+    "reconstruction/meta_keys/hook.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/reports/core.asm",
+    "reconstruction/transfer_files/fclose.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/conversion_services.asm",
+    "src/aspect/conversions.asm",
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "8e88": {
+   "name": "crt_fputs",
+   "aliases": [
+    "snapshot_puts",
+    "script_file_crt_puts"
+   ],
+   "docs": [
+    "reconstruction/snapshot/writer.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "8ed8": {
+   "name": "crt_ftell",
+   "aliases": [
+    "file_info_tell",
+    "aspect_abort_tell",
+    "aspect_flow_ftell",
+    "script_file_crt_tell"
+   ],
+   "docs": [
+    "src/aspect/abort.asm",
+    "src/aspect/control_flow.asm",
+    "src/aspect/file_info.asm",
+    "src/aspect/script_file_commands.asm"
+   ]
+  },
+  "9048": {
+   "name": "crt_setjmp",
+   "aliases": [],
+   "docs": []
+  },
+  "9065": {
+   "name": "crt_longjmp",
+   "aliases": [
+    "send_unwind",
+    "metadata_unwind",
+    "session_longjmp",
+    "receive_longjmp_boundary"
+   ],
+   "docs": [
+    "reconstruction/transfer_metadata/send_telink.asm",
+    "reconstruction/transfer_metadata/send_ymodem.asm",
+    "reconstruction/transfer_receive/cancel.asm",
+    "reconstruction/transfer_send/cancel.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/retry.asm",
+    "src/aspect/abort.asm"
+   ]
+  },
+  "9086": {
+   "name": "crt_unlink",
+   "aliases": [
+    "files_unlink",
+    "aspect_path_unlink"
+   ],
+   "docs": [
+    "reconstruction/transfer_files/fclose.asm",
+    "src/aspect/path_commands.asm"
+   ]
+  },
+  "9094": {
+   "name": "aspect_flow_refill",
+   "aliases": [],
+   "docs": [
+    "src/aspect/control_flow.asm",
+    "src/aspect/numeric_operands.asm"
+   ]
+  },
+  "9128": {
+   "name": "crt_strupr",
+   "aliases": [
+    "aspect_string_upper",
+    "aspect_find_upper",
+    "directory_dial_upper_original",
+    "ac_call_service_9128"
+   ],
+   "docs": [
+    "reconstruction/directory_dial/expand_original.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/find_commands.asm",
+    "src/aspect/serial_commands.asm",
+    "src/aspect/string_commands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "9146": {
+   "name": "aspect_find_sensitive",
+   "aliases": [],
+   "docs": [
+    "src/aspect/find_commands.asm"
+   ]
+  },
+  "91a6": {
+   "name": "files_putc",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fwrite.asm"
+   ]
+  },
+  "9286": {
+   "name": "native_string_far_copy",
+   "aliases": [
+    "program_service_9286"
+   ],
+   "docs": [
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawn_extension.asm",
+    "src/aspect/string_operands.asm"
+   ]
+  },
+  "92a4": {
+   "name": "files_heap_free",
+   "aliases": [
+    "aspect_find_free",
+    "program_service_92a4"
+   ],
+   "docs": [
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawn_extension.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/spawnv.asm",
+    "reconstruction/transfer_files/free_buffer.asm",
+    "src/aspect/find_commands.asm"
+   ]
+  },
+  "92a8": {
+   "name": "aspect_find_alloc",
+   "aliases": [
+    "program_service_92a8"
+   ],
+   "docs": [
+    "reconstruction/program_exec/environment_tail.asm",
+    "reconstruction/program_exec/spawn_search.asm",
+    "reconstruction/program_exec/spawnv.asm",
+    "src/aspect/find_commands.asm"
+   ]
+  },
+  "93aa": {
+   "name": "program_access",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawnv.asm",
+    "reconstruction/program_exec/system.asm"
+   ]
+  },
+  "93ca": {
+   "name": "program_service_93ca",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawnv.asm"
+   ]
+  },
+  "93de": {
+   "name": "crt_strcmpi",
+   "aliases": [
+    "program_strcmpi"
+   ],
+   "docs": [
+    "reconstruction/program_exec/spawnv.asm",
+    "src/aspect/case_commands.asm"
+   ]
+  },
+  "9420": {
+   "name": "program_access_result",
+   "aliases": [
+    "files_error_zero"
+   ],
+   "docs": [
+    "reconstruction/program_exec/access.asm",
+    "reconstruction/transfer_files/close.asm",
+    "src/aspect/path_services.asm"
+   ]
+  },
+  "9435": {
+   "name": "files_error_value",
+   "aliases": [
+    "program_exec_result"
+   ],
+   "docs": [
+    "reconstruction/program_exec/exec.asm",
+    "reconstruction/transfer_files/seek.asm",
+    "reconstruction/transfer_files/write.asm"
+   ]
+  },
+  "9448": {
+   "name": "program_map_error",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/error_exec.asm",
+    "reconstruction/transfer_files/error_value.asm"
+   ]
+  },
+  "9600": {
+   "name": "environment_put_native",
+   "aliases": [],
+   "docs": [
+    "src/aspect/environment.asm"
+   ]
+  },
+  "96d0": {
+   "name": "environment_find_native",
+   "aliases": [],
+   "docs": [
+    "src/aspect/environment.asm"
+   ]
+  },
+  "9736": {
+   "name": "aspect_string_fill",
+   "aliases": [],
+   "docs": [
+    "src/aspect/string_commands.asm"
+   ]
+  },
+  "9786": {
+   "name": "phone_log_fprintf",
+   "aliases": [],
+   "docs": [
+    "reconstruction/phone_log/controller.asm"
+   ]
+  },
+  "97bc": {
+   "name": "ac_call_service_97bc",
+   "aliases": [],
+   "docs": [
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "984e": {
+   "name": "crt_atoi",
+   "aliases": [
+    "aspect_conversion_atoi",
+    "ansi_decimal",
+    "file_times_atoi",
+    "dial_parse_integer",
+    "aspect_get_parse_integer",
+    "directory_dial_integer_original"
+   ],
+   "docs": [
+    "reconstruction/ansi/parameters.asm",
+    "reconstruction/directory_dial/expand_original.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "src/aspect/conversion_services.asm",
+    "src/aspect/conversions.asm",
+    "src/aspect/file_times.asm",
+    "src/aspect/get_native.asm"
+   ]
+  },
+  "9950": {
+   "name": "native_long_multiply_value",
+   "aliases": [],
+   "docs": [
+    "src/aspect/long_arithmetic.asm"
+   ]
+  },
+  "9a1a": {
+   "name": "native_long_divide_value",
+   "aliases": [],
+   "docs": [
+    "src/aspect/long_arithmetic.asm"
+   ]
+  },
+  "9b90": {
+   "name": "aspect_long_multiply",
+   "aliases": [
+    "native_long_multiply"
+   ],
+   "docs": [
+    "src/aspect/arithmetic.asm",
+    "src/aspect/long_arithmetic.asm"
+   ]
+  },
+  "9bcc": {
+   "name": "aspect_long_shift_right",
+   "aliases": [
+    "native_long_shift_right"
+   ],
+   "docs": [
+    "src/aspect/arithmetic.asm",
+    "src/aspect/long_arithmetic.asm"
+   ]
+  },
+  "9be8": {
+   "name": "crt_strlwr",
+   "aliases": [
+    "script_file_strlwr",
+    "aspect_string_lower"
+   ],
+   "docs": [
+    "src/aspect/script_file_commands.asm",
+    "src/aspect/string_commands.asm"
+   ]
+  },
+  "9c06": {
+   "name": "crt_strncmp",
+   "aliases": [
+    "program_strncmp",
+    "aspect_string_strncmp"
+   ],
+   "docs": [
+    "reconstruction/program_exec/getenv.asm",
+    "src/aspect/environment.asm",
+    "src/aspect/string_commands.asm"
+   ]
+  },
+  "9c40": {
+   "name": "aspect_path_make_directory",
+   "aliases": [],
+   "docs": [
+    "src/aspect/path_commands.asm"
+   ]
+  },
+  "9d1c": {
+   "name": "native_long_shift_right_value",
+   "aliases": [],
+   "docs": [
+    "src/aspect/long_arithmetic.asm"
+   ]
+  },
+  "a000": {
+   "name": "files_free_buffer",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fclose.asm"
+   ]
+  },
+  "a22e": {
+   "name": "files_seek",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/putc.asm"
+   ]
+  },
+  "a368": {
+   "name": "files_write",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/fflush.asm",
+    "reconstruction/transfer_files/fwrite.asm",
+    "reconstruction/transfer_files/putc.asm"
+   ]
+  },
+  "a4a6": {
+   "name": "program_spawn_search",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawnlp.asm",
+    "reconstruction/program_exec/system.asm"
+   ]
+  },
+  "a5e8": {
+   "name": "meta_keys_decimal_core",
+   "aliases": [
+    "aspect_conversion_format_long"
+   ],
+   "docs": [
+    "reconstruction/meta_keys/decimal32.asm",
+    "reconstruction/transfer_metadata/signed_format.asm",
+    "src/aspect/conversion_services.asm"
+   ]
+  },
+  "a64e": {
+   "name": "program_spawnlp",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawnl.asm"
+   ]
+  },
+  "a71a": {
+   "name": "files_allocate_buffer",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/putc.asm"
+   ]
+  },
+  "a7ca": {
+   "name": "environment_realloc",
+   "aliases": [],
+   "docs": [
+    "src/aspect/environment.asm"
+   ]
+  },
+  "a7ce": {
+   "name": "aspect_conversion_parse",
+   "aliases": [
+    "directory_dial_integer_original"
+   ],
+   "docs": [
+    "reconstruction/transfer_metadata/decimal_thunk.asm",
+    "src/aspect/conversion_services.asm"
+   ]
+  },
+  "a8bc": {
+   "name": "files_stack_failure",
+   "aliases": [
+    "program_stack_probe"
+   ],
+   "docs": [
+    "reconstruction/program_exec/spawnlp.asm",
+    "reconstruction/transfer_files/write.asm"
+   ]
+  },
+  "a8d4": {
+   "name": "files_stack_available",
+   "aliases": [],
+   "docs": [
+    "reconstruction/transfer_files/write.asm"
+   ]
+  },
+  "a8e6": {
+   "name": "program_path_component",
+   "aliases": [],
+   "docs": [
+    "reconstruction/program_exec/spawn_search.asm"
+   ]
+  },
+  "aa5c": {
+   "name": "uart_carrier_detect",
+   "aliases": [
+    "elapsed_carrier",
+    "aspect_when_carrier",
+    "dial_carrier_present",
+    "terminal_reset_uart_status",
+    "ac_call_service_aa5c"
+   ],
+   "docs": [
+    "docs/UART.md",
+    "reconstruction/local_controls/elapsed.asm",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/terminal_reset/status_refresh.asm",
+    "src/aspect/connection_commands.asm",
+    "src/aspect/when.asm"
+   ]
+  },
+  "aa65": {
+   "name": "uart_receive_byte",
+   "aliases": [
+    "monitor_dequeue",
+    "translation_read",
+    "send_receive_byte",
+    "controller_dequeue",
+    "aspect_receive_raw_read",
+    "chat_service_aa65"
+   ],
+   "docs": [
+    "docs/TRANSFER_UART.md",
+    "docs/UART.md",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/line_edit/wait_control_n.asm",
+    "reconstruction/monitor/owner.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_uart/header_timeout.asm",
+    "reconstruction/translation/receive.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "aad9": {
+   "name": "uart_available",
+   "aliases": [
+    "metadata_timed_byte",
+    "receive_timed_byte",
+    "send_timed_byte",
+    "session_timed_byte",
+    "modem_response_read_byte",
+    "terminal_control_aad9"
+   ],
+   "docs": [
+    "docs/TRANSFER_UART.md",
+    "docs/UART.md",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/modem_responses/match.asm",
+    "reconstruction/transfer_metadata/end_ymodem.asm",
+    "reconstruction/transfer_metadata/send_telink.asm",
+    "reconstruction/transfer_metadata/send_ymodem.asm",
+    "reconstruction/transfer_receive/eot.asm",
+    "reconstruction/transfer_receive/validate.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/retry.asm"
+   ]
+  },
+  "ab0b": {
+   "name": "uart_transmit_byte",
+   "aliases": [
+    "metadata_transmit_byte",
+    "csi_transmit_byte",
+    "pause_send_abu",
+    "meta_keys_transmit",
+    "send_transmit_byte",
+    "controller_send_key",
+    "receive_transmit_byte",
+    "session_transmit_byte",
+    "aspect_serial_send_byte",
+    "keyboard_service_ab0b",
+    "chat_service_ab0b"
+   ],
+   "docs": [
+    "docs/TRANSFER_UART.md",
+    "docs/UART.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/chat/chat.asm",
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/keyboard_mapping/emit.asm",
+    "reconstruction/local_controls/pause.asm",
+    "reconstruction/meta_keys/text.asm",
+    "reconstruction/modem_send/send.asm",
+    "reconstruction/print_controller/controller.asm",
+    "reconstruction/reports/core.asm",
+    "reconstruction/transfer_metadata/end_ymodem.asm",
+    "reconstruction/transfer_metadata/send_telink.asm",
+    "reconstruction/transfer_metadata/send_ymodem.asm",
+    "reconstruction/transfer_metadata/send_zero.asm",
+    "reconstruction/transfer_receive/ack.asm",
+    "reconstruction/transfer_send/session.asm",
+    "reconstruction/transfer_session/handshake.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "abca": {
+   "name": "uart_clear_receive_buffer",
+   "aliases": [
+    "receive_flush_input",
+    "dial_uart_flush",
+    "send_flush_input",
+    "ac_call_service_abca"
+   ],
+   "docs": [
+    "docs/TRANSFER_UART.md",
+    "docs/UART.md",
+    "reconstruction/modem_responses/attempt.asm",
+    "reconstruction/transfer_receive/accept.asm",
+    "reconstruction/transfer_receive/drain.asm",
+    "reconstruction/transfer_receive/eot.asm",
+    "reconstruction/transfer_receive/validate.asm",
+    "reconstruction/transfer_send/session.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "abde": {
+   "name": "ansi_unread_byte",
+   "aliases": [
+    "uart_unreceive_byte"
+   ],
+   "docs": [
+    "docs/UART.md",
+    "reconstruction/ansi/dispatch-layout.inc",
+    "reconstruction/ansi/escape.asm",
+    "reconstruction/ansi/parameters.asm",
+    "reconstruction/input_controls/cancel.asm",
+    "reconstruction/input_dispatch/dispatch.asm"
+   ]
+  },
+  "ac27": {
+   "name": "uart_set_baud_divisor",
+   "aliases": [
+    "dial_set_baud"
+   ],
+   "docs": [
+    "docs/UART.md",
+    "reconstruction/modem_responses/attempt.asm"
+   ]
+  },
+  "ac5d": {
+   "name": "uart_set_line_control",
+   "aliases": [],
+   "docs": [
+    "docs/UART.md"
+   ]
+  },
+  "ad65": {
+   "name": "uart_install_interrupt",
+   "aliases": [],
+   "docs": [
+    "docs/UART.md"
+   ]
+  },
+  "ad93": {
+   "name": "uart_transmit_cl",
+   "aliases": [],
+   "docs": [
+    "docs/UART.md"
+   ]
+  },
+  "ada4": {
+   "name": "uart_restore_interrupt",
+   "aliases": [],
+   "docs": [
+    "docs/UART.md"
+   ]
+  },
+  "adba": {
+   "name": "line_port_quiesce",
+   "aliases": [
+    "directory_dial_close_port",
+    "ac_call_service_adba"
+   ],
+   "docs": [
+    "reconstruction/directory_dial/apply_fragment.asm",
+    "reconstruction/line_port/key.asm",
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "b973": {
+   "name": "ansi_escape_entry",
+   "aliases": [],
+   "docs": [
+    "reconstruction/input_dispatch/dispatch.asm",
+    "reconstruction/input_dispatch/tables.asm"
+   ]
+  },
+  "b9d3": {
+   "name": "keyboard_service_b9d3",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "b9f7": {
+   "name": "render_service_b9f7",
+   "aliases": [
+    "keyboard_service_b9f7"
+   ],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm",
+    "reconstruction/render/character.asm"
+   ]
+  },
+  "ba03": {
+   "name": "keyboard_service_ba03",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "ba4b": {
+   "name": "terminal_formfeed_profile_6_7",
+   "aliases": [],
+   "docs": [
+    "reconstruction/substitute_control/substitute.asm",
+    "src/terminal/control_formfeed.asm"
+   ]
+  },
+  "ba93": {
+   "name": "keyboard_service_ba93",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "bab7": {
+   "name": "keyboard_service_bab7",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "badb": {
+   "name": "keyboard_service_badb",
+   "aliases": [],
+   "docs": [
+    "reconstruction/keyboard_mapping/dispatch.asm"
+   ]
+  },
+  "bae7": {
+   "name": "ac_call_service_bae7",
+   "aliases": [],
+   "docs": [
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "bb23": {
+   "name": "terminal_sink_bb23",
+   "aliases": [],
+   "docs": [
+    "reconstruction/input_dispatch/logging.asm"
+   ]
+  },
+  "bb53": {
+   "name": "render_font_output",
+   "aliases": [],
+   "docs": [
+    "reconstruction/render/character.asm"
+   ]
+  },
+  "bb83": {
+   "name": "terminal_control_bb83",
+   "aliases": [],
+   "docs": [
+    "reconstruction/input_controls/cancel.asm"
+   ]
+  },
+  "c1d7": {
+   "name": "aspect_dispatch_initialize",
+   "aliases": [],
+   "docs": [
+    "src/aspect/dispatch.asm"
+   ]
+  },
+  "c21f": {
+   "name": "aspect_dispatch_open",
+   "aliases": [],
+   "docs": [
+    "src/aspect/dispatch.asm"
+   ]
+  },
+  "c273": {
+   "name": "aspect_dispatch_finish",
+   "aliases": [],
+   "docs": [
+    "src/aspect/dispatch.asm"
+   ]
+  },
+  "c2eb": {
+   "name": "aspect_dispatch_cleanup",
+   "aliases": [],
+   "docs": [
+    "src/aspect/dispatch.asm"
+   ]
+  },
+  "cd47": {
+   "name": "ac_call_flush",
+   "aliases": [
+    "aspect_string_flush"
+   ],
+   "docs": [
+    "src/aspect/connection_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "cd5f": {
+   "name": "aspect_string_option_flag",
+   "aliases": [
+    "ac_call_optional"
+   ],
+   "docs": [
+    "src/aspect/connection_commands.asm",
+    "src/aspect/find_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "cd83": {
+   "name": "aspect_serial_read_timeout",
+   "aliases": [
+    "aspect_serial_timeout_operand"
+   ],
+   "docs": [
+    "src/aspect/receive_commands.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "cd8f": {
+   "name": "aspect_flow_call",
+   "aliases": [],
+   "docs": [
+    "src/aspect/when.asm"
+   ]
+  },
+  "cd9b": {
+   "name": "aspect_flow_push_frame",
+   "aliases": [],
+   "docs": [
+    "src/aspect/when.asm"
+   ]
+  },
+  "cdb3": {
+   "name": "ac_call_engine",
+   "aliases": [],
+   "docs": [
+    "src/aspect/connection_commands.asm"
+   ]
+  },
+  "cdd7": {
+   "name": "aspect_console_read_pause",
+   "aliases": [
+    "aspect_console_pause_operand"
+   ],
+   "docs": [
+    "src/aspect/console_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "cde3": {
+   "name": "aspect_string_length_operand",
+   "aliases": [],
+   "docs": [
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "ce13": {
+   "name": "aspect_expr_integer_address",
+   "aliases": [
+    "aspect_expr_integer_destination"
+   ],
+   "docs": [
+    "src/aspect/find_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  },
+  "ce1f": {
+   "name": "aspect_string_read",
+   "aliases": [
+    "ac_call_read_input"
+   ],
+   "docs": [
+    "src/aspect/connection_commands.asm",
+    "src/aspect/console_commands.asm",
+    "src/aspect/find_commands.asm",
+    "src/aspect/serial_commands.asm"
+   ]
+  },
+  "ce2b": {
+   "name": "ac_call_read_second",
+   "aliases": [
+    "aspect_string_read_destination"
+   ],
+   "docs": [
+    "src/aspect/connection_commands.asm",
+    "src/aspect/receive_commands.asm"
+   ]
+  }
+ }
+}

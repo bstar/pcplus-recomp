@@ -1,38 +1,39 @@
 ; Recovered PCPlus 2.01 overlay 18: ranges no named module covers yet.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
-; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+; the flat output is the ranges concatenated. Calls between sections use labels;
+; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
-%define ext_0cd2 0x0cd2
+%define keymap_reload 0x0cd2
 %define ext_1a76 0x1a76
-%define ext_20a4 0x20a4
-%define ext_2fb8 0x2fb8
-%define ext_3226 0x3226
-%define ext_3496 0x3496
+%define csi_reset_terminal 0x20a4
+%define screen_viewport_refresh 0x2fb8
+%define ui_status_message 0x3226
+%define snapshot_write_original 0x3496
 %define ext_3c63 0x3c63
 %define ext_3ca1 0x3ca1
 %define ext_4124 0x4124
-%define ext_414c 0x414c
-%define ext_427f 0x427f
+%define meta_keys_hook 0x414c
+%define ui_error_message 0x427f
 %define ext_4288 0x4288
-%define ext_47b6 0x47b6
-%define ext_4cb4 0x4cb4
-%define ext_4efb 0x4efb
+%define meta_keys_invoke 0x47b6
+%define aspect_dispatch_read 0x4cb4
+%define aspect_string_error 0x4efb
 %define ext_56fe 0x56fe
-%define ext_6bbe 0x6bbe
-%define ext_6c84 0x6c84
-%define ext_6dca 0x6dca
-%define ext_6e5a 0x6e5a
-%define ext_6fa0 0x6fa0
-%define ext_7558 0x7558
-%define ext_8268 0x8268
-%define ext_829a 0x829a
-%define ext_82a8 0x82a8
-%define ext_8318 0x8318
-%define ext_841a 0x841a
-%define ext_85fc 0x85fc
-%define ext_8ed8 0x8ed8
+%define display_snapshot 0x6bbe
+%define text_write_char 0x6c84
+%define cursor_shape_show 0x6dca
+%define cursor_shape_hide 0x6e5a
+%define ui_read_byte 0x6fa0
+%define display_restore 0x7558
+%define crt_strcpy 0x8268
+%define aspect_break_in 0x829a
+%define aspect_break_out 0x82a8
+%define crt_fclose 0x8318
+%define crt_fopen 0x841a
+%define aspect_globals_free 0x85fc
+%define crt_ftell 0x8ed8
 %define ext_98b0 0x98b0
 %define ext_d287 0xd287
 %define ext_d352 0xd352
@@ -69,26 +70,26 @@ L_e6b8: ret
 SECTION re6f1 start=19 vstart=0xe6f1
 
 fn_e6f1:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e6f4: mov [0x1d18],ax
 L_e6f7: mov ax,0x1
 L_e6fa: push ax
-L_e6fb: call ext_20a4
+L_e6fb: call csi_reset_terminal
 L_e6fe: pop bx
 L_e6ff: ret
 
 fn_e700:
         call ext_df04
 L_e703: mov_load bx,ax
-L_e705: call ext_427f
+L_e705: call ui_error_message
 L_e708: ret
 
 SECTION re764 start=43 vstart=0xe764
 
 fn_e764:
-        call ext_6e5a
+        call cursor_shape_hide
 L_e767: call ext_56fe
-L_e76a: call ext_6dca
+L_e76a: call cursor_shape_show
 L_e76d: ret
 
 fn_e76e:
@@ -100,14 +101,14 @@ L_e776: sub_load ax,ax
 L_e778: push ax
 L_e779: mov ax,0x1
 L_e77c: push ax
-L_e77d: call ext_414c
+L_e77d: call meta_keys_hook
 L_e780: mov [0xd124],ax
 L_e783: ret
 
 fn_e784:
         call ext_dc48
 L_e787: push ax
-L_e788: call ext_829a
+L_e788: call aspect_break_in
 L_e78b: pop bx
 L_e78c: push ax
 L_e78d: call ext_de3a
@@ -118,7 +119,7 @@ SECTION re7a4 start=88 vstart=0xe7a4
 fn_e7a4:
         push di
 L_e7a5: push si
-L_e7a6: call ext_4cb4
+L_e7a6: call aspect_dispatch_read
 L_e7a9: mov_load si,ax
 L_e7ab: cmp si,0x2
 L_e7ae: jnz short L_e7b6
@@ -142,10 +143,10 @@ fn_e7cf:
 L_e7d2: push ax
 L_e7d3: mov ax,0x3262
 L_e7d6: push ax
-L_e7d7: call ext_8268
+L_e7d7: call crt_strcpy
 L_e7da: pop bx
 L_e7db: pop bx
-L_e7dc: call ext_0cd2
+L_e7dc: call keymap_reload
 L_e7df: cmp ax,strict word 0x1
 L_e7e2: sbb_load ax,ax
 L_e7e4: neg ax
@@ -154,7 +155,7 @@ L_e7e9: ret
 
 fn_e7ea:
         push si
-L_e7eb: call ext_4cb4
+L_e7eb: call aspect_dispatch_read
 L_e7ee: or_load ax,ax
 L_e7f0: jz short L_e7fd
 L_e7f2: dec ax
@@ -165,7 +166,7 @@ L_e7f8: dec ax
 L_e7f9: jz short L_e858
 L_e7fb: jmp short L_e85e
 L_e7fd: push word [0xd114]
-L_e801: call ext_8318
+L_e801: call crt_fclose
 L_e804: pop bx
 L_e805: sub_load ax,ax
 L_e807: mov [0x398c],ax
@@ -184,7 +185,7 @@ L_e82b: jnz short L_e85e
 L_e82d: mov ax,0x779b
 L_e830: push ax
 L_e831: push si
-L_e832: call ext_841a
+L_e832: call crt_fopen
 L_e835: pop bx
 L_e836: pop bx
 L_e837: mov [0xd114],ax
@@ -197,7 +198,7 @@ L_e84e: jmp short L_e85e
 L_e850: mov word [0x398c],0x0
 L_e856: jmp short L_e85e
 L_e858: mov word [0x398c],0x1
-L_e85e: call ext_2fb8
+L_e85e: call screen_viewport_refresh
 L_e861: pop si
 L_e862: ret
 
@@ -228,7 +229,7 @@ L_e88e: mov_load bx,ax
 L_e890: push word [bx+0x3756]
 L_e894: add bx,0x3758
 L_e898: push bx
-L_e899: call ext_47b6
+L_e899: call meta_keys_invoke
 L_e89c: add sp,0x6
 L_e89f: ret
 
@@ -241,14 +242,14 @@ L_e8b0: mov_load si,ax
 L_e8b2: call ext_dc48
 L_e8b5: push ax
 L_e8b6: push si
-L_e8b7: call ext_82a8
+L_e8b7: call aspect_break_out
 L_e8ba: pop bx
 L_e8bb: pop bx
 L_e8bc: pop si
 L_e8bd: ret
 
 fn_e8be:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e8c1: cmp ax,strict word 0x1
 L_e8c4: sbb_load ax,ax
 L_e8c6: neg ax
@@ -260,21 +261,21 @@ SECTION re8ef start=374 vstart=0xe8ef
 fn_e8ef:
         sub_load ax,ax
 L_e8f1: push ax
-L_e8f2: call ext_3496
+L_e8f2: call snapshot_write_original
 L_e8f5: pop bx
 L_e8f6: ret
 
 fn_e8f7:
         call ext_df04
 L_e8fa: push ax
-L_e8fb: call ext_3226
+L_e8fb: call ui_status_message
 L_e8fe: pop bx
 L_e8ff: ret
 
 fn_e900:
         mov ax,0x1
 L_e903: push ax
-L_e904: call ext_20a4
+L_e904: call csi_reset_terminal
 L_e907: pop bx
 L_e908: ret
 
@@ -361,7 +362,7 @@ L_e9c2: pop si
 L_e9c3: ret
 L_e9c4: mov ax,0x6d
 L_e9c7: push ax
-L_e9c8: call ext_4efb
+L_e9c8: call aspect_string_error
 L_e9cb: pop si
 L_e9cc: ret
 
@@ -385,7 +386,7 @@ L_e9f4: mov [si+0x4],ax
 L_e9f7: call ext_de4d
 L_e9fa: mov [si+0x6],ax
 L_e9fd: push word [0x4b02]
-L_ea01: call ext_8ed8
+L_ea01: call crt_ftell
 L_ea04: pop bx
 L_ea05: mov [si+0x8],ax
 L_ea08: mov [si+0xa],dx
@@ -407,7 +408,7 @@ fn_ea23:
         call fn_eadc
 L_ea26: inc ax
 L_ea27: push ax
-L_ea28: call ext_6fa0
+L_ea28: call ui_read_byte
 L_ea2b: push ax
 L_ea2c: call ext_de3a
 L_ea2f: ret
@@ -415,7 +416,7 @@ L_ea2f: ret
 fn_ea30:
         call fn_eadc
 L_ea33: push ax
-L_ea34: call ext_6fa0
+L_ea34: call ui_read_byte
 L_ea37: push ax
 L_ea38: call ext_de3a
 L_ea3b: ret
@@ -428,7 +429,7 @@ L_ea42: inc si
 L_ea43: call ext_dde3
 L_ea46: push ax
 L_ea47: push si
-L_ea48: call ext_6c84
+L_ea48: call text_write_char
 L_ea4b: pop si
 L_ea4c: ret
 
@@ -439,7 +440,7 @@ L_ea51: mov_load si,ax
 L_ea53: call ext_dde3
 L_ea56: push ax
 L_ea57: push si
-L_ea58: call ext_6c84
+L_ea58: call text_write_char
 L_ea5b: pop si
 L_ea5c: ret
 
@@ -457,7 +458,7 @@ L_ea73: shl si,1
 L_ea75: shl si,1
 L_ea77: push word [si-0x1ef6]
 L_ea7b: push word [si-0x1ef8]
-L_ea7f: call ext_7558
+L_ea7f: call display_restore
 L_ea82: sub_load ax,ax
 L_ea84: mov [si-0x1ef6],ax
 L_ea88: mov [si-0x1ef8],ax
@@ -479,10 +480,10 @@ L_eaa6: shl bx,1
 L_eaa8: shl bx,1
 L_eaaa: push word [bx-0x1ef6]
 L_eaae: push word [bx-0x1ef8]
-L_eab2: call ext_85fc
+L_eab2: call aspect_globals_free
 L_eab5: pop bx
 L_eab6: pop bx
-L_eab7: call ext_6bbe
+L_eab7: call display_snapshot
 L_eaba: mov_load bx,si
 L_eabc: shl bx,1
 L_eabe: shl bx,1

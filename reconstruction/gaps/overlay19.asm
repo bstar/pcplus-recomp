@@ -1,28 +1,29 @@
 ; Recovered PCPlus 2.01 overlay 19: ranges no named module covers yet.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
-; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+; the flat output is the ranges concatenated. Calls between sections use labels;
+; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
-%define ext_03a7 0x03a7
-%define ext_20a4 0x20a4
-%define ext_2518 0x2518
+%define directory_dial_reconfigure 0x03a7
+%define csi_reset_terminal 0x20a4
+%define terminal_reset_cursor_default 0x2518
 %define ext_280a 0x280a
-%define ext_2eaa 0x2eaa
+%define program_service_2eaa 0x2eaa
 %define ext_35d7 0x35d7
 %define ext_3608 0x3608
-%define ext_40c9 0x40c9
-%define ext_40df 0x40df
-%define ext_46ba 0x46ba
-%define ext_4934 0x4934
-%define ext_4cb4 0x4cb4
-%define ext_4efb 0x4efb
-%define ext_6d1a 0x6d1a
+%define terminal_reset_underline_default 0x40c9
+%define terminal_reset_underline_configured 0x40df
+%define keyboard_service_46ba 0x46ba
+%define aspect_console_decode 0x4934
+%define aspect_dispatch_read 0x4cb4
+%define aspect_string_error 0x4efb
+%define display_geometry 0x6d1a
 %define ext_78a2 0x78a2
-%define ext_8268 0x8268
-%define ext_85b4 0x85b4
-%define ext_8d18 0x8d18
-%define ext_adba 0xadba
+%define crt_strcpy 0x8268
+%define crt_memmove 0x85b4
+%define crt_strlen 0x8d18
+%define line_port_quiesce 0xadba
 %define ext_dc48 0xdc48
 %define ext_dcc1 0xdcc1
 %define ext_dd68 0xdd68
@@ -48,21 +49,21 @@ CPU 8086
 SECTION re672 start=0 vstart=0xe672
 
 fn_e672:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e675: mov_load bx,ax
 L_e677: shl bx,1
 L_e679: call word near [bx+0x4e74]
 L_e67d: ret
 
 fn_e67e:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e681: mov_load bx,ax
 L_e683: shl bx,1
 L_e685: call word near [bx+0x4e46]
 L_e689: ret
 
 fn_e68a:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e68d: mov_load bx,ax
 L_e68f: shl bx,1
 L_e691: call word near [bx+0x4e8c]
@@ -70,7 +71,7 @@ L_e695: ret
 
 fn_e696:
         push si
-L_e697: call ext_4cb4
+L_e697: call aspect_dispatch_read
 L_e69a: mov_load si,ax
 L_e69c: cmp si,0xb
 L_e69f: jnl short L_e6a7
@@ -84,7 +85,7 @@ L_e6ad: pop si
 L_e6ae: ret
 
 fn_e6af:
-        call ext_4cb4
+        call aspect_dispatch_read
 L_e6b2: mov_load bx,ax
 L_e6b4: shl bx,1
 L_e6b6: call word near [bx+0x4ea0]
@@ -104,7 +105,7 @@ L_e6e9: call fn_e72a
 L_e6ec: cmp word [0xe38e],0x0
 L_e6f1: jnz short L_e722
 L_e6f3: push si
-L_e6f4: call ext_8d18
+L_e6f4: call crt_strlen
 L_e6f7: pop bx
 L_e6f8: mov_load di,ax
 L_e6fa: or_load di,di
@@ -123,7 +124,7 @@ L_e715: mov ax,0x77ca
 L_e718: push ax
 L_e719: lea ax,[si+0x1]
 L_e71c: push ax
-L_e71d: call ext_8268
+L_e71d: call crt_strcpy
 L_e720: pop bx
 L_e721: pop bx
 L_e722: pop si
@@ -142,17 +143,17 @@ L_e734: jnz short L_e764
 L_e736: call ext_df04
 L_e739: mov_load di,ax
 L_e73b: push di
-L_e73c: call ext_8d18
+L_e73c: call crt_strlen
 L_e73f: pop bx
 L_e740: cmp ax,[bp+0x4]
 L_e743: jna short L_e74c
 L_e745: mov ax,0x3
 L_e748: push ax
-L_e749: call ext_4efb
+L_e749: call aspect_string_error
 L_e74c: push word [bp+0x4]
 L_e74f: push di
 L_e750: push word [bp+0x6]
-L_e753: call ext_85b4
+L_e753: call crt_memmove
 L_e756: add sp,0x6
 L_e759: mov bx,[bp+0x4]
 L_e75c: mov si,[bp+0x6]
@@ -248,7 +249,7 @@ L_e807: ret
 fn_e808:
         cmp word [0xe38e],0x0
 L_e80d: jnz short L_e816
-L_e80f: call ext_4cb4
+L_e80f: call aspect_dispatch_read
 L_e812: mov [0x1d26],al
 L_e815: ret
 L_e816: mov al,[0x1d26]
@@ -284,13 +285,13 @@ L_e855: jc short L_e83e
 L_e857: cmp di,0x9
 L_e85a: jnl short L_e865
 L_e85c: mov [0x1b86],di
-L_e860: call ext_03a7
+L_e860: call directory_dial_reconfigure
 L_e863: jmp short L_e88f
 L_e865: cmp word [0xe37c],0x0
 L_e86a: jz short L_e88f
 L_e86c: mov ax,0x1
 L_e86f: push ax
-L_e870: call ext_4efb
+L_e870: call aspect_string_error
 L_e873: jmp short L_e88f
 L_e875: call ext_de92
 L_e878: mov_load si,ax
@@ -313,7 +314,7 @@ L_e898: push ax
 L_e899: call ext_e6bb
 L_e89c: cmp word [0xe38e],0x0
 L_e8a1: jnz short L_e8a6
-L_e8a3: call ext_2518
+L_e8a3: call terminal_reset_cursor_default
 L_e8a6: ret
 
 SECTION re8bd start=531 vstart=0xe8bd
@@ -333,7 +334,7 @@ L_e8cc: ret
 fn_e8cd:
         cmp word [0xe38e],0x0
 L_e8d2: jnz short L_e8db
-L_e8d4: call ext_4cb4
+L_e8d4: call aspect_dispatch_read
 L_e8d7: mov [0x1d76],al
 L_e8da: ret
 L_e8db: mov al,[0x1d76]
@@ -355,7 +356,7 @@ L_e8f9: ret
 fn_e8fa:
         cmp word [0xe38e],0x0
 L_e8ff: jnz short L_e914
-L_e901: call ext_4cb4
+L_e901: call aspect_dispatch_read
 L_e904: cmp ax,strict word 0x2
 L_e907: jnz short L_e90e
 L_e909: mov ax,0x1
@@ -376,7 +377,7 @@ L_e927: mov ax,0x8
 L_e92a: push ax
 L_e92b: call ext_dd68
 L_e92e: mov [0x1b8c],ax
-L_e931: call ext_03a7
+L_e931: call directory_dial_reconfigure
 L_e934: ret
 L_e935: push word [0x1b8c]
 L_e939: call ext_de3a
@@ -450,7 +451,7 @@ L_e9ae: cmp word [0xe38e],0x0
 L_e9b3: jnz short L_e9bd
 L_e9b5: mov ax,0x1
 L_e9b8: push ax
-L_e9b9: call ext_20a4
+L_e9b9: call csi_reset_terminal
 L_e9bc: pop bx
 L_e9bd: ret
 
@@ -575,9 +576,9 @@ L_ea93: ret
 fn_ea94:
         cmp word [0xe38e],0x0
 L_ea99: jnz short L_eaa5
-L_ea9b: call ext_4cb4
+L_ea9b: call aspect_dispatch_read
 L_ea9e: mov [0x1b88],ax
-L_eaa1: call ext_03a7
+L_eaa1: call directory_dial_reconfigure
 L_eaa4: ret
 L_eaa5: push word [0x1b88]
 L_eaa9: call ext_de3a
@@ -588,8 +589,8 @@ SECTION reac4 start=979 vstart=0xeac4
 fn_eac4:
         cmp word [0xe38e],0x0
 L_eac9: jnz short L_eb07
-L_eacb: call ext_adba
-L_eace: call ext_4cb4
+L_eacb: call line_port_quiesce
+L_eace: call aspect_dispatch_read
 L_ead1: mov [0x1b84],ax
 L_ead4: call ext_e0e4
 L_ead7: or_load ax,ax
@@ -609,7 +610,7 @@ L_eaf6: call ext_dd68
 L_eaf9: mov bx,[0x1b84]
 L_eafd: shl bx,1
 L_eaff: mov [bx+0x1d08],ax
-L_eb03: call ext_03a7
+L_eb03: call directory_dial_reconfigure
 L_eb06: ret
 L_eb07: mov ax,[0x1b84]
 L_eb0a: inc ax
@@ -640,7 +641,7 @@ L_eb3f: ret
 fn_eb40:
         cmp word [0xe38e],0x0
 L_eb45: jnz short L_eb59
-L_eb47: call ext_4cb4
+L_eb47: call aspect_dispatch_read
 L_eb4a: mov cx,0x6
 L_eb4d: imul cx
 L_eb4f: mov_load bx,ax
@@ -718,7 +719,7 @@ L_ebdd: sub_load ax,ax
 L_ebdf: push ax
 L_ebe0: push word [0x1d4e]
 L_ebe4: push word [bp-0x2]
-L_ebe7: call ext_2eaa
+L_ebe7: call program_service_2eaa
 L_ebea: mov_load sp,bp
 L_ebec: pop bp
 L_ebed: ret
@@ -745,7 +746,7 @@ L_ec09: cmp word [0xe38e],0x0
 L_ec0e: jnz short L_ec19
 L_ec10: mov ax,[0x1d44]
 L_ec13: mov [0x7a92],ax
-L_ec16: call ext_6d1a
+L_ec16: call display_geometry
 L_ec19: ret
 
 fn_ec1a:
@@ -767,9 +768,9 @@ L_ec36: ret
 fn_ec37:
         cmp word [0xe38e],0x0
 L_ec3c: jnz short L_ec48
-L_ec3e: call ext_4cb4
+L_ec3e: call aspect_dispatch_read
 L_ec41: mov [0x1d46],ax
-L_ec44: call ext_46ba
+L_ec44: call keyboard_service_46ba
 L_ec47: ret
 L_ec48: cmp word [0x1d46],0x1
 L_ec4d: sbb_load ax,ax
@@ -787,7 +788,7 @@ L_ec61: mov ax,0x2
 L_ec64: push ax
 L_ec65: call ext_dd68
 L_ec68: mov [0x1b8a],ax
-L_ec6b: call ext_03a7
+L_ec6b: call directory_dial_reconfigure
 L_ec6e: ret
 L_ec6f: push word [0x1b8a]
 L_ec73: call ext_de3a
@@ -859,7 +860,7 @@ L_ed05: cmp si,0x84
 L_ed09: jz short L_ed1c
 L_ed0b: mov ax,0x1
 L_ed0e: push ax
-L_ed0f: call ext_4efb
+L_ed0f: call aspect_string_error
 L_ed12: cmp word [0xe378],0x0
 L_ed17: jz short L_ed1c
 L_ed19: mov si,0x50
@@ -910,9 +911,9 @@ L_ed97: cmp word [0xe38e],0x0
 L_ed9c: jnz short L_edac
 L_ed9e: cmp word [0x1d2c],0x0
 L_eda3: jz short L_eda9
-L_eda5: call ext_40df
+L_eda5: call terminal_reset_underline_configured
 L_eda8: ret
-L_eda9: call ext_40c9
+L_eda9: call terminal_reset_underline_default
 L_edac: ret
 
 fn_edad:
@@ -1071,7 +1072,7 @@ L_ef08: call ext_e72a
 L_ef0b: push si
 L_ef0c: lea ax,[bp-0x10]
 L_ef0f: push ax
-L_ef10: call ext_4934
+L_ef10: call aspect_console_decode
 L_ef13: pop bx
 L_ef14: pop bx
 L_ef15: pop si
@@ -1172,7 +1173,7 @@ L_efaf: ret
 fn_efb0:
         cmp word [0xe38e],0x0
 L_efb5: jnz short L_efbe
-L_efb7: call ext_4cb4
+L_efb7: call aspect_dispatch_read
 L_efba: mov [0x1b96],al
 L_efbd: ret
 L_efbe: mov al,[0x1b96]
@@ -1485,7 +1486,7 @@ L_f1fc: push ax
 L_f1fd: mov ax,0x77cc
 L_f200: push ax
 L_f201: push si
-L_f202: call ext_85b4
+L_f202: call crt_memmove
 L_f205: add sp,0x6
 L_f208: inc si
 L_f209: inc si
@@ -1506,7 +1507,7 @@ L_f22b: push ax
 L_f22c: mov ax,0x77cf
 L_f22f: push ax
 L_f230: push si
-L_f231: call ext_85b4
+L_f231: call crt_memmove
 L_f234: add sp,0x6
 L_f237: add si,0x3
 L_f23a: jmp short L_f1e6

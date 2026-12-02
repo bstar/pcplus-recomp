@@ -1,7 +1,8 @@
 ; Recovered PCPlus 2.01 resident code: ranges no named module covers yet.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
-; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+; the flat output is the ranges concatenated. Calls between sections use labels;
+; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
 %define ext_02d0 0x02d0
@@ -10,124 +11,111 @@ CPU 8086
 %define ext_0445 0x0445
 %define ext_0566 0x0566
 %define ext_0730 0x0730
-%define ext_09b6 0x09b6
+%define terminal_log_character 0x09b6
 %define ext_0dae 0x0dae
 %define ext_0dde 0x0dde
-%define ext_1604 0x1604
-%define ext_1c8c 0x1c8c
-%define ext_1d88 0x1d88
-%define ext_1ea0 0x1ea0
-%define ext_24e2 0x24e2
-%define ext_2518 0x2518
-%define ext_2530 0x2530
-%define ext_281c 0x281c
-%define ext_2eaa 0x2eaa
-%define ext_2f78 0x2f78
-%define ext_2fb8 0x2fb8
-%define ext_3226 0x3226
+%define monitor_dispatch_key 0x1604
+%define attributes_normal 0x1c8c
+%define screen_linefeed 0x1d88
+%define screen_cursor_right 0x1ea0
+%define terminal_clear_home 0x24e2
+%define terminal_reset_cursor_default 0x2518
+%define chat_scroll 0x2530
+%define terminal_reset_geometry 0x281c
+%define program_service_2eaa 0x2eaa
+%define modes_cursor_shape 0x2f78
+%define screen_viewport_refresh 0x2fb8
+%define ui_status_message 0x3226
 %define ext_335c 0x335c
-%define ext_353d 0x353d
-%define ext_3673 0x3673
-%define ext_3717 0x3717
-%define ext_376d 0x376d
-%define ext_3778 0x3778
+%define help_resolve 0x353d
+%define phone_log_exists 0x3673
+%define sound_beep 0x376d
+%define pcplus_flow_bell 0x3778
 %define ext_3a55 0x3a55
 %define ext_3bac 0x3bac
 %define ext_3ce0 0x3ce0
 %define ext_3d51 0x3d51
 %define ext_3d53 0x3d53
-%define ext_3fc7 0x3fc7
-%define ext_4015 0x4015
-%define ext_40c9 0x40c9
+%define ui_window_save 0x3fc7
+%define ui_window_restore 0x4015
+%define terminal_reset_underline_default 0x40c9
 %define ext_4124 0x4124
 %define ext_413d 0x413d
-%define ext_414c 0x414c
-%define ext_427f 0x427f
-%define ext_433d 0x433d
-%define ext_4735 0x4735
-%define ext_4748 0x4748
-%define ext_47b6 0x47b6
-%define ext_48cc 0x48cc
-%define ext_4b1f 0x4b1f
-%define ext_4cb4 0x4cb4
-%define ext_4e6b 0x4e6b
-%define ext_4ebc 0x4ebc
-%define ext_4efb 0x4efb
-%define ext_53c2 0x53c2
-%define ext_5832 0x5832
-%define ext_5ca0 0x5ca0
+%define meta_keys_hook 0x414c
+%define ui_error_message 0x427f
+%define meta_keys_program_service 0x433d
+%define files_copy_wrapper 0x4735
+%define program_validate_name 0x4748
+%define meta_keys_invoke 0x47b6
+%define modem_send_original 0x48cc
+%define meta_keys_aspect_service 0x4b1f
+%define aspect_get_cancel_pending 0x4e6b
+%define terminal_history_character 0x5832
+%define uart_header_byte 0x5ca0
 %define ext_5ce8 0x5ce8
-%define ext_6412 0x6412
-%define ext_644c 0x644c
-%define ext_64b8 0x64b8
-%define ext_64fe 0x64fe
-%define ext_651a 0x651a
+%define erase_far_move 0x6412
+%define viewport_copy 0x644c
+%define snapshot_copy_original 0x64b8
+%define keyboard_read 0x64fe
+%define keyboard_peek 0x651a
 %define ext_6b0a 0x6b0a
 %define ext_6b33 0x6b33
-%define ext_6b98 0x6b98
-%define ext_6bb6 0x6bb6
-%define ext_6bf0 0x6bf0
-%define ext_6c5e 0x6c5e
-%define ext_6cb4 0x6cb4
-%define ext_6d1a 0x6d1a
-%define ext_6dca 0x6dca
-%define ext_6dde 0x6dde
-%define ext_6e5a 0x6e5a
-%define ext_6e66 0x6e66
-%define ext_6e78 0x6e78
-%define ext_6edc 0x6edc
-%define ext_6f60 0x6f60
-%define ext_6fa0 0x6fa0
-%define ext_6fd0 0x6fd0
+%define ui_tick_delay 0x6b98
+%define aspect_console_wait_second 0x6bb6
+%define ui_write_string 0x6bf0
+%define text_write_cell 0x6c5e
+%define text_write_packed 0x6cb4
+%define display_geometry 0x6d1a
+%define cursor_shape_show 0x6dca
+%define aspect_abort_yesno 0x6dde
+%define cursor_shape_hide 0x6e5a
+%define screen_cursor_pack 0x6e66
+%define screen_cursor_output 0x6e78
+%define erase_scroll_up 0x6edc
+%define terminal_reset_clear_video 0x6f60
+%define ui_read_byte 0x6fa0
+%define ui_read_packed 0x6fd0
 %define ext_6fec 0x6fec
-%define ext_758a 0x758a
-%define ext_75ae 0x75ae
-%define ext_765c 0x765c
-%define ext_7682 0x7682
-%define ext_76b4 0x76b4
-%define ext_77ae 0x77ae
-%define ext_77be 0x77be
-%define ext_77d2 0x77d2
-%define ext_79d4 0x79d4
-%define ext_7e02 0x7e02
-%define ext_7fa0 0x7fa0
-%define ext_7fa7 0x7fa7
-%define ext_7fae 0x7fae
+%define program_service_758a 0x758a
+%define aspect_path_change_directory 0x75ae
+%define pcplus_screen_save 0x765c
+%define pcplus_screen_restore 0x7682
+%define program_service_76b4 0x76b4
+%define ui_cga_unblank 0x77ae
+%define ui_cga_blank 0x77be
+%define keyboard_normalize_bios 0x77d2
+%define aspect_get_field 0x79d4
+%define ui_coordinate_offset 0x7e02
+%define sound_off 0x7fa0
+%define sound_on 0x7fa7
+%define sound_divisor 0x7fae
 %define ext_7fb8 0x7fb8
-%define ext_8224 0x8224
-%define ext_8252 0x8252
-%define ext_8268 0x8268
-%define ext_82b6 0x82b6
-%define ext_8318 0x8318
-%define ext_83c6 0x83c6
-%define ext_841a 0x841a
-%define ext_853a 0x853a
-%define ext_868c 0x868c
-%define ext_86ac 0x86ac
+%define aspect_serial_upper_byte 0x8252
+%define crt_strcpy 0x8268
+%define crt_fclose 0x8318
+%define crt_strrchr 0x83c6
+%define files_close 0x868c
+%define crt_fwrite 0x86ac
 %define ext_87ae 0x87ae
 %define ext_87c8 0x87c8
-%define ext_89fa 0x89fa
+%define meta_keys_decimal32 0x89fa
 %define ext_8a04 0x8a04
 %define ext_8ad2 0x8ad2
 %define ext_8ad9 0x8ad9
 %define ext_8ba2 0x8ba2
-%define ext_8bea 0x8bea
-%define ext_8c2a 0x8c2a
-%define ext_8c54 0x8c54
-%define ext_8d18 0x8d18
-%define ext_8e6c 0x8e6c
-%define ext_8e88 0x8e88
-%define ext_8ed8 0x8ed8
-%define ext_9065 0x9065
-%define ext_9086 0x9086
-%define ext_9094 0x9094
-%define ext_91a6 0x91a6
-%define ext_92a8 0x92a8
+%define crt_strcat 0x8bea
+%define crt_strchr 0x8c2a
+%define crt_fflush 0x8c54
+%define crt_strlen 0x8d18
+%define crt_itoa 0x8e6c
+%define crt_longjmp 0x9065
+%define crt_unlink 0x9086
+%define files_putc 0x91a6
 %define ext_92ac 0x92ac
-%define ext_9435 0x9435
+%define files_error_value 0x9435
 %define ext_9442 0x9442
-%define ext_9448 0x9448
-%define ext_984e 0x984e
+%define program_map_error 0x9448
+%define crt_atoi 0x984e
 %define ext_9d9f 0x9d9f
 %define ext_9dd4 0x9dd4
 %define ext_9df4 0x9df4
@@ -135,13 +123,12 @@ CPU 8086
 %define ext_a02a 0xa02a
 %define ext_a05e 0xa05e
 %define ext_a144 0xa144
-%define ext_a22e 0xa22e
+%define files_seek 0xa22e
 %define ext_a2a8 0xa2a8
 %define ext_a2ec 0xa2ec
 %define ext_a648 0xa648
 %define ext_a66a 0xa66a
 %define ext_a6db 0xa6db
-%define ext_a71a 0xa71a
 %define ext_a75c 0xa75c
 %define ext_a77d 0xa77d
 %define ext_a7a6 0xa7a6
@@ -150,12 +137,12 @@ CPU 8086
 %define ext_a852 0xa852
 %define ext_a888 0xa888
 %define ext_a930 0xa930
-%define ext_aa5c 0xaa5c
-%define ext_ac27 0xac27
-%define ext_ac5d 0xac5d
-%define ext_ad65 0xad65
-%define ext_ada4 0xada4
-%define ext_adba 0xadba
+%define uart_carrier_detect 0xaa5c
+%define uart_set_baud_divisor 0xac27
+%define uart_set_line_control 0xac5d
+%define uart_install_interrupt 0xad65
+%define uart_restore_interrupt 0xada4
+%define line_port_quiesce 0xadba
 %define ext_add6 0xadd6
 %define ext_adeb 0xadeb
 %define ext_ae25 0xae25
@@ -170,10 +157,8 @@ CPU 8086
 %define ext_b95b 0xb95b
 %define ext_b967 0xb967
 %define ext_ba33 0xba33
-%define ext_ba4b 0xba4b
 %define ext_bb0b 0xbb0b
 %define ext_bb5f 0xbb5f
-%define ext_bb83 0xbb83
 %define ext_bba7 0xbba7
 %define ext_bbb3 0xbbb3
 %define ext_bbbf 0xbbbf
@@ -183,9 +168,6 @@ CPU 8086
 %define ext_bbef 0xbbef
 %define ext_cd6b 0xcd6b
 %define ext_cd77 0xcd77
-%define ext_cd8f 0xcd8f
-%define ext_cd9b 0xcd9b
-%define ext_ce1f 0xce1f
 %define ext_ce43 0xce43
 %define ext_ce5b 0xce5b
 %define ext_cf03 0xcf03
@@ -262,7 +244,7 @@ L_02eb: mov bx,[bx+si]
 L_02ed: mov al,[bx+0x1]
 L_02f0: cbw
 L_02f1: push ax
-L_02f2: call ext_8252
+L_02f2: call aspect_serial_upper_byte
 L_02f5: pop bx
 L_02f6: sub ax,strict word 0x42
 L_02f9: jz short L_0302
@@ -279,7 +261,7 @@ L_0316: inc ax
 L_0317: push ax
 L_0318: mov ax,0xce6a
 L_031b: push ax
-L_031c: call ext_8268
+L_031c: call crt_strcpy
 L_031f: pop bx
 L_0320: pop bx
 L_0321: dec si
@@ -307,13 +289,13 @@ L_0342: shl bx,1
 L_0344: shl bx,1
 L_0346: push word [bx+0x3272]
 L_034a: push word [bx+0x3270]
-L_034e: call ext_ac27
+L_034e: call uart_set_baud_divisor
 L_0351: pop bx
 L_0352: pop bx
 L_0353: push word [0x1b8a]
 L_0357: push word [0x1b8c]
 L_035b: push word [0x1b88]
-L_035f: call ext_ac5d
+L_035f: call uart_set_line_control
 L_0362: add sp,0x6
 L_0365: ret
 
@@ -342,7 +324,7 @@ L_03a0: add ax,strict word 0x6
 L_03a3: mov [0x8ffe],ax
 L_03a6: ret
 
-fn_03a7:
+directory_dial_reconfigure:
         push si
 L_03a8: mov bx,[0x1b84]
 L_03ac: shl bx,1
@@ -354,12 +336,12 @@ L_03ba: call ext_6b33
 L_03bd: pop bx
 L_03be: call ext_add6
 L_03c1: push word [0xd11e]
-L_03c5: call ext_ada4
+L_03c5: call uart_restore_interrupt
 L_03c8: pop bx
 L_03c9: call fn_0366
 L_03cc: call fn_033e
 L_03cf: push word [0xd11e]
-L_03d3: call ext_ad65
+L_03d3: call uart_install_interrupt
 L_03d6: pop bx
 L_03d7: call ext_adeb
 L_03da: mov ax,[0xd10a]
@@ -377,7 +359,7 @@ L_03f2: mov ax,[0x1b84]
 L_03f5: mov [0xd10a],ax
 L_03f8: mov ax,0x1
 L_03fb: push ax
-L_03fc: call ext_6b98
+L_03fc: call ui_tick_delay
 L_03ff: pop si
 L_0400: ret
 
@@ -427,7 +409,7 @@ SECTION r0ca2 start=1139 vstart=0x0ca2
 fn_0ca2:
         cmp word [0x9056],0x0
 L_0ca7: jz short L_0cb2
-L_0ca9: call ext_2518
+L_0ca9: call terminal_reset_cursor_default
 L_0cac: mov word [0x3976],0x0
 L_0cb2: ret
 ; bytes REA does not decode as code
@@ -438,7 +420,7 @@ fn_0cb4:
 L_0cb9: jz short L_0cd0
 L_0cbb: or byte [0x333e],0x2
 L_0cc0: push word [0x333e]
-L_0cc4: call ext_2f78
+L_0cc4: call modes_cursor_shape
 L_0cc7: add sp,0x2
 L_0cca: mov word [0x3976],0x1
 L_0cd0: ret
@@ -467,18 +449,18 @@ L_0dcb: push word [0x373a]
 L_0dcf: push word [0x3738]
 L_0dd3: mov ax,0x1d65
 L_0dd6: push ax
-L_0dd7: call ext_6412
+L_0dd7: call erase_far_move
 L_0dda: mov_load sp,bp
 L_0ddc: pop bp
 L_0ddd: ret
 
 fn_0dde:
-        call ext_aa5c
+        call uart_carrier_detect
 L_0de1: cmp ax,[0x3974]
 L_0de5: jz short L_0e05
-L_0de7: call ext_aa5c
+L_0de7: call uart_carrier_detect
 L_0dea: mov [0x3974],ax
-L_0ded: call ext_2fb8
+L_0ded: call screen_viewport_refresh
 L_0df0: cmp word [0x3974],0x0
 L_0df5: jnz short L_0e05
 L_0df7: cmp word [0x333a],0x0
@@ -524,35 +506,35 @@ L_0e4d: ret
 
 SECTION r0fb0 start=1348 vstart=0x0fb0
 
-fn_0fb0:
+terminal_control_0fb0:
         push bp
 L_0fb1: mov_load bp,sp
 L_0fb3: cmp word [0x1d18],0x14
 L_0fb8: jl short L_0fc0
-L_0fba: call ext_1ea0
+L_0fba: call screen_cursor_right
 L_0fbd: jmp short L_0fec
 ; bytes REA does not decode as code
 L_0fbf: db 0x90
 L_0fc0: cmp word [0x8ff8],0x0
 L_0fc5: jz short L_0fcc
-L_0fc7: call ext_1d88
+L_0fc7: call screen_linefeed
 L_0fca: jmp short L_0fec
 L_0fcc: cmp word [0x8ff6],0x0
 L_0fd1: jz short L_0fd8
-L_0fd3: call ext_ba4b
+L_0fd3: call terminal_formfeed_profile_6_7
 L_0fd6: jmp short L_0fec
 L_0fd8: cmp word [0xd122],0x0
 L_0fdd: jnz short L_0fc7
 L_0fdf: cmp word [0x9020],0x0
 L_0fe4: jz short L_0fe9
-L_0fe6: call ext_1c8c
-L_0fe9: call ext_24e2
+L_0fe6: call attributes_normal
+L_0fe9: call terminal_clear_home
 L_0fec: mov ax,0xc
 L_0fef: push ax
-L_0ff0: call ext_5832
+L_0ff0: call terminal_history_character
 L_0ff3: mov ax,0xc
 L_0ff6: push ax
-L_0ff7: call ext_09b6
+L_0ff7: call terminal_log_character
 L_0ffa: add sp,0x2
 L_0ffd: mov_load sp,bp
 L_0fff: pop bp
@@ -562,7 +544,7 @@ L_1001: db 0x90
 
 SECTION r1c66 start=1430 vstart=0x1c66
 
-fn_1c66:
+program_service_1c66:
         sub_load ax,ax
 L_1c68: mov [0x39a4],ax
 L_1c6b: mov [0x39a2],ax
@@ -573,7 +555,7 @@ L_1c77: mov [0x3348],ax
 L_1c7a: mov [0x3344],ax
 L_1c7d: mov [0x3346],ax
 L_1c80: push ax
-L_1c81: call ext_6e78
+L_1c81: call screen_cursor_output
 L_1c84: mov word [0x3256],0x1
 L_1c8a: ret
 ; bytes REA does not decode as code
@@ -587,7 +569,7 @@ L_280b: mov_load bp,sp
 L_280d: mov ax,0x1
 L_2810: push ax
 L_2811: push word [bp+0x4]
-L_2814: call ext_281c
+L_2814: call terminal_reset_geometry
 L_2817: mov_load sp,bp
 L_2819: pop bp
 L_281a: ret
@@ -611,7 +593,7 @@ L_2c23: les di,word [0x5dea]
 L_2c27: mov al,[es:bx+di]
 L_2c2a: jmp short L_2c32
 L_2c2c: push word [si+0x6]
-L_2c2f: call ext_6fa0
+L_2c2f: call ui_read_byte
 L_2c32: pop si
 L_2c33: pop di
 L_2c34: mov_load sp,bp
@@ -640,7 +622,7 @@ L_2c98: sub_load ch,ch
 L_2c9a: or_load ax,cx
 L_2c9c: jmp short L_2ca4
 L_2c9e: push word [si+0x6]
-L_2ca1: call ext_6fd0
+L_2ca1: call ui_read_packed
 L_2ca4: pop si
 L_2ca5: pop di
 L_2ca6: mov_load sp,bp
@@ -670,7 +652,7 @@ L_2cda: mov [es:bx+di+0x1],cl
 L_2cde: jmp short L_2ce9
 L_2ce0: push word [bp+0x6]
 L_2ce3: push word [si+0x6]
-L_2ce6: call ext_6cb4
+L_2ce6: call text_write_packed
 L_2ce9: pop si
 L_2cea: pop di
 L_2ceb: mov_load sp,bp
@@ -681,14 +663,14 @@ L_2cf1: db 0x90
 
 SECTION r3250 start=1660 vstart=0x3250
 
-fn_3250:
+ui_flow_region_cells:
         push bp
 L_3251: mov_load bp,sp
 L_3253: sub sp,0x4
 L_3256: push si
 L_3257: mov ax,0x329e
 L_325a: push ax
-L_325b: call ext_3fc7
+L_325b: call ui_window_save
 L_325e: pop bx
 L_325f: mov_load si,ax
 L_3261: mov [bp-0x2],dx
@@ -696,32 +678,32 @@ L_3264: mov ax,0x307
 L_3267: push ax
 L_3268: push word [0x1f7e]
 L_326c: push word [0x42b8]
-L_3270: call ext_6bf0
+L_3270: call ui_write_string
 L_3273: mov ax,0x31a
 L_3276: push ax
 L_3277: push word [0x1f7c]
 L_327b: mov ax,0x1
 L_327e: push ax
-L_327f: call ext_6dde
+L_327f: call aspect_abort_yesno
 L_3282: or_load ax,ax
 L_3284: jz short L_3303
 L_3286: cmp word [0x1d5e],0x2
 L_328b: jnz short L_32d4
-L_328d: call ext_aa5c
+L_328d: call uart_carrier_detect
 L_3290: or_load ax,ax
 L_3292: jz short L_32d4
-L_3294: call ext_3778
+L_3294: call pcplus_flow_bell
 L_3297: mov ax,0x307
 L_329a: push ax
 L_329b: push word [0x1f7e]
 L_329f: push word [0x42ba]
-L_32a3: call ext_6bf0
+L_32a3: call ui_write_string
 L_32a6: mov ax,0x31a
 L_32a9: push ax
 L_32aa: push word [0x1f7c]
 L_32ae: mov ax,0x1
 L_32b1: push ax
-L_32b2: call ext_6dde
+L_32b2: call aspect_abort_yesno
 L_32b5: or_load ax,ax
 L_32b7: jnz short L_32c5
 L_32b9: mov ax,0x4713
@@ -740,7 +722,7 @@ L_32d0: push ax
 L_32d1: call ext_bb5f
 L_32d4: cmp word [0x1d5e],0x0
 L_32d9: jz short L_32f7
-L_32db: call ext_aa5c
+L_32db: call uart_carrier_detect
 L_32de: or_load ax,ax
 L_32e0: jz short L_32ea
 L_32e2: mov ax,0x1
@@ -765,7 +747,7 @@ L_3303: push word [bp-0x2]
 L_3306: push si
 L_3307: mov ax,0x329e
 L_330a: push ax
-L_330b: call ext_4015
+L_330b: call ui_window_restore
 L_330e: add sp,0x6
 L_3311: pop si
 L_3312: mov_load sp,bp
@@ -783,7 +765,7 @@ fn_335c:
 L_335d: mov_load bp,sp
 L_335f: mov ax,0xcf44
 L_3362: push ax
-L_3363: call ext_75ae
+L_3363: call aspect_path_change_directory
 L_3366: cmp word [bp+0x4],0x0
 L_336a: jz short L_3387
 L_336c: cmp word [0x325e],0x2
@@ -793,16 +775,16 @@ L_3377: shl bx,1
 L_3379: push word [bx+0x1cf8]
 L_337d: call ext_6b33
 L_3380: pop bx
-L_3381: call ext_adba
+L_3381: call line_port_quiesce
 L_3384: call ext_ae69
 L_3387: push word [0xd11e]
-L_338b: call ext_ada4
+L_338b: call uart_restore_interrupt
 L_338e: pop bx
-L_338f: call ext_40c9
-L_3392: call ext_758a
+L_338f: call terminal_reset_underline_default
+L_3392: call program_service_758a
 L_3395: sub_load ax,ax
 L_3397: push ax
-L_3398: call ext_76b4
+L_3398: call program_service_76b4
 L_339b: mov ax,[0xcf36]
 L_339e: cmp [0x7a74],ax
 L_33a2: jnz short L_33ad
@@ -813,27 +795,27 @@ L_33ad: mov ax,0x1
 L_33b0: push ax
 L_33b1: push word [0xcf36]
 L_33b5: push word [0xcf38]
-L_33b9: call ext_2eaa
+L_33b9: call program_service_2eaa
 L_33bc: mov_load sp,bp
 L_33be: mov ax,0x7
 L_33c1: push ax
-L_33c2: call ext_6f60
+L_33c2: call terminal_reset_clear_video
 L_33c5: mov ax,0x5
 L_33c8: push ax
-L_33c9: call ext_2f78
+L_33c9: call modes_cursor_shape
 L_33cc: pop bx
 L_33cd: mov ax,0x200
 L_33d0: push ax
 L_33d1: mov ax,0xf
 L_33d4: push ax
 L_33d5: push word [bp+0x6]
-L_33d8: call ext_6bf0
+L_33d8: call ui_write_string
 L_33db: mov ax,0x3
 L_33de: push ax
 L_33df: sub_load ax,ax
 L_33e1: push ax
-L_33e2: call ext_6e66
-L_33e5: call ext_6dca
+L_33e2: call screen_cursor_pack
+L_33e5: call cursor_shape_show
 L_33e8: sub_load ax,ax
 L_33ea: push ax
 L_33eb: call ext_8ad2
@@ -842,7 +824,7 @@ L_33ef: mov_load sp,bp
 L_33f1: pop bp
 L_33f2: ret
 
-fn_33f3:
+snapshot_prepare_screen:
         cmp word [0xcdfa],0x0
 L_33f8: jz short L_3445
 L_33fa: cmp word [0x3256],0x0
@@ -851,7 +833,7 @@ L_3401: sub_load ax,ax
 L_3403: jmp short L_3408
 L_3405: mov ax,0x1
 L_3408: push ax
-L_3409: call ext_644c
+L_3409: call viewport_copy
 L_340c: cmp word [0x1d46],0x0
 L_3411: jnz short L_3445
 L_3413: cmp word [0x3256],0x0
@@ -872,7 +854,7 @@ L_3438: add ax,[0xce2e]
 L_343c: dec ax
 L_343d: push ax
 L_343e: push word [0x1f6c]
-L_3442: call ext_2530
+L_3442: call chat_scroll
 L_3445: ret
 
 SECTION r369a start=2138 vstart=0x369a
@@ -883,7 +865,7 @@ L_369b: mov_load bp,sp
 L_369d: sub sp,0x42
 L_36a0: mov byte [bp-0x42],0x0
 L_36a4: push word [bp+0x4]
-L_36a7: call ext_3717
+L_36a7: call session_path_test
 L_36aa: pop bx
 L_36ab: or_load ax,ax
 L_36ad: jz short L_36bc
@@ -891,18 +873,18 @@ L_36af: mov ax,0x1ea0
 L_36b2: push ax
 L_36b3: lea ax,[bp-0x42]
 L_36b6: push ax
-L_36b7: call ext_8268
+L_36b7: call crt_strcpy
 L_36ba: pop bx
 L_36bb: pop bx
 L_36bc: push word [bp+0x4]
 L_36bf: lea ax,[bp-0x42]
 L_36c2: push ax
-L_36c3: call ext_8bea
+L_36c3: call crt_strcat
 L_36c6: pop bx
 L_36c7: pop bx
 L_36c8: lea ax,[bp-0x42]
 L_36cb: push ax
-L_36cc: call ext_3673
+L_36cc: call phone_log_exists
 L_36cf: pop bx
 L_36d0: mov_load sp,bp
 L_36d2: pop bp
@@ -910,13 +892,13 @@ L_36d3: ret
 
 SECTION r3717 start=2196 vstart=0x3717
 
-fn_3717:
+session_path_test:
         push bp
 L_3718: mov_load bp,sp
 L_371a: mov ax,0x5c
 L_371d: push ax
 L_371e: push word [bp+0x4]
-L_3721: call ext_83c6
+L_3721: call crt_strrchr
 L_3724: pop bx
 L_3725: pop bx
 L_3726: or_load ax,ax
@@ -924,7 +906,7 @@ L_3728: jnz short L_373f
 L_372a: mov ax,0x3a
 L_372d: push ax
 L_372e: push word [bp+0x4]
-L_3731: call ext_83c6
+L_3731: call crt_strrchr
 L_3734: pop bx
 L_3735: pop bx
 L_3736: or_load ax,ax
@@ -999,7 +981,7 @@ L_38d6: mov ax,[0x334a]
 L_38d9: jmp short L_38de
 L_38db: mov ax,0xffff
 L_38de: mov [bp-0x8],ax
-L_38e1: call ext_77be
+L_38e1: call ui_cga_blank
 L_38e4: lea si,[bp-0x8f]
 L_38e8: push si
 L_38e9: mov ax,[0x7a7a]
@@ -1008,9 +990,9 @@ L_38ef: mov dx,[0x7a78]
 L_38f3: push dx
 L_38f4: push ax
 L_38f5: push word [bp-0x6]
-L_38f8: call ext_64b8
+L_38f8: call snapshot_copy_original
 L_38fb: mov_load di,ax
-L_38fd: call ext_77ae
+L_38fd: call ui_cga_unblank
 L_3900: cmp word [bp-0xa],0x0
 L_3904: jz short L_3918
 L_3906: mov word [bp-0xa],0x0
@@ -1072,14 +1054,14 @@ L_3982: push si
 L_3983: mov si,[bp+0x4]
 L_3986: mov al,[si+0x1]
 L_3989: push ax
-L_398a: call fn_39fc
+L_398a: call transfer_crc_table
 L_398d: pop bx
 L_398e: or_load ax,ax
 L_3990: jnz short L_39f4
 L_3992: dec si
 L_3993: mov al,[si]
 L_3995: push ax
-L_3996: call fn_39fc
+L_3996: call transfer_crc_table
 L_3999: pop bx
 L_399a: or_load ax,ax
 L_399c: jz short L_3992
@@ -1095,7 +1077,7 @@ L_39af: mov [bp-0x4],si
 L_39b2: push si
 L_39b3: mov ax,0xce6a
 L_39b6: push ax
-L_39b7: call ext_4735
+L_39b7: call files_copy_wrapper
 L_39ba: add sp,0x6
 L_39bd: mov byte [di-0x3196],0x2e
 L_39c2: mov_load ax,si
@@ -1112,7 +1094,7 @@ L_39db: inc di
 L_39dc: inc word [bp-0x2]
 L_39df: mov al,[si]
 L_39e1: push ax
-L_39e2: call fn_39fc
+L_39e2: call transfer_crc_table
 L_39e5: pop bx
 L_39e6: or_load ax,ax
 L_39e8: jz short L_39d0
@@ -1126,7 +1108,7 @@ L_39f8: mov_load sp,bp
 L_39fa: pop bp
 L_39fb: ret
 
-fn_39fc:
+transfer_crc_table:
         push bp
 L_39fd: mov_load bp,sp
 L_39ff: cmp byte [bp+0x4],0x21
@@ -1137,7 +1119,7 @@ L_3a0b: mov al,[bp+0x4]
 L_3a0e: sub_load ah,ah
 L_3a10: push ax
 L_3a11: push word [0x46c8]
-L_3a15: call ext_8c2a
+L_3a15: call crt_strchr
 L_3a18: pop bx
 L_3a19: pop bx
 L_3a1a: or_load ax,ax
@@ -1156,7 +1138,7 @@ L_3a58: sub sp,0x50
 L_3a5b: push si
 L_3a5c: mov si,[bp+0x4]
 L_3a5f: push si
-L_3a60: call ext_4748
+L_3a60: call program_validate_name
 L_3a63: pop bx
 L_3a64: or_load ax,ax
 L_3a66: jz short L_3a6d
@@ -1172,21 +1154,21 @@ L_3a7d: jnz short L_3a68
 L_3a7f: push si
 L_3a80: lea ax,[bp-0x50]
 L_3a83: push ax
-L_3a84: call ext_8268
+L_3a84: call crt_strcpy
 L_3a87: pop bx
 L_3a88: pop bx
 L_3a89: mov ax,0x474d
 L_3a8c: push ax
 L_3a8d: lea ax,[bp-0x50]
 L_3a90: push ax
-L_3a91: call ext_8bea
+L_3a91: call crt_strcat
 L_3a94: pop bx
 L_3a95: pop bx
 L_3a96: mov ax,0xce6a
 L_3a99: push ax
 L_3a9a: lea ax,[bp-0x50]
 L_3a9d: push ax
-L_3a9e: call ext_8bea
+L_3a9e: call crt_strcat
 L_3aa1: pop bx
 L_3aa2: pop bx
 L_3aa3: mov ax,0x1
@@ -1198,7 +1180,7 @@ L_3aab: sub_load ax,ax
 L_3aad: push ax
 L_3aae: lea ax,[bp-0x50]
 L_3ab1: push ax
-L_3ab2: call ext_433d
+L_3ab2: call meta_keys_program_service
 L_3ab5: add sp,0xa
 L_3ab8: pop si
 L_3ab9: mov_load sp,bp
@@ -1207,7 +1189,7 @@ L_3abc: ret
 
 SECTION r3af8 start=2825 vstart=0x3af8
 
-fn_3af8:
+files_receive_timestamp:
         push bp
 L_3af9: mov_load bp,sp
 L_3afb: sub sp,0x50
@@ -1218,13 +1200,13 @@ L_3b06: mov ax,0xceea
 L_3b09: push ax
 L_3b0a: lea ax,[bp-0x50]
 L_3b0d: push ax
-L_3b0e: call ext_8268
+L_3b0e: call crt_strcpy
 L_3b11: pop bx
 L_3b12: pop bx
 L_3b13: push word [bp+0x4]
 L_3b16: lea ax,[bp-0x50]
 L_3b19: push ax
-L_3b1a: call ext_8bea
+L_3b1a: call crt_strcat
 L_3b1d: pop bx
 L_3b1e: pop bx
 L_3b1f: mov ax,0x8000
@@ -1248,14 +1230,14 @@ L_3b47: call ext_8ba2
 L_3b4a: pop bx
 L_3b4b: pop bx
 L_3b4c: push si
-L_3b4d: call ext_868c
+L_3b4d: call files_close
 L_3b50: pop bx
 L_3b51: pop si
 L_3b52: mov_load sp,bp
 L_3b54: pop bp
 L_3b55: ret
 
-fn_3b56:
+metadata_stat_file:
         push bp
 L_3b57: mov_load bp,sp
 L_3b59: sub sp,0x50
@@ -1264,13 +1246,13 @@ L_3b5d: mov ax,0xceea
 L_3b60: push ax
 L_3b61: lea ax,[bp-0x50]
 L_3b64: push ax
-L_3b65: call ext_8268
+L_3b65: call crt_strcpy
 L_3b68: pop bx
 L_3b69: pop bx
 L_3b6a: push word [bp+0x4]
 L_3b6d: lea ax,[bp-0x50]
 L_3b70: push ax
-L_3b71: call ext_8bea
+L_3b71: call crt_strcat
 L_3b74: pop bx
 L_3b75: pop bx
 L_3b76: sub_load ax,ax
@@ -1294,7 +1276,7 @@ L_3b99: mov [0xcd76],ax
 L_3b9c: mov ax,[bp-0x8]
 L_3b9f: mov [0xcd3a],ax
 L_3ba2: push si
-L_3ba3: call ext_868c
+L_3ba3: call files_close
 L_3ba6: pop bx
 L_3ba7: pop si
 L_3ba8: mov_load sp,bp
@@ -1386,7 +1368,7 @@ L_3c4d: jmp short L_3c61
 L_3c4f: sub_load ax,ax
 L_3c51: push ax
 L_3c52: push ax
-L_3c53: call ext_bb83
+L_3c53: call terminal_control_bb83
 L_3c56: jmp short L_3c60
 L_3c58: mov ax,0x1
 L_3c5b: push ax
@@ -1421,7 +1403,7 @@ L_3c91: mov ax,[bp+0x4]
 L_3c94: shl ax,cl
 L_3c96: add ax,0x1fd7
 L_3c99: push ax
-L_3c9a: call ext_47b6
+L_3c9a: call meta_keys_invoke
 L_3c9d: mov_load sp,bp
 L_3c9f: pop bp
 L_3ca0: ret
@@ -1451,7 +1433,7 @@ L_3cd0: mov ax,[bp+0x4]
 L_3cd3: shl ax,cl
 L_3cd5: add ax,0x2007
 L_3cd8: push ax
-L_3cd9: call ext_47b6
+L_3cd9: call meta_keys_invoke
 L_3cdc: mov_load sp,bp
 L_3cde: pop bp
 L_3cdf: ret
@@ -1536,7 +1518,7 @@ L_3d7b: sub_load ax,ax
 L_3d7d: push ax
 L_3d7e: mov ax,0x1
 L_3d81: push ax
-L_3d82: call ext_bb83
+L_3d82: call terminal_control_bb83
 L_3d85: jmp short L_3d91
 L_3d87: mov ax,0x1
 L_3d8a: push ax
@@ -1561,7 +1543,7 @@ L_3ee7: mov byte [di],0x0
 L_3eea: mov ax,0x5c
 L_3eed: push ax
 L_3eee: push si
-L_3eef: call ext_83c6
+L_3eef: call crt_strrchr
 L_3ef2: pop bx
 L_3ef3: pop bx
 L_3ef4: mov [bp-0x4],ax
@@ -1578,7 +1560,7 @@ L_3f0a: mov [bp-0x6],di
 L_3f0d: mov ax,0x3a
 L_3f10: push ax
 L_3f11: push si
-L_3f12: call ext_83c6
+L_3f12: call crt_strrchr
 L_3f15: pop bx
 L_3f16: pop bx
 L_3f17: mov [bp-0x4],ax
@@ -1606,11 +1588,11 @@ L_3f47: mov_load sp,bp
 L_3f49: pop bp
 L_3f4a: ret
 
-fn_3f4b:
-        call ext_651a
+keyboard_escape_pressed:
+        call keyboard_peek
 L_3f4e: or_load ax,ax
 L_3f50: jz short L_3f5e
-L_3f52: call ext_64fe
+L_3f52: call keyboard_read
 L_3f55: cmp ax,strict word 0x1b
 L_3f58: jnz short L_3f5e
 L_3f5a: mov ax,0x1
@@ -1620,7 +1602,7 @@ L_3f60: ret
 
 SECTION r4056 start=3629 vstart=0x4056
 
-fn_4056:
+ui_window_draw:
         push bp
 L_4057: mov_load bp,sp
 L_4059: push word [bp+0x8]
@@ -1640,7 +1622,7 @@ L_4074: push ax
 L_4075: push word [bp+0x8]
 L_4078: push word [bp+0x6]
 L_407b: push word [bp+0x4]
-L_407e: call ext_6edc
+L_407e: call erase_scroll_up
 L_4081: push word [bp+0x8]
 L_4084: push word [bp+0x6]
 L_4087: push word [bp+0x4]
@@ -1667,7 +1649,7 @@ L_4114: mov ax,[0x1d44]
 L_4117: mov [0x7a92],ax
 L_411a: mov ax,[0x1d3c]
 L_411d: mov [0x7a94],ax
-L_4120: call ext_6d1a
+L_4120: call display_geometry
 L_4123: ret
 
 fn_4124:
@@ -1679,7 +1661,7 @@ L_412b: push word [bp+0x6]
 L_412e: push word [bp+0x4]
 L_4131: sub_load ax,ax
 L_4133: push ax
-L_4134: call ext_414c
+L_4134: call meta_keys_hook
 L_4137: mov_load sp,bp
 L_4139: pop bp
 L_413a: ret word 0x4
@@ -1712,19 +1694,19 @@ L_459c: shl bx,1
 L_459e: push word [bx+0x1cf8]
 L_45a2: call ext_6b33
 L_45a5: pop bx
-L_45a6: call ext_adba
+L_45a6: call line_port_quiesce
 L_45a9: call ext_ae69
 L_45ac: push word [0xd11e]
-L_45b0: call ext_ada4
+L_45b0: call uart_restore_interrupt
 L_45b3: pop bx
 L_45b4: mov ax,0x7
 L_45b7: push ax
-L_45b8: call ext_6f60
+L_45b8: call terminal_reset_clear_video
 L_45bb: mov ax,0x3
 L_45be: push ax
 L_45bf: sub_load ax,ax
 L_45c1: push ax
-L_45c2: call ext_6e66
+L_45c2: call screen_cursor_pack
 L_45c5: mov ax,0x1
 L_45c8: push ax
 L_45c9: call ext_8ad9
@@ -1753,7 +1735,7 @@ L_4608: mov ax,0x43ca
 L_460b: push ax
 L_460c: lea ax,[bp-0x1e]
 L_460f: push ax
-L_4610: call ext_82b6
+L_4610: call crt_sprintf
 L_4613: add sp,0x6
 L_4616: lea si,[bp-0x1e]
 L_4619: jmp short L_463d
@@ -1781,32 +1763,32 @@ fn_4647:
 L_4648: mov_load bp,sp
 L_464a: sub sp,0x15a
 L_464e: push si
-L_464f: call ext_376d
+L_464f: call sound_beep
 L_4652: lea ax,[bp-0x15a]
 L_4656: push ax
 L_4657: push word [0x7a82]
 L_465b: push word [0x3250]
-L_465f: call ext_765c
+L_465f: call pcplus_screen_save
 L_4662: push word [bp+0x4]
 L_4665: mov ax,0x43e6
 L_4668: push ax
 L_4669: lea ax,[bp-0x52]
 L_466c: push ax
-L_466d: call ext_82b6
+L_466d: call crt_sprintf
 L_4670: add sp,0x6
 L_4673: lea ax,[bp-0x52]
 L_4676: push ax
-L_4677: call ext_3226
+L_4677: call ui_status_message
 L_467a: pop bx
 L_467b: jmp short L_468a
 L_467d: sub ax,strict word 0x9
 L_4680: jz short L_469b
 L_4682: sub ax,0x2cae
 L_4685: jz short L_46a0
-L_4687: call ext_376d
-L_468a: call ext_64fe
+L_4687: call sound_beep
+L_468a: call keyboard_read
 L_468d: push ax
-L_468e: call ext_8252
+L_468e: call aspect_serial_upper_byte
 L_4691: pop bx
 L_4692: sub ax,strict word 0x49
 L_4695: jnz short L_467d
@@ -1819,7 +1801,7 @@ L_46a3: lea ax,[bp-0x15a]
 L_46a7: push ax
 L_46a8: push word [0x7a82]
 L_46ac: push word [0x3250]
-L_46b0: call ext_7682
+L_46b0: call pcplus_screen_restore
 L_46b3: mov_load ax,si
 L_46b5: pop si
 L_46b6: mov_load sp,bp
@@ -1828,7 +1810,7 @@ L_46b9: ret
 
 SECTION r48a1 start=4116 vstart=0x48a1
 
-fn_48a1:
+phone_log_prepare:
         push bp
 L_48a2: mov_load bp,sp
 L_48a4: push si
@@ -1840,15 +1822,15 @@ L_48ac: push ax
 L_48ad: mov ax,0x4782
 L_48b0: push ax
 L_48b1: push word [bp+0x4]
-L_48b4: call ext_841a
+L_48b4: call crt_fopen
 L_48b7: pop bx
 L_48b8: pop bx
 L_48b9: push ax
 L_48ba: mov_load si,ax
-L_48bc: call ext_853a
+L_48bc: call crt_fseek
 L_48bf: add sp,0x8
 L_48c2: push si
-L_48c3: call ext_8318
+L_48c3: call crt_fclose
 L_48c6: pop bx
 L_48c7: pop si
 L_48c8: mov_load sp,bp
@@ -1857,7 +1839,7 @@ L_48cb: ret
 
 SECTION r4a04 start=4159 vstart=0x4a04
 
-fn_4a04:
+meta_editor_inverse:
         push bp
 L_4a05: mov_load bp,sp
 L_4a07: mov al,[bp+0x4]
@@ -1933,7 +1915,7 @@ L_4b13: db 0x00,0xe8,0x64,0x78,0x50,0x2b,0xc0,0x50,0xe8,0x01,0x00,0xc3
 
 SECTION r4cb4 start=4304 vstart=0x4cb4
 
-fn_4cb4:
+aspect_dispatch_read:
         push si
 L_4cb5: mov bx,[0x4b02]
 L_4cb9: dec word [bx+0x2]
@@ -1947,12 +1929,12 @@ L_4ccc: sub_load ah,ah
 L_4cce: pop si
 L_4ccf: ret
 L_4cd0: push bx
-L_4cd1: call ext_9094
+L_4cd1: call aspect_flow_refill
 L_4cd4: pop bx
 L_4cd5: pop si
 L_4cd6: ret
 
-fn_4cd7:
+terminal_control_4cd7:
         push bp
 L_4cd8: mov_load bp,sp
 L_4cda: sub sp,0x8a
@@ -1967,7 +1949,7 @@ L_4cf3: jmp near L_4dd4
 L_4cf6: sub_load di,di
 L_4cf8: mov si,[bp-0x4]
 L_4cfb: jmp short L_4d29
-L_4cfd: call ext_5ca0
+L_4cfd: call uart_header_byte
 L_4d00: mov_load si,ax
 L_4d02: mov [bp+di-0x8a],al
 L_4d06: inc di
@@ -1995,30 +1977,30 @@ L_4d3b: jz short L_4d40
 L_4d3d: jmp near L_4de3
 L_4d40: mov ax,0x6e
 L_4d43: push ax
-L_4d44: call ext_4efb
+L_4d44: call aspect_string_error
 L_4d47: jmp near L_4de3
 L_4d4a: mov ax,0x4eac
 L_4d4d: push ax
 L_4d4e: lea ax,[bp+di-0x8a]
 L_4d52: push ax
-L_4d53: call ext_8268
+L_4d53: call crt_strcpy
 L_4d56: pop bx
 L_4d57: pop bx
 L_4d58: mov ax,0x4994
 L_4d5b: push ax
 L_4d5c: mov ax,0x49a8
 L_4d5f: push ax
-L_4d60: call ext_8268
+L_4d60: call crt_strcpy
 L_4d63: pop bx
 L_4d64: pop bx
 L_4d65: mov ax,0x4eae
 L_4d68: push ax
 L_4d69: mov ax,0x49a0
 L_4d6c: push ax
-L_4d6d: call ext_353d
+L_4d6d: call help_resolve
 L_4d70: pop bx
 L_4d71: push ax
-L_4d72: call ext_841a
+L_4d72: call crt_fopen
 L_4d75: pop bx
 L_4d76: pop bx
 L_4d77: mov_load si,ax
@@ -2027,49 +2009,49 @@ L_4d7b: jz short L_4d40
 L_4d7d: push si
 L_4d7e: mov ax,0x49ae
 L_4d81: push ax
-L_4d82: call ext_8e88
+L_4d82: call crt_fputs
 L_4d85: pop bx
 L_4d86: pop bx
 L_4d87: push si
 L_4d88: lea ax,[bp-0x8a]
 L_4d8c: push ax
-L_4d8d: call ext_8e88
+L_4d8d: call crt_fputs
 L_4d90: pop bx
 L_4d91: pop bx
 L_4d92: push si
 L_4d93: mov ax,0x49ba
 L_4d96: push ax
-L_4d97: call ext_8e88
+L_4d97: call crt_fputs
 L_4d9a: pop bx
 L_4d9b: pop bx
 L_4d9c: push si
-L_4d9d: call ext_8318
+L_4d9d: call crt_fclose
 L_4da0: pop bx
 L_4da1: mov ax,0x49a0
 L_4da4: push ax
 L_4da5: mov cx,0x1
 L_4da8: push cx
-L_4da9: call ext_4b1f
+L_4da9: call meta_keys_aspect_service
 L_4dac: mov ax,0x49a0
 L_4daf: push ax
-L_4db0: call ext_353d
+L_4db0: call help_resolve
 L_4db3: pop bx
 L_4db4: push ax
-L_4db5: call ext_9086
+L_4db5: call crt_unlink
 L_4db8: pop bx
 L_4db9: mov ax,0x499a
 L_4dbc: push ax
 L_4dbd: mov ax,0x49a8
 L_4dc0: push ax
-L_4dc1: call ext_8268
+L_4dc1: call crt_strcpy
 L_4dc4: pop bx
 L_4dc5: pop bx
 L_4dc6: mov ax,0x49a0
 L_4dc9: push ax
-L_4dca: call ext_353d
+L_4dca: call help_resolve
 L_4dcd: pop bx
 L_4dce: push ax
-L_4dcf: call ext_9086
+L_4dcf: call crt_unlink
 L_4dd2: jmp short L_4de2
 L_4dd4: cmp word [0x8ff6],0x0
 L_4dd9: jz short L_4de3
@@ -2087,29 +2069,29 @@ fn_4de9:
         call ext_0dde
 L_4dec: cmp word [0xe2fa],0x0
 L_4df1: jz short L_4e01
-L_4df3: call ext_aa5c
+L_4df3: call uart_carrier_detect
 L_4df6: or_load ax,ax
 L_4df8: jnz short L_4e01
 L_4dfa: mov ax,0x3
 L_4dfd: push ax
-L_4dfe: call ext_53c2
+L_4dfe: call aspect_when_trigger
 L_4e01: mov word [0x397a],0xffff
 L_4e07: cmp word [0xe380],0x0
 L_4e0c: jnz short L_4e31
-L_4e0e: call ext_651a
+L_4e0e: call keyboard_peek
 L_4e11: or_load ax,ax
 L_4e13: jz short L_4e31
-L_4e15: call ext_64fe
+L_4e15: call keyboard_read
 L_4e18: mov [0xcffa],ax
 L_4e1b: cmp ax,strict word 0x1b
 L_4e1e: jnz short L_4e2e
-L_4e20: call ext_4e6b
+L_4e20: call aspect_get_cancel_pending
 L_4e23: or_load ax,ax
 L_4e25: jz short L_4e31
-L_4e27: call ext_4ebc
+L_4e27: call aspect_when_abort
 L_4e2a: mov ax,0x1
 L_4e2d: ret
-L_4e2e: call ext_1604
+L_4e2e: call monitor_dispatch_key
 L_4e31: sub_load ax,ax
 L_4e33: ret
 
@@ -2122,15 +2104,15 @@ L_4e41: cmp word [0xcffa],0x1b
 L_4e46: jz short L_4e67
 L_4e48: cmp [0xe380],ax
 L_4e4c: jz short L_4e64
-L_4e4e: call ext_651a
+L_4e4e: call keyboard_peek
 L_4e51: or_load ax,ax
 L_4e53: jz short L_4e64
-L_4e55: call ext_651a
+L_4e55: call keyboard_peek
 L_4e58: push ax
-L_4e59: call ext_77d2
+L_4e59: call keyboard_normalize_bios
 L_4e5c: cmp ax,strict word 0x1b
 L_4e5f: jz short L_4e67
-L_4e61: call ext_64fe
+L_4e61: call keyboard_read
 L_4e64: sub_load ax,ax
 L_4e66: ret
 L_4e67: mov ax,0x1
@@ -2138,14 +2120,14 @@ L_4e6a: ret
 
 SECTION r4ebc start=4743 vstart=0x4ebc
 
-fn_4ebc:
+aspect_when_abort:
         push bp
 L_4ebd: mov_load bp,sp
 L_4ebf: sub sp,0x52
 L_4ec2: cmp word [0xe384],0x0
 L_4ec7: jz short L_4ee7
 L_4ec9: push word [0x4b02]
-L_4ecd: call ext_8ed8
+L_4ecd: call crt_ftell
 L_4ed0: pop bx
 L_4ed1: push dx
 L_4ed2: push ax
@@ -2153,23 +2135,23 @@ L_4ed3: mov ax,0x495c
 L_4ed6: push ax
 L_4ed7: lea ax,[bp-0x52]
 L_4eda: push ax
-L_4edb: call ext_82b6
+L_4edb: call crt_sprintf
 L_4ede: add sp,0x8
 L_4ee1: lea bx,[bp-0x52]
-L_4ee4: call ext_427f
+L_4ee4: call ui_error_message
 L_4ee7: mov ax,0xffff
 L_4eea: mov [0xe378],ax
 L_4eed: push ax
 L_4eee: mov ax,0xe3ac
 L_4ef1: push ax
-L_4ef2: call ext_9065
+L_4ef2: call crt_longjmp
 L_4ef5: pop bx
 L_4ef6: pop bx
 L_4ef7: mov_load sp,bp
 L_4ef9: pop bp
 L_4efa: ret
 
-fn_4efb:
+aspect_string_error:
         push bp
 L_4efc: mov_load bp,sp
 L_4efe: sub sp,0x52
@@ -2193,7 +2175,7 @@ L_4f2b: cmp word [0xe384],0x0
 L_4f30: jz short L_4f54
 L_4f32: push di
 L_4f33: push word [0x4b02]
-L_4f37: call ext_8ed8
+L_4f37: call crt_ftell
 L_4f3a: pop bx
 L_4f3b: sub ax,strict word 0x1
 L_4f3e: sbb dx,0x0
@@ -2204,7 +2186,7 @@ L_4f44: mov ax,0x4ab8
 L_4f47: push ax
 L_4f48: lea ax,[bp-0x52]
 L_4f4b: push ax
-L_4f4c: call ext_82b6
+L_4f4c: call crt_sprintf
 L_4f4f: add sp,0xc
 L_4f52: jmp short L_4f64
 L_4f54: push di
@@ -2213,18 +2195,18 @@ L_4f56: mov ax,0x4ad2
 L_4f59: push ax
 L_4f5a: lea ax,[bp-0x52]
 L_4f5d: push ax
-L_4f5e: call ext_82b6
+L_4f5e: call crt_sprintf
 L_4f61: add sp,0x8
 L_4f64: lea bx,[bp-0x52]
-L_4f67: call ext_427f
+L_4f67: call ui_error_message
 L_4f6a: cmp word [0x4b02],0x0
 L_4f6f: jz short L_4f80
 L_4f71: cmp si,0x64
 L_4f74: jnc short L_4f7d
-L_4f76: call ext_4e6b
+L_4f76: call aspect_get_cancel_pending
 L_4f79: or_load ax,ax
 L_4f7b: jz short L_4f80
-L_4f7d: call fn_4ebc
+L_4f7d: call aspect_when_abort
 L_4f80: pop si
 L_4f81: pop di
 L_4f82: mov_load sp,bp
@@ -2234,13 +2216,13 @@ L_4f85: ret word 0x2
 fn_4f88:
         mov ax,0x6a
 L_4f8b: push ax
-L_4f8c: call fn_4efb
+L_4f8c: call aspect_string_error
 L_4f8f: ret
 
 fn_4f90:
         mov ax,0x6f
 L_4f93: push ax
-L_4f94: call fn_4efb
+L_4f94: call aspect_string_error
 L_4f97: ret
 L_4f98: mov ax,0x4942
 L_4f9b: push ax
@@ -2263,7 +2245,7 @@ SECTION r5345 start=4991 vstart=0x5345
 ; bytes REA does not decode as code
 L_5345: db 0xe8,0x77,0x7a,0x50,0xe8,0xc4,0xb2,0x5b,0xc3
 
-fn_534e:
+translation_script:
         push bp
 L_534f: mov_load bp,sp
 L_5351: sub sp,0x2
@@ -2272,7 +2254,7 @@ L_5355: push si
 L_5356: cmp word [0xe398],0x0
 L_535b: jnz short L_5367
 L_535d: push word [bp+0x4]
-L_5360: call ext_8252
+L_5360: call aspect_serial_upper_byte
 L_5363: pop bx
 L_5364: mov [bp+0x4],ax
 L_5367: sub_load di,di
@@ -2301,7 +2283,7 @@ L_53a3: mov bx,[si-0x1e0c]
 L_53a7: cmp byte [bx],0x0
 L_53aa: jnz short L_53b0
 L_53ac: push di
-L_53ad: call fn_53c2
+L_53ad: call aspect_when_trigger
 L_53b0: add si,0x56
 L_53b3: inc di
 L_53b4: cmp si,0xac
@@ -2312,7 +2294,7 @@ L_53bc: mov_load sp,bp
 L_53be: pop bp
 L_53bf: ret word 0x2
 
-fn_53c2:
+aspect_when_trigger:
         push bp
 L_53c3: mov_load bp,sp
 L_53c5: push di
@@ -2328,7 +2310,7 @@ L_53da: mov_load ax,si
 L_53dc: imul cx
 L_53de: add ax,0xe1ca
 L_53e1: push ax
-L_53e2: call ext_48cc
+L_53e2: call modem_send_original
 L_53e5: pop bx
 L_53e6: jmp short L_5409
 L_53e8: inc word [0xe382]
@@ -2338,10 +2320,10 @@ L_53f0: mov_load bx,ax
 L_53f2: push word [bx-0x1e34]
 L_53f6: push word [bx-0x1e36]
 L_53fa: mov_load di,bx
-L_53fc: call ext_cd8f
+L_53fc: call aspect_flow_call
 L_53ff: cmp byte [di-0x1e60],0xc8
 L_5404: jnz short L_5409
-L_5406: call ext_cd9b
+L_5406: call aspect_flow_push_frame
 L_5409: cmp si,0x2
 L_540c: jg short L_5423
 L_540e: mov_load ax,si
@@ -2368,13 +2350,13 @@ fn_548c:
         push bp
 L_548d: mov_load bp,sp
 L_548f: push si
-L_5490: call ext_6e5a
+L_5490: call cursor_shape_hide
 L_5493: mov ax,0x1
 L_5496: push ax
 L_5497: call ext_0dae
 L_549a: pop bx
 L_549b: mov si,[0x203e]
-L_549f: call ext_4cb4
+L_549f: call aspect_dispatch_read
 L_54a2: mov cx,0x6
 L_54a5: imul cx
 L_54a7: mov_load bx,ax
@@ -2387,7 +2369,7 @@ L_54bb: sub_load ax,ax
 L_54bd: push ax
 L_54be: call ext_0dae
 L_54c1: pop bx
-L_54c2: call ext_6dca
+L_54c2: call cursor_shape_show
 L_54c5: pop si
 L_54c6: mov_load sp,bp
 L_54c8: pop bp
@@ -2406,7 +2388,7 @@ L_54e2: sub_load ax,ax
 L_54e4: jmp short L_54ed
 L_54e6: mov ax,0x2
 L_54e9: push ax
-L_54ea: call ext_ce1f
+L_54ea: call aspect_string_read
 L_54ed: push ax
 L_54ee: call ext_4124
 L_54f1: mov [0xd124],ax
@@ -2437,7 +2419,7 @@ L_551d: push ax
 L_551e: call ext_bbb3
 L_5521: pop bx
 L_5522: jmp short L_552b
-L_5524: call ext_ce1f
+L_5524: call aspect_string_read
 L_5527: push ax
 L_5528: call ext_bbe3
 L_552b: pop bx
@@ -2463,7 +2445,7 @@ L_5548: cmp word [bp+0x4],0x0
 L_554c: jz short L_5553
 L_554e: call ext_bbef
 L_5551: jmp short L_555b
-L_5553: call ext_ce1f
+L_5553: call aspect_string_read
 L_5556: push ax
 L_5557: call ext_bbe3
 L_555a: pop bx
@@ -2474,7 +2456,7 @@ L_555e: ret word 0x2
 fn_5561:
         push bp
 L_5562: mov_load bp,sp
-L_5564: call ext_ce1f
+L_5564: call aspect_string_read
 L_5567: push ax
 L_5568: push word [bp+0x4]
 L_556b: call ext_bbb3
@@ -2491,7 +2473,7 @@ L_5579: cmp word [bp+0x6],0x0
 L_557d: jz short L_5584
 L_557f: call ext_bbcb
 L_5582: jmp short L_5590
-L_5584: call ext_ce1f
+L_5584: call aspect_string_read
 L_5587: push ax
 L_5588: push word [bp+0x4]
 L_558b: call ext_bbd7
@@ -2535,18 +2517,18 @@ L_55ce: sub_load ax,ax
 L_55d0: push ax
 L_55d1: mov ax,0x4eb2
 L_55d4: push ax
-L_55d5: call ext_ce1f
+L_55d5: call aspect_string_read
 L_55d8: push ax
 L_55d9: call ext_cd6b
 L_55dc: add sp,0x8
 L_55df: jmp short L_55ed
 L_55e1: push word [bp+0x4]
-L_55e4: call ext_ce1f
+L_55e4: call aspect_string_read
 L_55e7: push ax
 L_55e8: call ext_cd77
 L_55eb: pop bx
 L_55ec: pop bx
-L_55ed: call ext_2fb8
+L_55ed: call screen_viewport_refresh
 L_55f0: mov_load sp,bp
 L_55f2: pop bp
 L_55f3: ret word 0x4
@@ -2617,11 +2599,11 @@ L_565f: cmp word [bp+0x4],0x0
 L_5663: jz short L_5669
 L_5665: sub_load si,si
 L_5667: jmp short L_566e
-L_5669: call ext_ce1f
+L_5669: call aspect_string_read
 L_566c: mov_load si,ax
 L_566e: push si
 L_566f: push word [bp+0x4]
-L_5672: call ext_bb83
+L_5672: call terminal_control_bb83
 L_5675: pop bx
 L_5676: pop bx
 L_5677: pop si
@@ -2651,11 +2633,11 @@ L_594b: mov byte [0x5ac2],0x0
 L_5950: mov ax,0x1
 L_5953: mov [0x5ab6],ax
 L_5956: mov [0x5aba],ax
-L_5959: call ext_24e2
+L_5959: call terminal_clear_home
 L_595c: push word [bp+0x4]
 L_595f: mov ax,0xe438
 L_5962: push ax
-L_5963: call ext_9065
+L_5963: call crt_longjmp
 L_5966: pop bx
 L_5967: pop bx
 L_5968: mov_load sp,bp
@@ -2718,7 +2700,7 @@ L_59e1: mov ax,0x5d7e
 L_59e4: push ax
 L_59e5: call ext_cf03
 L_59e8: pop bx
-L_59e9: call ext_6bb6
+L_59e9: call aspect_console_wait_second
 L_59ec: sub_load ax,ax
 L_59ee: push ax
 L_59ef: lea ax,[bp-0x42]
@@ -2731,7 +2713,7 @@ L_59fd: lea ax,[bp-0x42]
 L_5a00: push ax
 L_5a01: sub_load ax,ax
 L_5a03: push ax
-L_5a04: call ext_bb83
+L_5a04: call terminal_control_bb83
 L_5a07: jmp short L_5a27
 L_5a09: cmp si,0x2
 L_5a0c: jnz short L_5a17
@@ -2849,7 +2831,7 @@ L_5afa: lea ax,[bp-0x6a]
 L_5afd: push ax
 L_5afe: mov ax,0x1
 L_5b01: push ax
-L_5b02: call ext_bb83
+L_5b02: call terminal_control_bb83
 L_5b05: jmp short L_5aa2
 L_5b07: cmp si,0x2
 L_5b0a: jnz short L_5b15
@@ -3147,13 +3129,13 @@ L_5f95: mov [bp-0x2],ax
 L_5f98: push ax
 L_5f99: push word [bp-0x6]
 L_5f9c: push word [bp-0x8]
-L_5f9f: call ext_89fa
+L_5f9f: call meta_keys_decimal32
 L_5fa2: add sp,0x8
 L_5fa5: cmp word [0x8f80],0x0
 L_5faa: jz short L_5fc8
 L_5fac: lea ax,[bp-0x14]
 L_5faf: push ax
-L_5fb0: call ext_8d18
+L_5fb0: call crt_strlen
 L_5fb3: pop bx
 L_5fb4: mov di,[0x8f88]
 L_5fb8: sub_load di,ax
@@ -3314,7 +3296,7 @@ L_612b: sub_load ah,ah
 L_612d: jmp short L_6138
 L_612f: push bx
 L_6130: push word [bp+0x4]
-L_6133: call ext_91a6
+L_6133: call files_putc
 L_6136: pop bx
 L_6137: pop bx
 L_6138: mov_load si,ax
@@ -3356,7 +3338,7 @@ L_6185: sub_load ah,ah
 L_6187: jmp short L_6193
 L_6189: push bx
 L_618a: push word [0x8f92]
-L_618e: call ext_91a6
+L_618e: call files_putc
 L_6191: pop bx
 L_6192: pop bx
 L_6193: mov_load si,ax
@@ -3409,7 +3391,7 @@ L_61fc: les bx,word [bp+0x4]
 L_61ff: mov al,[es:bx]
 L_6202: cbw
 L_6203: push ax
-L_6204: call ext_91a6
+L_6204: call files_putc
 L_6207: pop bx
 L_6208: pop bx
 L_6209: mov_load di,ax
@@ -3451,7 +3433,7 @@ L_6259: cmp [0x8f8a],ax
 L_625d: jnz short L_6265
 L_625f: mov word [0x8f92],0x20
 L_6265: push si
-L_6266: call ext_8d18
+L_6266: call crt_strlen
 L_6269: pop bx
 L_626a: mov_load di,ax
 L_626c: mov ax,[0x8f8e]
@@ -3673,7 +3655,7 @@ L_776d: ret
 
 SECTION r780e start=8261 vstart=0x780e
 
-fn_780e:
+local_window_keyboard_select:
         push bp
 L_780f: mov_load bp,sp
 L_7811: push si
@@ -3682,7 +3664,7 @@ L_7814: push word [bx]
 L_7816: mov si,[bx+0x2]
 L_7819: push word [si]
 L_781b: push word [bx+0x4]
-L_781e: call ext_6bf0
+L_781e: call ui_write_string
 L_7821: add word [bp+0x4],0x6
 L_7825: mov bx,[bp+0x4]
 L_7828: cmp word [bx+0x4],0x0
@@ -3702,13 +3684,13 @@ fn_7d14:
         push bp
 L_7d15: mov_load bp,sp
 L_7d17: push word [bp+0x8]
-L_7d1a: call ext_6e78
+L_7d1a: call screen_cursor_output
 L_7d1d: mov dx,[bp+0x8]
-L_7d20: call ext_7e02
+L_7d20: call ui_coordinate_offset
 L_7d23: push word [bp+0x6]
 L_7d26: push word [bp+0x4]
 L_7d29: push ax
-L_7d2a: call ext_6c5e
+L_7d2a: call text_write_cell
 L_7d2d: pop bp
 L_7d2e: ret word 0x6
 ; bytes REA does not decode as code
@@ -3729,7 +3711,7 @@ L_7dc2: push ax
 L_7dc3: lea ax,[bp-0x52]
 L_7dc6: push ax
 L_7dc7: push word [bp+0x4]
-L_7dca: call ext_8e6c
+L_7dca: call crt_itoa
 L_7dcd: add sp,0x6
 L_7dd0: mov_load si,ax
 L_7dd2: push word [bp+0xa]
@@ -3742,14 +3724,14 @@ L_7de0: sub_load ax,ax
 L_7de2: push ax
 L_7de3: mov ax,0x8000
 L_7de6: push ax
-L_7de7: call ext_79d4
+L_7de7: call aspect_get_field
 L_7dea: inc ax
 L_7deb: jnz short L_7df2
 L_7ded: mov ax,0xffff
 L_7df0: jmp short L_7dfa
 L_7df2: lea ax,[bp-0x52]
 L_7df5: push ax
-L_7df6: call ext_984e
+L_7df6: call crt_atoi
 L_7df9: pop bx
 L_7dfa: pop si
 L_7dfb: mov_load sp,bp
@@ -3766,20 +3748,20 @@ fn_7fb8:
         push di
 L_7fb9: push si
 L_7fba: mov_load di,cx
-L_7fbc: call ext_7fae
-L_7fbf: call ext_7fa7
+L_7fbc: call sound_divisor
+L_7fbf: call sound_on
 L_7fc2: mov si,0x1
 L_7fc5: cmp_load bx,cx
 L_7fc7: jng short L_7fcb
 L_7fc9: neg si
-L_7fcb: call ext_7fae
+L_7fcb: call sound_divisor
 L_7fce: mov cx,[0x7ac2]
 L_7fd2: loop short L_7fd2
 L_7fd4: cmp_load bx,di
 L_7fd6: jz short L_7fdc
 L_7fd8: add_load bx,si
 L_7fda: jmp short L_7fcb
-L_7fdc: call ext_7fa0
+L_7fdc: call sound_off
 L_7fdf: pop si
 L_7fe0: pop di
 L_7fe1: ret
@@ -3868,7 +3850,7 @@ L_8213: ret
 ; bytes REA does not decode as code
 L_8214: db 0x2e,0xa1,0x43,0x82,0x8e,0xd8,0xb8,0x03,0x00,0x36,0xc7,0x06,0xc8,0x7a,0xd2,0x8a
 
-fn_8224:
+program_service_8224:
         push ax
 L_8225: call ext_9dd4
 L_8228: call ext_9d9f
@@ -3892,7 +3874,7 @@ L_8251: db 0x90
 
 SECTION r829a start=8704 vstart=0x829a
 
-fn_829a:
+aspect_break_in:
         push bp
 L_829b: mov_load bp,sp
 L_829d: mov dx,[bp+0x4]
@@ -3904,7 +3886,7 @@ L_82a6: ret
 ; bytes REA does not decode as code
 L_82a7: db 0x00
 
-fn_82a8:
+aspect_break_out:
         push bp
 L_82a9: mov_load bp,sp
 L_82ab: mov dx,[bp+0x4]
@@ -3914,7 +3896,7 @@ L_82b2: mov ah,0x0
 L_82b4: pop bp
 L_82b5: ret
 
-fn_82b6:
+crt_sprintf:
         push bp
 L_82b7: mov_load bp,sp
 L_82b9: sub sp,0x2
@@ -3945,7 +3927,7 @@ L_82f9: db 0x90
 L_82fa: push si
 L_82fb: sub_load ax,ax
 L_82fd: push ax
-L_82fe: call ext_91a6
+L_82fe: call files_putc
 L_8301: add sp,0x4
 L_8304: mov_load ax,di
 L_8306: pop si
@@ -3983,7 +3965,7 @@ L_8418: ret
 ; bytes REA does not decode as code
 L_8419: db 0x90
 
-fn_841a:
+crt_fopen:
         push bp
 L_841b: mov_load bp,sp
 L_841d: sub_load ax,ax
@@ -4003,7 +3985,7 @@ L_842f: mov_load bp,sp
 L_8431: mov bx,0x7b72
 L_8434: jmp short L_843c
 
-fn_8436:
+crt_putc:
         push bp
 L_8437: mov_load bp,sp
 L_8439: mov bx,[bp+0x6]
@@ -4017,13 +3999,13 @@ L_844b: xor_load ah,ah
 L_844d: jmp short L_8458
 L_844f: push bx
 L_8450: push word [bp+0x4]
-L_8453: call ext_91a6
+L_8453: call files_putc
 L_8456: pop bx
 L_8457: pop bx
 L_8458: pop bp
 L_8459: ret
 
-fn_845a:
+crt_fread:
         push bp
 L_845b: mov_load bp,sp
 L_845d: sub sp,0x4
@@ -4064,7 +4046,7 @@ L_84af: push cx
 L_84b0: push ax
 L_84b1: push word [si]
 L_84b3: push bx
-L_84b4: call ext_4735
+L_84b4: call files_copy_wrapper
 L_84b7: add sp,0x6
 L_84ba: pop cx
 L_84bb: pop bx
@@ -4105,7 +4087,7 @@ L_84fd: jmp short L_84ca
 L_84ff: push bx
 L_8500: push cx
 L_8501: push si
-L_8502: call ext_9094
+L_8502: call aspect_flow_refill
 L_8505: pop cx
 L_8506: pop cx
 L_8507: pop bx
@@ -4133,7 +4115,7 @@ L_8536: mov_load sp,bp
 L_8538: pop bp
 L_8539: ret
 
-fn_853a:
+crt_fseek:
         push bp
 L_853b: mov_load bp,sp
 L_853d: push si
@@ -4152,13 +4134,13 @@ L_855c: and byte [si+0x6],0xef
 L_8560: cmp word [bp+0xa],0x1
 L_8564: jnz short L_8578
 L_8566: push si
-L_8567: call ext_8ed8
+L_8567: call crt_ftell
 L_856a: add sp,0x2
 L_856d: add [bp+0x6],ax
 L_8570: adc [bp+0x8],dx
 L_8573: mov word [bp+0xa],0x0
 L_8578: push si
-L_8579: call ext_8c54
+L_8579: call crt_fflush
 L_857c: add sp,0x2
 L_857f: test byte [si+0x6],0x80
 L_8583: jz short L_8589
@@ -4169,7 +4151,7 @@ L_858f: push word [bp+0x6]
 L_8592: mov al,[si+0x7]
 L_8595: sub_load ah,ah
 L_8597: push ax
-L_8598: call ext_a22e
+L_8598: call files_seek
 L_859b: add sp,0x8
 L_859e: cmp ax,strict word 0xffff
 L_85a1: jnz short L_85ac
@@ -4187,7 +4169,7 @@ L_85b3: db 0x90
 
 SECTION r85fc start=9269 vstart=0x85fc
 
-fn_85fc:
+aspect_globals_free:
         push bp
 L_85fd: mov_load bp,sp
 L_85ff: push si
@@ -4199,7 +4181,7 @@ L_860c: pop si
 L_860d: pop bp
 L_860e: ret
 
-fn_860f:
+aspect_globals_alloc:
         push bp
 L_8610: mov_load bp,sp
 L_8612: push si
@@ -4306,7 +4288,7 @@ L_8803: test cx,0x100
 L_8807: jz short L_880c
 L_8809: jmp near L_88ab
 L_880c: stc
-L_880d: jmp near ext_9435
+L_880d: jmp near files_error_value
 L_8810: xchg ax,bx
 L_8811: mov_load ax,cx
 L_8813: and ax,0x500
@@ -4383,7 +4365,7 @@ L_88c8: mov dx,[bp+0x4]
 L_88cb: mov ah,0x3c
 L_88cd: int byte 0x21
 L_88cf: jnc short L_88d4
-L_88d1: jmp near ext_9435
+L_88d1: jmp near files_error_value
 L_88d4: xchg ax,bx
 L_88d5: test byte [bp-0x2],0xff
 L_88d9: jnz short L_88e2
@@ -4673,7 +4655,7 @@ SECTION r8cc6 start=10344 vstart=0x8cc6
 ; bytes REA does not decode as code
 L_8cc6: db 0xb8,0x01,0x00,0x50,0xe8,0x01,0x00,0xc3
 
-fn_8cce:
+files_flush_all:
         push bp
 L_8ccf: mov_load bp,sp
 L_8cd1: sub sp,0x2
@@ -4690,7 +4672,7 @@ L_8cec: jc short L_8d02
 L_8cee: test byte [si+0x6],0x83
 L_8cf2: jz short L_8ce5
 L_8cf4: push si
-L_8cf5: call ext_8c54
+L_8cf5: call crt_fflush
 L_8cf8: add sp,0x2
 L_8cfb: inc ax
 L_8cfc: jz short L_8ce0
@@ -4713,7 +4695,7 @@ L_8d17: db 0x90
 
 SECTION r8d48 start=10426 vstart=0x8d48
 
-fn_8d48:
+elapsed_divide:
         push bp
 L_8d49: mov_load bp,sp
 L_8d4b: push bx
@@ -4763,7 +4745,7 @@ L_8da4: ret word 0x8
 ; bytes REA does not decode as code
 L_8da7: db 0x00
 
-fn_8da8:
+elapsed_remainder:
         push bp
 L_8da9: mov_load bp,sp
 L_8dab: push bx
@@ -4816,14 +4798,14 @@ SECTION r8e87 start=10628 vstart=0x8e87
 ; bytes REA does not decode as code
 L_8e87: db 0x00
 
-fn_8e88:
+crt_fputs:
         push bp
 L_8e89: mov_load bp,sp
 L_8e8b: sub sp,0x2
 L_8e8e: push di
 L_8e8f: push si
 L_8e90: push word [bp+0x4]
-L_8e93: call ext_8d18
+L_8e93: call crt_strlen
 L_8e96: add sp,0x2
 L_8e99: mov_load di,ax
 L_8e9b: push word [bp+0x6]
@@ -4835,7 +4817,7 @@ L_8ea9: push di
 L_8eaa: mov ax,0x1
 L_8ead: push ax
 L_8eae: push word [bp+0x4]
-L_8eb1: call ext_86ac
+L_8eb1: call crt_fwrite
 L_8eb4: add sp,0x8
 L_8eb7: mov [bp-0x2],ax
 L_8eba: push word [bp+0x6]
@@ -4857,7 +4839,7 @@ L_8ed6: ret
 ; bytes REA does not decode as code
 L_8ed7: db 0x90
 
-fn_8ed8:
+crt_ftell:
         push bp
 L_8ed9: mov_load bp,sp
 L_8edb: sub sp,0xe
@@ -4880,7 +4862,7 @@ L_8f05: sub_load ax,ax
 L_8f07: push ax
 L_8f08: push ax
 L_8f09: push word [bp-0xa]
-L_8f0c: call ext_a22e
+L_8f0c: call files_seek
 L_8f0f: add sp,0x8
 L_8f12: mov [bp-0x4],ax
 L_8f15: mov [bp-0x2],dx
@@ -4959,7 +4941,7 @@ L_8fc3: sub_load cx,cx
 L_8fc5: push cx
 L_8fc6: push cx
 L_8fc7: push bx
-L_8fc8: call ext_a22e
+L_8fc8: call files_seek
 L_8fcb: add sp,0x8
 L_8fce: cmp ax,[bp-0x4]
 L_8fd1: jnz short L_9002
@@ -4988,7 +4970,7 @@ L_9004: push ax
 L_9005: push word [bp-0x2]
 L_9008: push word [bp-0x4]
 L_900b: push word [bp-0xa]
-L_900e: call ext_a22e
+L_900e: call files_seek
 L_9011: add sp,0x8
 L_9014: mov bx,[bp-0xe]
 L_9017: mov ax,[bx+0x2]
@@ -5016,7 +4998,7 @@ SECTION r9093 start=11077 vstart=0x9093
 ; bytes REA does not decode as code
 L_9093: db 0x00
 
-fn_9094:
+aspect_flow_refill:
         push bp
 L_9095: mov_load bp,sp
 L_9097: push si
@@ -5039,7 +5021,7 @@ L_90bc: jnz short L_90c8
 L_90be: test byte [di],0x1
 L_90c1: jnz short L_90c8
 L_90c3: push si
-L_90c4: call ext_a71a
+L_90c4: call files_allocate_buffer
 L_90c7: pop ax
 L_90c8: mov ax,[si+0x4]
 L_90cb: mov [si],ax
@@ -5084,12 +5066,12 @@ L_9127: ret
 
 SECTION r92a4 start=11226 vstart=0x92a4
 
-fn_92a4:
+files_heap_free:
         jmp near ext_a75c
 ; bytes REA does not decode as code
 L_92a7: db 0x00
 
-fn_92a8:
+aspect_find_alloc:
         jmp near ext_a77d
 ; bytes REA does not decode as code
 L_92ab: db 0x00
@@ -5232,19 +5214,19 @@ SECTION r93c9 start=11488 vstart=0x93c9
 ; bytes REA does not decode as code
 L_93c9: db 0x00
 
-fn_93ca:
+program_service_93ca:
         mov cx,[0x8e44]
 L_93ce: jcxz short L_93d2
 L_93d0: jmp cx
 L_93d2: mov ax,0xffff
 L_93d5: mov word [0x7b1c],0x16
-L_93db: jmp near ext_9435
+L_93db: jmp near files_error_value
 
 SECTION r9442 start=11509 vstart=0x9442
 
 fn_9442:
         xor_load ah,ah
-L_9444: call ext_9448
+L_9444: call program_map_error
 L_9447: ret
 
 SECTION r94a1 start=11515 vstart=0x94a1
@@ -5319,7 +5301,7 @@ L_9529: jmp short L_957a
 L_952b: db 0x90
 L_952c: lea ax,[bp-0x122]
 L_9530: push ax
-L_9531: call ext_8d18
+L_9531: call crt_strlen
 L_9534: add sp,0x2
 L_9537: inc ax
 L_9538: mov [bp-0x1e],ax
@@ -5330,7 +5312,7 @@ L_9542: cmp_load ax,si
 L_9544: jng short L_9548
 L_9546: mov_load si,ax
 L_9548: push si
-L_9549: call ext_92a8
+L_9549: call aspect_find_alloc
 L_954c: add sp,0x2
 L_954f: mov_load di,ax
 L_9551: or_load di,di
@@ -5347,7 +5329,7 @@ L_956c: jmp short L_9527
 L_956e: lea ax,[bp-0x122]
 L_9572: push ax
 L_9573: push di
-L_9574: call ext_8268
+L_9574: call crt_strcpy
 L_9577: add sp,0x4
 L_957a: pop si
 L_957b: pop di
@@ -5375,7 +5357,7 @@ L_95a4: sub_load ax,ax
 L_95a6: push ax
 L_95a7: push ax
 L_95a8: push si
-L_95a9: call ext_a22e
+L_95a9: call files_seek
 L_95ac: add sp,0x8
 L_95af: mov [bp-0x8],ax
 L_95b2: mov [bp-0x6],dx
@@ -5392,7 +5374,7 @@ L_95ca: sub_load ax,ax
 L_95cc: push ax
 L_95cd: push ax
 L_95ce: push si
-L_95cf: call ext_a22e
+L_95cf: call files_seek
 L_95d2: add sp,0x8
 L_95d5: mov [bp-0x4],ax
 L_95d8: mov [bp-0x2],dx
@@ -5405,7 +5387,7 @@ L_95e7: push ax
 L_95e8: push word [bp-0x6]
 L_95eb: push word [bp-0x8]
 L_95ee: push si
-L_95ef: call ext_a22e
+L_95ef: call files_seek
 L_95f2: add sp,0x8
 L_95f5: mov ax,[bp-0x4]
 L_95f8: mov dx,[bp-0x2]
@@ -5416,7 +5398,7 @@ L_95ff: ret
 
 SECTION r9786 start=11866 vstart=0x9786
 
-fn_9786:
+phone_log_fprintf:
         push bp
 L_9787: mov_load bp,sp
 L_9789: sub sp,0x4
@@ -5445,7 +5427,7 @@ L_97b8: mov_load sp,bp
 L_97ba: pop bp
 L_97bb: ret
 
-fn_97bc:
+ac_call_service_97bc:
         push bp
 L_97bd: mov_load bp,sp
 L_97bf: sub sp,0x20
@@ -5528,7 +5510,7 @@ L_98b8: mov al,[si+0x7]
 L_98bb: sub_load ah,ah
 L_98bd: mov_load di,ax
 L_98bf: push si
-L_98c0: call ext_8c54
+L_98c0: call crt_fflush
 L_98c3: add sp,0x2
 L_98c6: and byte [di+0x7b2b],0xfd
 L_98cb: and byte [si+0x6],0xcf
@@ -5542,7 +5524,7 @@ L_98df: push ax
 L_98e0: push ax
 L_98e1: push ax
 L_98e2: push di
-L_98e3: call ext_a22e
+L_98e3: call files_seek
 L_98e6: add sp,0x8
 L_98e9: pop si
 L_98ea: pop di
@@ -5574,7 +5556,7 @@ L_9917: db 0x90
 L_9918: cmp word [di+0x4],0x0
 L_991c: jnz short L_9925
 L_991e: push di
-L_991f: call ext_a71a
+L_991f: call files_allocate_buffer
 L_9922: add sp,0x2
 L_9925: mov ax,[di]
 L_9927: cmp [di+0x4],ax
@@ -5618,7 +5600,7 @@ L_9999: mov al,[bx-0x1]
 L_999c: xor_load ah,ah
 L_999e: jmp short L_99a5
 L_99a0: push bx
-L_99a1: call ext_9094
+L_99a1: call aspect_flow_refill
 L_99a4: pop bx
 L_99a5: pop bp
 L_99a6: ret
@@ -5663,7 +5645,7 @@ L_99e4: push es
 L_99e5: push bx
 L_99e6: push dx
 L_99e7: push bx
-L_99e8: call ext_9094
+L_99e8: call aspect_flow_refill
 L_99eb: pop dx
 L_99ec: pop dx
 L_99ed: pop bx
@@ -6259,7 +6241,7 @@ L_a1bb: mov_load ax,di
 L_a1bd: sub_load ax,dx
 L_a1bf: pop di
 L_a1c0: pop si
-L_a1c1: jmp near ext_9435
+L_a1c1: jmp near files_error_value
 L_a1c4: cmp cx,0x1
 L_a1c7: jz short L_a1d0
 L_a1c9: cmp byte [si],0xa
@@ -6412,7 +6394,7 @@ L_a647: db 0x00
 
 fn_a648:
         mov ax,0x2
-L_a64b: jmp near ext_8224
+L_a64b: jmp near program_service_8224
 
 SECTION ra66a start=13809 vstart=0xa66a
 
@@ -6452,7 +6434,7 @@ L_a6c1: jmp short L_a6d7
 L_a6c3: push bx
 L_a6c4: mov ax,0x200
 L_a6c7: push ax
-L_a6c8: call ext_92a8
+L_a6c8: call aspect_find_alloc
 L_a6cb: pop bx
 L_a6cc: pop bx
 L_a6cd: or_load ax,ax
@@ -6481,7 +6463,7 @@ L_a6f4: mov bl,[si+0x7]
 L_a6f7: test byte [bx+0x7b2b],0x40
 L_a6fc: jz short L_a715
 L_a6fe: push si
-L_a6ff: call ext_8c54
+L_a6ff: call crt_fflush
 L_a702: pop ax
 L_a703: cmp word [bp+0x4],0x0
 L_a707: jz short L_a715
@@ -6497,14 +6479,14 @@ L_a718: ret
 ; bytes REA does not decode as code
 L_a719: db 0x00
 
-fn_a71a:
+files_allocate_buffer:
         push bp
 L_a71b: mov_load bp,sp
 L_a71d: push si
 L_a71e: mov si,[bp+0x4]
 L_a721: mov ax,0x200
 L_a724: push ax
-L_a725: call ext_92a8
+L_a725: call aspect_find_alloc
 L_a728: pop cx
 L_a729: mov_load bx,si
 L_a72b: sub bx,0x7b6a
@@ -6596,7 +6578,7 @@ L_a7c8: ret
 ; bytes REA does not decode as code
 L_a7c9: db 0x00
 
-fn_a7ca:
+environment_realloc:
         jmp near ext_a930
 ; bytes REA does not decode as code
 L_a7cd: db 0x00
@@ -6613,7 +6595,7 @@ L_a831: mov cx,0x400
 L_a834: xchg cx,[0x7b54]
 L_a838: push cx
 L_a839: push ax
-L_a83a: call ext_92a8
+L_a83a: call aspect_find_alloc
 L_a83d: pop bx
 L_a83e: pop word [0x7b54]
 L_a842: pop cx
@@ -6624,7 +6606,7 @@ L_a849: pop es
 L_a84a: pop bx
 L_a84b: ret
 L_a84c: mov_load ax,cx
-L_a84e: jmp near ext_8224
+L_a84e: jmp near program_service_8224
 ; bytes REA does not decode as code
 L_a851: db 0x00
 
@@ -7683,7 +7665,7 @@ fn_b967:
 ; bytes REA does not decode as code
 L_b96c: db 0x03,0x00,0xea,0xbe,0xd9,0x00,0x00
 
-fn_b973:
+ansi_escape_entry:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_b978: db 0x0e,0x00
@@ -7697,7 +7679,7 @@ L_b9c2: overlay_trampoline 0xf3b6,14
 ; bytes REA does not decode as code
 L_b9ce: db 0xea,0x4c,0xf4,0x00,0x00
 
-fn_b9d3:
+keyboard_service_b9d3:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_b9d8: db 0x1f,0x00
@@ -7706,12 +7688,12 @@ L_b9e6: overlay_trampoline 0xefde,12
 ; bytes REA does not decode as code
 L_b9f2: db 0xea,0xd0,0xd0,0x00,0x00
 
-fn_b9f7:
+render_service_b9f7:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_b9fc: db 0x0c,0x00,0xea,0x70,0xd2,0x00,0x00
 
-fn_ba03:
+keyboard_service_ba03:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ba08: db 0x0c,0x00
@@ -7723,7 +7705,7 @@ L_ba3a: overlay_trampoline 0xd8b6,3
 ; bytes REA does not decode as code
 L_ba46: db 0xea,0x34,0xdc,0x00,0x00
 
-fn_ba4b:
+terminal_formfeed_profile_6_7:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ba50: db 0x0c,0x00
@@ -7736,7 +7718,7 @@ L_ba82: db 0xea,0xc8,0xdd,0x00,0x00
 
 SECTION rba93 start=17659 vstart=0xba93
 
-fn_ba93:
+keyboard_service_ba93:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ba98: db 0x0c,0x00
@@ -7745,7 +7727,7 @@ L_baa6: overlay_trampoline 0xdf44,15
 ; bytes REA does not decode as code
 L_bab2: db 0xea,0x4e,0xd3,0x00,0x00
 
-fn_bab7:
+keyboard_service_bab7:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_babc: db 0x0c,0x00
@@ -7758,12 +7740,12 @@ fn_bacf:
 ; bytes REA does not decode as code
 L_bad4: db 0x0c,0x00,0xea,0x28,0xdb,0x00,0x00
 
-fn_badb:
+keyboard_service_badb:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_bae0: db 0x0c,0x00,0xea,0x5e,0xdb,0x00,0x00
 
-fn_bae7:
+ac_call_service_bae7:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_baec: db 0x03,0x00
@@ -7780,7 +7762,7 @@ L_bb12: overlay_trampoline 0xe359,16
 ; bytes REA does not decode as code
 L_bb1e: db 0xea,0x7a,0xe5,0x00,0x00
 
-fn_bb23:
+terminal_sink_bb23:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_bb28: db 0x10,0x00,0xea,0xa4,0xe5,0x00,0x00
@@ -7792,7 +7774,7 @@ L_bb42: overlay_trampoline 0xecd2,15
 ; bytes REA does not decode as code
 L_bb4e: db 0xea,0x30,0xd8,0x00,0x00
 
-fn_bb53:
+render_font_output:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_bb58: db 0x0d,0x00,0xea,0x12,0xf4,0x00,0x00
@@ -7806,7 +7788,7 @@ SECTION rbb77 start=17863 vstart=0xbb77
 ; bytes REA does not decode as code
 L_bb77: db 0x9a,0xec,0x02,0xec,0x0a,0x0d,0x00,0xea,0x5a,0xf8,0x00,0x00
 
-fn_bb83:
+terminal_control_bb83:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_bb88: db 0x1c,0x00
@@ -7973,7 +7955,7 @@ L_c1c6: overlay_trampoline 0xd3f9,19
 ; bytes REA does not decode as code
 L_c1d2: db 0xea,0x34,0xef,0x00,0x00
 
-fn_c1d7:
+aspect_dispatch_initialize:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_c1dc: db 0x02,0x00
@@ -7985,7 +7967,7 @@ L_c20e: overlay_trampoline 0xebac,19
 ; bytes REA does not decode as code
 L_c21a: db 0xea,0x3c,0xef,0x00,0x00
 
-fn_c21f:
+aspect_dispatch_open:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_c224: db 0x02,0x00
@@ -7998,7 +7980,7 @@ L_c262: overlay_trampoline 0xebb4,18
 ; bytes REA does not decode as code
 L_c26e: db 0xea,0x09,0xe9,0x00,0x00
 
-fn_c273:
+aspect_dispatch_finish:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_c278: db 0x02,0x00
@@ -8014,7 +7996,7 @@ L_c2da: overlay_trampoline 0xec3a,19
 ; bytes REA does not decode as code
 L_c2e6: db 0xea,0xee,0xeb,0x00,0x00
 
-fn_c2eb:
+aspect_dispatch_cleanup:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_c2f0: db 0x02,0x00
@@ -8241,7 +8223,7 @@ L_cd36: overlay_trampoline 0xec04,4
 ; bytes REA does not decode as code
 L_cd42: db 0xea,0xb6,0xdd,0x00,0x00
 
-fn_cd47:
+ac_call_flush:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cd4c: db 0x10,0x00
@@ -8249,7 +8231,7 @@ L_cd4e: overlay_trampoline 0xe0a4,8
 ; bytes REA does not decode as code
 L_cd5a: db 0xea,0x3f,0xe7,0x00,0x00
 
-fn_cd5f:
+aspect_string_option_flag:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cd64: db 0x10,0x00,0xea,0xe4,0xe0,0x00,0x00
@@ -8264,17 +8246,17 @@ fn_cd77:
 ; bytes REA does not decode as code
 L_cd7c: db 0x14,0x00,0xea,0xb9,0xec,0x00,0x00
 
-fn_cd83:
+aspect_serial_read_timeout:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cd88: db 0x11,0x00,0xea,0xf5,0xe9,0x00,0x00
 
-fn_cd8f:
+aspect_flow_call:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cd94: db 0x10,0x00,0xea,0xd6,0xd2,0x00,0x00
 
-fn_cd9b:
+aspect_flow_push_frame:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cda0: db 0x10,0x00
@@ -8282,7 +8264,7 @@ L_cda2: overlay_trampoline 0xd2f9,3
 ; bytes REA does not decode as code
 L_cdae: db 0xea,0x0c,0xd6,0x00,0x00
 
-fn_cdb3:
+ac_call_engine:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cdb8: db 0x04,0x00
@@ -8291,12 +8273,12 @@ L_cdc6: overlay_trampoline 0xdc48,16
 ; bytes REA does not decode as code
 L_cdd2: db 0xea,0x68,0xdd,0x00,0x00
 
-fn_cdd7:
+aspect_console_read_pause:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cddc: db 0x10,0x00,0xea,0x9c,0xdd,0x00,0x00
 
-fn_cde3:
+aspect_string_length_operand:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_cde8: db 0x10,0x00
@@ -8306,17 +8288,17 @@ L_ce02: overlay_trampoline 0xde3a,15
 ; bytes REA does not decode as code
 L_ce0e: db 0xea,0xbd,0xd8,0x00,0x00
 
-fn_ce13:
+aspect_expr_integer_address:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ce18: db 0x10,0x00,0xea,0x4d,0xde,0x00,0x00
 
-fn_ce1f:
+aspect_string_read:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ce24: db 0x10,0x00,0xea,0x04,0xdf,0x00,0x00
 
-fn_ce2b:
+ac_call_read_second:
         call word 0xaec:word 0x2ec
 ; bytes REA does not decode as code
 L_ce30: db 0x10,0x00

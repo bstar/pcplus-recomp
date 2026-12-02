@@ -1,44 +1,45 @@
 ; Recovered PCPlus 2.01 overlay 17: ranges no named module covers yet.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
-; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+; the flat output is the ranges concatenated. Calls between sections use labels;
+; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
-%define ext_1bbe 0x1bbe
-%define ext_24da 0x24da
-%define ext_24e2 0x24e2
-%define ext_4056 0x4056
-%define ext_4934 0x4934
-%define ext_4cb4 0x4cb4
+%define screen_set_cursor 0x1bbe
+%define attributes_reset 0x24da
+%define terminal_clear_home 0x24e2
+%define ui_window_draw 0x4056
+%define aspect_console_decode 0x4934
+%define aspect_dispatch_read 0x4cb4
 %define ext_4e34 0x4e34
-%define ext_4efb 0x4efb
-%define ext_64fe 0x64fe
-%define ext_651a 0x651a
-%define ext_6bf0 0x6bf0
-%define ext_6ec2 0x6ec2
-%define ext_6edc 0x6edc
-%define ext_76b0 0x76b0
-%define ext_7722 0x7722
-%define ext_778c 0x778c
-%define ext_8268 0x8268
-%define ext_82b6 0x82b6
-%define ext_85b4 0x85b4
-%define ext_8c2a 0x8c2a
-%define ext_8d18 0x8d18
-%define ext_8e6c 0x8e6c
-%define ext_8e88 0x8e88
-%define ext_9128 0x9128
-%define ext_9286 0x9286
+%define aspect_string_error 0x4efb
+%define keyboard_read 0x64fe
+%define keyboard_peek 0x651a
+%define ui_write_string 0x6bf0
+%define erase_scroll_down 0x6ec2
+%define erase_scroll_up 0x6edc
+%define program_get_ds 0x76b0
+%define sound_tone 0x7722
+%define elapsed_gettime 0x778c
+%define crt_strcpy 0x8268
+%define crt_sprintf 0x82b6
+%define crt_memmove 0x85b4
+%define crt_strchr 0x8c2a
+%define crt_strlen 0x8d18
+%define crt_itoa 0x8e6c
+%define crt_fputs 0x8e88
+%define crt_strupr 0x9128
+%define native_string_far_copy 0x9286
 %define ext_9476 0x9476
 %define ext_9ac0 0x9ac0
 %define ext_9ae8 0x9ae8
 %define ext_9af2 0x9af2
 %define ext_9b12 0x9b12
-%define ext_9b90 0x9b90
+%define aspect_long_multiply 0x9b90
 %define ext_9bb0 0x9bb0
-%define ext_9bcc 0x9bcc
-%define ext_ab0b 0xab0b
-%define ext_abca 0xabca
+%define aspect_long_shift_right 0x9bcc
+%define uart_transmit_byte 0xab0b
+%define uart_clear_receive_buffer 0xabca
 %define ext_d408 0xd408
 %define ext_d446 0xd446
 %define ext_d4a5 0xd4a5
@@ -89,7 +90,7 @@ L_e66c: call ext_de27
 L_e66f: mov_load di,ax
 L_e671: call ext_dde3
 L_e674: mov [bp-0x2],ax
-L_e677: call ext_4cb4
+L_e677: call aspect_dispatch_read
 L_e67a: mov [0xe38c],ax
 L_e67d: mov cx,0xa
 L_e680: cwd
@@ -112,7 +113,7 @@ L_e69d: push ax
 L_e69e: push si
 L_e69f: call ext_dc48
 L_e6a2: push ax
-L_e6a3: call ext_8e6c
+L_e6a3: call crt_itoa
 L_e6a6: add sp,0x6
 L_e6a9: jmp short L_e6c3
 L_e6ab: mov_load ax,cx
@@ -130,7 +131,7 @@ L_e6c0: call ext_eb38
 L_e6c3: push di
 L_e6c4: push word [bp-0x2]
 L_e6c7: push si
-L_e6c8: call ext_6bf0
+L_e6c8: call ui_write_string
 L_e6cb: pop si
 L_e6cc: pop di
 L_e6cd: mov_load sp,bp
@@ -154,11 +155,11 @@ L_e6e7: push si
 L_e6e8: call ext_dde3
 L_e6eb: push ax
 L_e6ec: mov [bp-0x2],ax
-L_e6ef: call ext_6edc
+L_e6ef: call erase_scroll_up
 L_e6f2: push di
 L_e6f3: push si
 L_e6f4: push word [bp-0x2]
-L_e6f7: call ext_4056
+L_e6f7: call ui_window_draw
 L_e6fa: pop si
 L_e6fb: pop di
 L_e6fc: mov_load sp,bp
@@ -171,13 +172,13 @@ L_e703: or_load ax,ax
 L_e705: jz short L_e710
 L_e707: call ext_dde3
 L_e70a: mov [0x1d32],ax
-L_e70d: call ext_24da
-L_e710: jmp near ext_24e2
+L_e70d: call attributes_reset
+L_e710: jmp near terminal_clear_home
 
 fn_e713:
         call ext_dc48
 L_e716: push ax
-L_e717: call ext_ab0b
+L_e717: call uart_transmit_byte
 L_e71a: ret
 
 fn_e71b:
@@ -192,7 +193,7 @@ L_e72a: call ext_de27
 L_e72d: push ax
 L_e72e: call ext_dde3
 L_e731: push ax
-L_e732: call ext_6ec2
+L_e732: call erase_scroll_down
 L_e735: ret
 
 fn_e736:
@@ -202,7 +203,7 @@ L_e73a: call ext_dde3
 L_e73d: push ax
 L_e73e: call ext_f102
 L_e741: push ax
-L_e742: call ext_6bf0
+L_e742: call ui_write_string
 L_e745: ret
 
 fn_e746:
@@ -212,7 +213,7 @@ L_e74a: mov_load si,ax
 L_e74c: push si
 L_e74d: call ext_f102
 L_e750: push ax
-L_e751: call ext_8e88
+L_e751: call crt_fputs
 L_e754: pop bx
 L_e755: pop bx
 L_e756: push si
@@ -242,7 +243,7 @@ L_e7ac: mov ax,0x7764
 L_e7af: push ax
 L_e7b0: call ext_df0b
 L_e7b3: push ax
-L_e7b4: call ext_82b6
+L_e7b4: call crt_sprintf
 L_e7b7: add sp,0x6
 L_e7ba: call ext_e0a4
 L_e7bd: pop si
@@ -250,7 +251,7 @@ L_e7be: ret
 
 fn_e7bf:
         push si
-L_e7c0: call ext_64fe
+L_e7c0: call keyboard_read
 L_e7c3: mov_load si,ax
 L_e7c5: call ext_e0e4
 L_e7c8: or_load ax,ax
@@ -264,8 +265,8 @@ fn_e7d2:
         push bp
 L_e7d3: mov_load bp,sp
 L_e7d5: jmp short L_e7da
-L_e7d7: call ext_64fe
-L_e7da: call ext_651a
+L_e7d7: call keyboard_read
+L_e7da: call keyboard_peek
 L_e7dd: or_load ax,ax
 L_e7df: jnz short L_e7d7
 L_e7e1: mov_load sp,bp
@@ -287,7 +288,7 @@ L_e7fd: push ax
 L_e7fe: call ext_dd68
 L_e801: mov_load dx,ax
 L_e803: mov_load ax,si
-L_e805: call ext_1bbe
+L_e805: call screen_set_cursor
 L_e808: pop si
 L_e809: ret
 
@@ -309,7 +310,7 @@ L_e822: ret
 SECTION re844 start=404 vstart=0xe844
 
 fn_e844:
-        jmp near ext_abca
+        jmp near uart_clear_receive_buffer
 
 fn_e847:
         sub_load ax,ax
@@ -323,7 +324,7 @@ L_e856: call ext_de27
 L_e859: push ax
 L_e85a: call ext_dde3
 L_e85d: push ax
-L_e85e: call ext_6edc
+L_e85e: call erase_scroll_up
 L_e861: ret
 
 fn_e862:
@@ -335,7 +336,7 @@ L_e86a: call ext_dd68
 L_e86d: push ax
 L_e86e: call ext_dd9c
 L_e871: push ax
-L_e872: call ext_7722
+L_e872: call sound_tone
 L_e875: ret
 
 fn_e876:
@@ -372,7 +373,7 @@ L_e8ae: or_load ax,ax
 L_e8b0: jnz short L_e8c3
 L_e8b2: lea ax,[bp-0xc]
 L_e8b5: push ax
-L_e8b6: call ext_778c
+L_e8b6: call elapsed_gettime
 L_e8b9: cmp [bp-0xa],di
 L_e8bc: jnz short L_e8a8
 L_e8be: cmp [bp-0x8],si
@@ -421,7 +422,7 @@ L_e912: cmp word [0xe398],0x0
 L_e917: jnz short L_e923
 L_e919: call ext_df04
 L_e91c: push ax
-L_e91d: call ext_9128
+L_e91d: call crt_strupr
 L_e920: pop bx
 L_e921: jmp short L_e926
 L_e923: call ext_df04
@@ -431,9 +432,9 @@ L_e929: mov cx,0x56
 L_e92c: imul cx
 L_e92e: add ax,0xe1a1
 L_e931: push ax
-L_e932: call ext_85b4
+L_e932: call crt_memmove
 L_e935: add sp,0x6
-L_e938: call ext_4cb4
+L_e938: call aspect_dispatch_read
 L_e93b: mov_load di,ax
 L_e93d: cmp di,0x32
 L_e940: jnz short L_e95d
@@ -446,10 +447,10 @@ L_e94c: mov cx,0x56
 L_e94f: imul cx
 L_e951: add ax,0xe1ca
 L_e954: push ax
-L_e955: call ext_85b4
+L_e955: call crt_memmove
 L_e958: add sp,0x6
 L_e95b: jmp short L_e983
-L_e95d: call ext_4cb4
+L_e95d: call aspect_dispatch_read
 L_e960: mov_load di,ax
 L_e962: call ext_e176
 L_e965: mov_load cx,ax
@@ -481,7 +482,7 @@ L_e9a7: add ax,0xe1a1
 L_e9aa: push ax
 L_e9ab: push ax
 L_e9ac: mov_load di,cx
-L_e9ae: call ext_4934
+L_e9ae: call aspect_console_decode
 L_e9b1: pop bx
 L_e9b2: pop bx
 L_e9b3: cmp word [di-0x1e0c],0x0
@@ -561,7 +562,7 @@ L_eb3e: push ax
 L_eb3f: push word [bp+0x4]
 L_eb42: mov ax,0xe150
 L_eb45: push ax
-L_eb46: call ext_85b4
+L_eb46: call crt_memmove
 L_eb49: mov_load sp,bp
 L_eb4b: mov word [0xe142],0x7779
 L_eb51: mov ax,[0x4b06]
@@ -590,7 +591,7 @@ fn_eb77:
         push bp
 L_eb78: mov_load bp,sp
 L_eb7a: call ext_d50f
-L_eb7d: call ext_4cb4
+L_eb7d: call aspect_dispatch_read
 L_eb80: mov [0xe38c],ax
 L_eb83: push ax
 L_eb84: call ext_db10
@@ -687,7 +688,7 @@ L_ec5a: push dx
 L_ec5b: push ax
 L_ec5c: mov ax,0xd476
 L_ec5f: push ax
-L_ec60: call ext_9b90
+L_ec60: call aspect_long_multiply
 L_ec63: jmp short L_ec6c
 L_ec65: mov ax,0x7d
 L_ec68: push ax
@@ -754,7 +755,7 @@ L_ecfc: call ext_dbc6
 L_ecff: push ax
 L_ed00: mov ax,0xd476
 L_ed03: push ax
-L_ed04: call ext_9bcc
+L_ed04: call aspect_long_shift_right
 L_ed07: call ext_d4b9
 L_ed0a: ret
 
@@ -888,7 +889,7 @@ L_ee39: ret word 0x2
 fn_ee3c:
         mov ax,0x2
 L_ee3f: push ax
-L_ee40: call ext_4efb
+L_ee40: call aspect_string_error
 L_ee43: call ext_db7d
 L_ee46: mov ax,0x1
 L_ee49: ret
@@ -940,11 +941,11 @@ L_eea0: mov [bp-0x2],ax
 L_eea3: call ext_de11
 L_eea6: push ax
 L_eea7: push word [bp-0x2]
-L_eeaa: call ext_76b0
+L_eeaa: call program_get_ds
 L_eead: push ax
 L_eeae: push di
 L_eeaf: push si
-L_eeb0: call ext_9286
+L_eeb0: call native_string_far_copy
 L_eeb3: add sp,0xa
 L_eeb6: call ext_e0a4
 L_eeb9: pop si
@@ -970,9 +971,9 @@ L_eeda: push ax
 L_eedb: push di
 L_eedc: push si
 L_eedd: push word [bp-0x2]
-L_eee0: call ext_76b0
+L_eee0: call program_get_ds
 L_eee3: push ax
-L_eee4: call ext_9286
+L_eee4: call native_string_far_copy
 L_eee7: add sp,0xa
 L_eeea: pop si
 L_eeeb: pop di
@@ -988,13 +989,13 @@ L_f103: mov_load bp,sp
 L_f105: sub sp,0x56
 L_f108: push di
 L_f109: push si
-L_f10a: call ext_4cb4
+L_f10a: call aspect_dispatch_read
 L_f10d: mov_load di,ax
 L_f10f: call ext_df04
 L_f112: push ax
 L_f113: lea ax,[bp-0x56]
 L_f116: push ax
-L_f117: call ext_8268
+L_f117: call crt_strcpy
 L_f11a: pop bx
 L_f11b: pop bx
 L_f11c: cmp di,0x1
@@ -1037,11 +1038,11 @@ L_f173: push ax
 L_f174: call ext_dd26
 L_f177: push ax
 L_f178: push si
-L_f179: call ext_85b4
+L_f179: call crt_memmove
 L_f17c: add sp,0x6
 L_f17f: add si,0x8
 L_f182: inc word [bp-0x2]
-L_f185: call ext_4cb4
+L_f185: call aspect_dispatch_read
 L_f188: mov_load di,ax
 L_f18a: cmp di,0xff
 L_f18e: jnz short L_f139
@@ -1051,7 +1052,7 @@ L_f196: inc word [0x4b00]
 L_f19a: lea ax,[bp-0x56]
 L_f19d: push ax
 L_f19e: push word [0x4b06]
-L_f1a2: call ext_82b6
+L_f1a2: call crt_sprintf
 L_f1a5: pop bx
 L_f1a6: pop bx
 L_f1a7: dec word [0x4b00]
@@ -1088,7 +1089,7 @@ L_f1e7: sub_load ah,ah
 L_f1e9: push ax
 L_f1ea: mov ax,0x777c
 L_f1ed: push ax
-L_f1ee: call ext_8c2a
+L_f1ee: call crt_strchr
 L_f1f1: pop bx
 L_f1f2: pop bx
 L_f1f3: or_load ax,ax
@@ -1124,7 +1125,7 @@ L_f231: sub_load ah,ah
 L_f233: push ax
 L_f234: mov ax,0x7781
 L_f237: push ax
-L_f238: call ext_8c2a
+L_f238: call crt_strchr
 L_f23b: pop bx
 L_f23c: pop bx
 L_f23d: or_load ax,ax
@@ -1137,7 +1138,7 @@ L_f249: sub_load ah,ah
 L_f24b: push ax
 L_f24c: mov ax,0x7787
 L_f24f: push ax
-L_f250: call ext_8c2a
+L_f250: call crt_strchr
 L_f253: pop bx
 L_f254: pop bx
 L_f255: or_load ax,ax
@@ -1154,11 +1155,11 @@ L_f268: ret word 0x2
 
 fn_f26b:
         push word [0x4b06]
-L_f26f: call ext_8d18
+L_f26f: call crt_strlen
 L_f272: pop bx
 L_f273: cmp ax,0x100
 L_f276: jc short L_f27f
 L_f278: mov ax,0x6c
 L_f27b: push ax
-L_f27c: call ext_4efb
+L_f27c: call aspect_string_error
 L_f27f: ret

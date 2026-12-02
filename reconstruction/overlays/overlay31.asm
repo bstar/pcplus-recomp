@@ -2,42 +2,43 @@
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 31, CS-relative [0xd0d0, 0xd970), file offset 151712, 2208 bytes.
-; Names are analyst annotations; ext_XXXX are services outside this range.
+; Names are analyst annotations (reconstruction/symbols.json for resident services);
+; ext_XXXX are unnamed services outside this range.
 BITS 16
 CPU 8086
 ORG 0xd0d0
-%define ext_2f78 0x2f78
+%define modes_cursor_shape 0x2f78
 %define ext_335c 0x335c
 %define ext_35a6 0x35a6
 %define ext_35d7 0x35d7
 %define ext_3608 0x3608
-%define ext_376d 0x376d
+%define sound_beep 0x376d
 %define ext_378b 0x378b
-%define ext_4870 0x4870
-%define ext_64fe 0x64fe
-%define ext_651a 0x651a
-%define ext_6530 0x6530
-%define ext_6b42 0x6b42
-%define ext_6b5a 0x6b5a
-%define ext_6bb6 0x6bb6
-%define ext_6bbe 0x6bbe
-%define ext_6bf0 0x6bf0
-%define ext_6c84 0x6c84
-%define ext_6dca 0x6dca
-%define ext_6dde 0x6dde
-%define ext_6e5a 0x6e5a
-%define ext_6e66 0x6e66
-%define ext_6edc 0x6edc
-%define ext_6f60 0x6f60
+%define keymap_restore_screen 0x4870
+%define keyboard_read 0x64fe
+%define keyboard_peek 0x651a
+%define keyboard_poll 0x6530
+%define ui_cursor_pop 0x6b42
+%define ui_cursor_push 0x6b5a
+%define aspect_console_wait_second 0x6bb6
+%define display_snapshot 0x6bbe
+%define ui_write_string 0x6bf0
+%define text_write_char 0x6c84
+%define cursor_shape_show 0x6dca
+%define aspect_abort_yesno 0x6dde
+%define cursor_shape_hide 0x6e5a
+%define screen_cursor_pack 0x6e66
+%define erase_scroll_up 0x6edc
+%define terminal_reset_clear_video 0x6f60
 %define ext_6fec 0x6fec
-%define ext_75e8 0x75e8
-%define ext_780e 0x780e
-%define ext_7878 0x7878
+%define ui_printf 0x75e8
+%define local_window_keyboard_select 0x780e
+%define dial_read_key 0x7878
 %define ext_7d32 0x7d32
 %define ext_7db0 0x7db0
-%define ext_8252 0x8252
-%define ext_8bea 0x8bea
-%define ext_8d18 0x8d18
+%define aspect_serial_upper_byte 0x8252
+%define crt_strcat 0x8bea
+%define crt_strlen 0x8d18
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -49,9 +50,9 @@ L_d0d3: sub sp,0x64
 L_d0d6: push di
 L_d0d7: push si
 L_d0d8: mov word [0x397a],0x22
-L_d0de: call ext_6e5a
-L_d0e1: call ext_6b5a
-L_d0e4: call ext_6bbe
+L_d0de: call cursor_shape_hide
+L_d0e1: call ui_cursor_push
+L_d0e4: call display_snapshot
 L_d0e7: mov [bp-0x12],ax
 L_d0ea: mov [bp-0x10],dx
 L_d0ed: sub_load ax,ax
@@ -59,14 +60,14 @@ L_d0ef: push ax
 L_d0f0: push ax
 L_d0f1: push word [0x7a7e]
 L_d0f5: push word [0x1f80]
-L_d0f9: call ext_6edc
+L_d0f9: call erase_scroll_up
 L_d0fc: mov byte [bp-0x64],0x0
 L_d100: mov si,0x290a
 L_d103: jmp short L_d113
 L_d105: push word [si]
 L_d107: lea ax,[bp-0x64]
 L_d10a: push ax
-L_d10b: call ext_8bea
+L_d10b: call crt_strcat
 L_d10e: pop bx
 L_d10f: pop bx
 L_d110: add si,0x6
@@ -79,7 +80,7 @@ L_d123: push ax
 L_d124: push word [0x1f80]
 L_d128: lea ax,[bp-0x64]
 L_d12b: push ax
-L_d12c: call ext_6bf0
+L_d12c: call ui_write_string
 L_d12f: mov si,0x290c
 L_d132: mov [bp-0xa],di
 L_d135: jmp short L_d14a
@@ -89,7 +90,7 @@ L_d13d: cbw
 L_d13e: shl ax,1
 L_d140: add ax,strict word 0x3
 L_d143: push ax
-L_d144: call ext_6c84
+L_d144: call text_write_char
 L_d147: add si,0x6
 L_d14a: cmp si,0x2936
 L_d14e: jna short L_d137
@@ -121,7 +122,7 @@ L_d18f: jnz short L_d194
 L_d191: jmp near L_d2b5
 L_d194: mov [0xcffa],si
 L_d198: jmp near L_d2c2
-L_d19b: call ext_6bbe
+L_d19b: call display_snapshot
 L_d19e: mov [bp-0x8],ax
 L_d1a1: mov [bp-0x6],dx
 L_d1a4: mov ax,0x1
@@ -142,7 +143,7 @@ L_d1c2: push word [0x1f84]
 L_d1c6: mov_load bx,si
 L_d1c8: shl bx,1
 L_d1ca: push word [bx+0x266e]
-L_d1ce: call ext_6bf0
+L_d1ce: call ui_write_string
 L_d1d1: mov_load ax,si
 L_d1d3: cmp ax,strict word 0x7
 L_d1d6: ja short L_d247
@@ -196,7 +197,7 @@ L_d242: add sp,0x6
 L_d245: mov_load si,ax
 L_d247: push word [bp-0x6]
 L_d24a: push word [bp-0x8]
-L_d24d: call ext_4870
+L_d24d: call keymap_restore_screen
 L_d250: cmp word [0xe8a4],0x0
 L_d255: jnl short L_d2a2
 L_d257: cmp si,0x4d00
@@ -241,10 +242,10 @@ L_d2c0: pop bx
 L_d2c1: pop bx
 L_d2c2: push word [bp-0x10]
 L_d2c5: push word [bp-0x12]
-L_d2c8: call ext_4870
-L_d2cb: call ext_6b42
+L_d2c8: call keymap_restore_screen
+L_d2cb: call ui_cursor_pop
 L_d2ce: push word [0x333e]
-L_d2d2: call ext_2f78
+L_d2d2: call modes_cursor_shape
 L_d2d5: pop bx
 L_d2d6: mov ax,[0xcffa]
 L_d2d9: pop si
@@ -268,7 +269,7 @@ L_d2f3: push word [bx+0x290a]
 L_d2f7: push word [0x1f84]
 L_d2fb: push ax
 L_d2fc: mov_load si,bx
-L_d2fe: call ext_75e8
+L_d2fe: call ui_printf
 L_d301: add sp,0x6
 L_d304: mov ax,0x1
 L_d307: push ax
@@ -288,7 +289,7 @@ L_d31a: mov_load bp,sp
 L_d31c: sub sp,0x4
 L_d31f: push di
 L_d320: push si
-L_d321: call ext_6bbe
+L_d321: call display_snapshot
 L_d324: mov_load si,ax
 L_d326: mov [bp-0x2],dx
 L_d329: push word [bp+0x8]
@@ -306,7 +307,7 @@ L_d346: add sp,0x6
 L_d349: mov_load di,ax
 L_d34b: push word [bp-0x2]
 L_d34e: push si
-L_d34f: call ext_4870
+L_d34f: call keymap_restore_screen
 L_d352: mov_load ax,di
 L_d354: pop si
 L_d355: pop di
@@ -322,7 +323,7 @@ L_d360: push di
 L_d361: push si
 L_d362: mov bx,[bp+0x4]
 L_d365: push word [bx+0x4]
-L_d368: call ext_8d18
+L_d368: call crt_strlen
 L_d36b: pop bx
 L_d36c: add ax,[bp+0x6]
 L_d36f: add ax,strict word 0x3
@@ -348,7 +349,7 @@ L_d399: mov si,[bx]
 L_d39b: push word [si]
 L_d39d: mov_load si,cx
 L_d39f: mov_load di,dx
-L_d3a1: call ext_6edc
+L_d3a1: call erase_scroll_up
 L_d3a4: push si
 L_d3a5: mov ah,[bp-0xc]
 L_d3a8: sub_load al,al
@@ -384,7 +385,7 @@ L_d3f1: or_load ax,cx
 L_d3f3: push ax
 L_d3f4: push word [0x1f80]
 L_d3f8: push word [bx]
-L_d3fa: call ext_6bf0
+L_d3fa: call ui_write_string
 L_d3fd: push word [0x1f82]
 L_d401: mov ax,[0x7a7a]
 L_d404: mul word [bp-0x6]
@@ -393,7 +394,7 @@ L_d40a: shl cx,1
 L_d40c: add_load ax,cx
 L_d40e: inc ax
 L_d40f: push ax
-L_d410: call ext_6c84
+L_d410: call text_write_char
 L_d413: add word [bp-0x2],0x2
 L_d417: add byte [bp-0x3],0x1
 L_d41b: inc word [bp-0x6]
@@ -431,7 +432,7 @@ L_d45d: or_load ax,cx
 L_d45f: push ax
 L_d460: push word [0x1f84]
 L_d464: push word [bx+0x4]
-L_d467: call ext_6bf0
+L_d467: call ui_write_string
 L_d46a: mov di,[bp-0x8]
 L_d46d: jmp near L_d57b
 L_d470: sub ax,strict word 0xe
@@ -464,7 +465,7 @@ L_d4b2: or_load ax,ax
 L_d4b4: jl short L_d4b9
 L_d4b6: jmp near L_d5ca
 L_d4b9: push si
-L_d4ba: call ext_8252
+L_d4ba: call aspect_serial_upper_byte
 L_d4bd: pop bx
 L_d4be: mov_load si,ax
 L_d4c0: mov word [bp-0x4],0x0
@@ -484,7 +485,7 @@ L_d4e1: mov bx,[bx+di+0x4]
 L_d4e4: mov al,[bx]
 L_d4e6: cbw
 L_d4e7: push ax
-L_d4e8: call ext_8252
+L_d4e8: call aspect_serial_upper_byte
 L_d4eb: pop bx
 L_d4ec: cmp ax,[bp-0x6]
 L_d4ef: jz short L_d507
@@ -492,7 +493,7 @@ L_d4f1: mov ax,[bp-0xc]
 L_d4f4: inc word [bp-0x4]
 L_d4f7: cmp [bp-0x4],ax
 L_d4fa: jna short L_d4d0
-L_d4fc: call ext_376d
+L_d4fc: call sound_beep
 L_d4ff: mov di,[bp-0x8]
 L_d502: mov si,[bp-0xa]
 L_d505: jmp short L_d55d
@@ -511,7 +512,7 @@ L_d524: mov_load si,di
 L_d526: shl si,1
 L_d528: mov bx,[bp+0x4]
 L_d52b: push word [bx+si+0x4]
-L_d52e: call ext_6bf0
+L_d52e: call ui_write_string
 L_d531: jmp short L_d57b
 L_d533: sub_load di,di
 L_d535: mov si,[bp-0xe]
@@ -542,9 +543,9 @@ L_d56b: mov_load bx,di
 L_d56d: shl bx,1
 L_d56f: add bx,[bp+0x4]
 L_d572: push word [bx+0x4]
-L_d575: call ext_6bf0
+L_d575: call ui_write_string
 L_d578: mov [bp-0xa],si
-L_d57b: call ext_7878
+L_d57b: call dial_read_key
 L_d57e: mov_load si,ax
 L_d580: mov ah,[bp-0xa]
 L_d583: sub_load al,al
@@ -555,7 +556,7 @@ L_d58d: mov_load bx,di
 L_d58f: shl bx,1
 L_d591: add bx,[bp+0x4]
 L_d594: push word [bx+0x4]
-L_d597: call ext_6bf0
+L_d597: call ui_write_string
 L_d59a: push word [0x1f82]
 L_d59e: mov ax,[bp-0xa]
 L_d5a1: mul word [0x7a7a]
@@ -564,7 +565,7 @@ L_d5a8: shl cx,1
 L_d5aa: add_load ax,cx
 L_d5ac: inc ax
 L_d5ad: push ax
-L_d5ae: call ext_6c84
+L_d5ae: call text_write_char
 L_d5b1: mov_load ax,si
 L_d5b3: sub ax,strict word 0xd
 L_d5b6: jz short L_d5bb
@@ -612,7 +613,7 @@ L_d608: push di
 L_d609: push si
 L_d60a: mov si,[bp+0x4]
 L_d60d: mov word [bp-0x4],0x1
-L_d612: call ext_6e5a
+L_d612: call cursor_shape_hide
 L_d615: mov word [bp-0x6],0x0
 L_d61a: mov di,0x2
 L_d61d: lea ax,[si+0x10]
@@ -630,7 +631,7 @@ L_d637: mov_load ah,al
 L_d639: sub_load al,al
 L_d63b: or ax,[bp-0x4]
 L_d63e: push ax
-L_d63f: call ext_75e8
+L_d63f: call ui_printf
 L_d642: add sp,0xa
 L_d645: inc di
 L_d646: inc si
@@ -640,7 +641,7 @@ L_d64c: add word [bp-0x4],0xa
 L_d650: inc word [bp-0x6]
 L_d653: cmp word [bp-0x6],0x8
 L_d657: jl short L_d61a
-L_d659: call ext_6dca
+L_d659: call cursor_shape_show
 L_d65c: pop si
 L_d65d: pop di
 L_d65e: mov_load sp,bp
@@ -657,21 +658,21 @@ L_d66a: mov word [0x397a],0x2c
 L_d670: sub_load di,di
 L_d672: mov [bp-0xc],di
 L_d675: mov [bp-0x8],di
-L_d678: call ext_6b5a
-L_d67b: call ext_6bbe
+L_d678: call ui_cursor_push
+L_d67b: call display_snapshot
 L_d67e: mov [bp-0x14],ax
 L_d681: mov [bp-0x12],dx
 L_d684: push word [0x1f78]
-L_d688: call ext_6f60
+L_d688: call terminal_reset_clear_video
 L_d68b: mov ax,0x31b8
 L_d68e: push ax
-L_d68f: call ext_780e
+L_d68f: call local_window_keyboard_select
 L_d692: jmp near L_d90e
 L_d695: mov ax,0x1404
 L_d698: push ax
 L_d699: push word [0x1f78]
 L_d69d: push word [0x31b0]
-L_d6a1: call ext_6bf0
+L_d6a1: call ui_write_string
 L_d6a4: cmp word [0x1d64],0x0
 L_d6a9: jz short L_d6b9
 L_d6ab: mov ax,0x161b
@@ -683,29 +684,29 @@ L_d6b9: mov ax,0x161b
 L_d6bc: push ax
 L_d6bd: push word [0x1f78]
 L_d6c1: push word [0x31b4]
-L_d6c5: call ext_6bf0
+L_d6c5: call ui_write_string
 L_d6c8: mov ax,0x1828
 L_d6cb: push ax
 L_d6cc: push word [0x1f7a]
 L_d6d0: mov ax,0x31d0
 L_d6d3: push ax
-L_d6d4: call ext_6bf0
+L_d6d4: call ui_write_string
 L_d6d7: mov ax,0x183c
 L_d6da: push ax
 L_d6db: push word [0x1f7a]
 L_d6df: mov ax,0x31d0
 L_d6e2: push ax
-L_d6e3: call ext_6bf0
+L_d6e3: call ui_write_string
 L_d6e6: mov ax,0x18
 L_d6e9: push ax
 L_d6ea: mov ax,0x28
 L_d6ed: push ax
-L_d6ee: call ext_6e66
+L_d6ee: call screen_cursor_pack
 L_d6f1: mov [bp-0xa],di
-L_d6f4: call ext_6530
+L_d6f4: call keyboard_poll
 L_d6f7: or_load ax,ax
 L_d6f9: jz short L_d6f4
-L_d6fb: call ext_651a
+L_d6fb: call keyboard_peek
 L_d6fe: mov_load si,ax
 L_d700: sub ax,0x11b
 L_d703: jnz short L_d708
@@ -737,11 +738,11 @@ L_d747: push cx
 L_d748: mov cx,0x164f
 L_d74b: push cx
 L_d74c: push word [0x1f78]
-L_d750: call ext_6edc
+L_d750: call erase_scroll_up
 L_d753: sub_load si,si
 L_d755: or_load si,si
 L_d757: jz short L_d75c
-L_d759: call ext_376d
+L_d759: call sound_beep
 L_d75c: mov ax,0x1828
 L_d75f: push ax
 L_d760: push word [0x1f7a]
@@ -777,7 +778,7 @@ L_d7a9: sub_load dx,dx
 L_d7ab: mov [bp-0x6],di
 L_d7ae: or_load dx,dx
 L_d7b0: jz short L_d7b5
-L_d7b2: call ext_376d
+L_d7b2: call sound_beep
 L_d7b5: mov ax,0x183c
 L_d7b8: push ax
 L_d7b9: push word [0x1f7a]
@@ -836,24 +837,24 @@ L_d831: mov ax,0x7a2e
 L_d834: push ax
 L_d835: push word [bp-0x2]
 L_d838: push word [bp-0x4]
-L_d83b: call ext_75e8
+L_d83b: call ui_printf
 L_d83e: add sp,0xa
 L_d841: jmp near L_d7a3
-L_d844: call ext_376d
-L_d847: call ext_64fe
+L_d844: call sound_beep
+L_d847: call keyboard_read
 L_d84a: jmp near L_d915
 L_d84d: cmp word [0x1d64],0x0
 L_d852: jnz short L_d857
 L_d854: call ext_3608
-L_d857: call ext_64fe
+L_d857: call keyboard_read
 L_d85a: mov word [bp-0xc],0x1
 L_d85f: jmp near L_d915
-L_d862: call ext_64fe
+L_d862: call keyboard_read
 L_d865: lea ax,[bp-0x8]
 L_d868: push ax
 L_d869: call fn_d94c
 L_d86c: jmp near L_d914
-L_d86f: call ext_64fe
+L_d86f: call keyboard_read
 L_d872: cmp di,0x1
 L_d875: sbb_load ax,ax
 L_d877: and ax,0x80
@@ -868,25 +869,25 @@ L_d88a: push cx
 L_d88b: mov dx,0x164f
 L_d88e: push dx
 L_d88f: push word [0x1f78]
-L_d893: call ext_6edc
+L_d893: call erase_scroll_up
 L_d896: mov ax,0x1514
 L_d899: push ax
 L_d89a: push word [0x1f7a]
 L_d89e: mov ax,0x31d4
 L_d8a1: push ax
-L_d8a2: call ext_6bf0
+L_d8a2: call ui_write_string
 L_d8a5: mov ax,0x161a
 L_d8a8: push ax
 L_d8a9: push word [0x1f7a]
 L_d8ad: mov ax,0x31fe
 L_d8b0: push ax
-L_d8b1: call ext_6bf0
+L_d8b1: call ui_write_string
 L_d8b4: mov ax,0x1638
 L_d8b7: push ax
 L_d8b8: push word [0x1f7a]
 L_d8bc: sub_load ax,ax
 L_d8be: push ax
-L_d8bf: call ext_6dde
+L_d8bf: call aspect_abort_yesno
 L_d8c2: mov_load si,ax
 L_d8c4: sub_load ax,ax
 L_d8c6: push ax
@@ -895,7 +896,7 @@ L_d8ca: push cx
 L_d8cb: mov cx,0x164f
 L_d8ce: push cx
 L_d8cf: push word [0x1f78]
-L_d8d3: call ext_6edc
+L_d8d3: call erase_scroll_up
 L_d8d6: or_load si,si
 L_d8d8: jz short L_d8e4
 L_d8da: lea ax,[bp-0x8]
@@ -905,14 +906,14 @@ L_d8e1: pop bx
 L_d8e2: jmp short L_d8ee
 L_d8e4: mov word [bp-0x8],0x0
 L_d8e9: jmp short L_d8ee
-L_d8eb: call ext_64fe
+L_d8eb: call keyboard_read
 L_d8ee: mov word [0x1d64],0x1
 L_d8f4: call fn_d93a
 L_d8f7: call ext_35d7
 L_d8fa: sub_load di,di
 L_d8fc: push di
 L_d8fd: jmp short L_d911
-L_d8ff: call ext_64fe
+L_d8ff: call keyboard_read
 L_d902: sub_load di,di
 L_d904: mov [0x1d64],di
 L_d908: call fn_d93a
@@ -924,14 +925,14 @@ L_d914: pop bx
 L_d915: cmp word [bp-0xc],0x0
 L_d919: jnz short L_d91e
 L_d91b: jmp near L_d695
-L_d91e: call ext_651a
+L_d91e: call keyboard_peek
 L_d921: or_load ax,ax
 L_d923: jz short L_d928
-L_d925: call ext_64fe
-L_d928: call ext_6b42
+L_d925: call keyboard_read
+L_d928: call ui_cursor_pop
 L_d92b: push word [bp-0x12]
 L_d92e: push word [bp-0x14]
-L_d931: call ext_4870
+L_d931: call keymap_restore_screen
 L_d934: pop si
 L_d935: pop di
 L_d936: mov_load sp,bp
@@ -945,14 +946,14 @@ L_d93e: mov ax,[0x1f78]
 L_d941: or al,0x80
 L_d943: push ax
 L_d944: push word [0x31b6]
-L_d948: call ext_6bf0
+L_d948: call ui_write_string
 L_d94b: ret
 
 fn_d94c:
         push bp
 L_d94d: mov_load bp,sp
 L_d94f: call fn_d93a
-L_d952: call ext_6bb6
+L_d952: call aspect_console_wait_second
 L_d955: call ext_35a6
 L_d958: mov bx,[bp+0x4]
 L_d95b: mov word [bx],0x0
