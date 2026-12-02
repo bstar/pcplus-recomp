@@ -1,10 +1,91 @@
 # Native ZMODEM evidence
 
-This report describes retained static REA evidence for the original PCPlus 2.01
-ZMODEM overlays. It does not claim a working native reconstruction or observed
-runtime interoperability. The maintained wire codec is an independent source
-implementation; these observations establish original responsibilities and useful
-comparison cases, rather than an instruction to preserve every original quirk.
+This report describes the original PCPlus 2.01 ZMODEM overlays: static REA
+evidence for all three, and an executed, tested framing layer for overlay 28.
+The overlays are exact source in [`reconstruction/zmodem/`](../reconstruction/zmodem)
+(see [RECOVERY_COVERAGE.md](RECOVERY_COVERAGE.md)). The send and receive state
+machines (overlays 29 and 30) are not yet tested, and nothing here is linked into
+a product. The maintained wire codec is an independent source implementation;
+these observations establish original responsibilities and useful comparison
+cases, rather than an instruction to preserve every original quirk.
+
+## Tested framing layer (overlay 28)
+
+`standalone/check_zmodem_native_framing.py` (`make test-zmodem-native`) runs the
+original overlay 28 framing routines on a CPU emulator and checks them against
+two oracles. It needs no original executable.
+
+- **What runs.** `standalone/zmodem_native.py` builds one flat code segment
+  from exact sources only, each at its original address:
+  - the lifted overlay 28;
+  - the recovered CRC16 helpers (resident 5c42/5c5c, `reconstruction/transfer_blocks`);
+  - the long-shift helpers (`src/aspect/long_arithmetic.asm`);
+  - every resident gap section.
+- **Fixtures.** Hardware and screen services are hooks at their original
+  addresses with the original's stack convention:
+  - UART transmit records the wire;
+  - UART receive replays a script, which may include silent gaps;
+  - each keyboard poll advances the BIOS tick at 0:046c, so timeouts run the
+    original's own timing loop;
+  - the status line records codes;
+  - `crt_longjmp` ends the call as an abort.
+
+  Any other unloaded address traps. DS constants are re-authored: the CCITT
+  and CRC-32 tables, the hex digits, the cancel string and the baud table. The
+  check verifies their SHA-256 against hashes recorded from the original.
+- **Oracles.**
+  - An independent Python model of Forsberg's framing must match the
+    original's output byte for byte.
+  - The maintained codec (`src/transfer/zmodem_wire.c`) must decode
+    everything the original sends, and the original must decode everything
+    the maintained encoder sends.
+- **Scope.** 5,619 checks over 24 functions:
+  - every byte value through the quoter, with and without control escaping,
+    after `@` and otherwise;
+  - hex, CRC16 and CRC32 headers, including bytes that need quoting;
+  - data subpackets of 0 to 1,024 bytes with all four endings at both CRC
+    widths;
+  - header hunting through garbage, CRC damage, overlong data, remote cancel,
+    timeouts, local Escape and carrier loss.
+
+  The run executes 1,270 of those functions' 1,333 instructions. Most of the
+  rest are the stack cleanup after `crt_longjmp`, which never returns. Each
+  function's original range and hash are in
+  [docs/validation/zmodem-native-framing.json](validation/zmodem-native-framing.json).
+
+What the run establishes:
+
+- **Quoting** is exactly Forsberg's `zsendline` set:
+  - always: ZDLE, DLE, XON and XOFF, plus DLE, XON and XOFF with the high bit;
+  - CR and CR|0x80 when the previous byte's low seven bits are `@`;
+  - every control character when control escaping (DS:d006) is set.
+
+  ZDLE|0x80 (0x98) and 0xff go out unquoted. The maintained codec is stricter:
+  it quotes 0x98 and sends 0xff as ZRUB1 for Telnet peers. The original
+  decodes both, so this is not an interoperability problem. After a quoted
+  byte, the remembered last byte (DS:9002) is the transmitted form (byte XOR
+  0x40).
+- **Hex headers** end CR, 0x8a, then XON except after ZACK and ZFIN. The
+  maintained encoder ends with a plain LF. Each decoder accepts the other's
+  form.
+- **The receiver**:
+  - drops raw XON and XOFF of either parity outside escapes, and every raw
+    control character when control escaping is on;
+  - after a header CRC, consumes the CR and LF of a hex header;
+  - records the frame style (DS:d112) and, for CRC32 headers, 0x43 in DS:9000;
+  - assembles the four position bytes, low first, into DS:cb58.
+- **Errors**:
+  - A header or data CRC error adds to the error count (DS:cd8a), shows
+    status 6 and returns ERROR. Data longer than the buffer is handled the
+    same way.
+  - A data timeout shows status 1 and returns TIMEOUT. A timeout while hunting
+    for a header returns TIMEOUT without a status.
+  - Five CAN return ZCAN (16), and show status 21 inside data.
+  - Local Escape aborts the session through `longjmp` with status 11. It is
+    polled every 128 bytes while sending and on every receive wait. Carrier
+    loss aborts with status 15 when the relevant check is enabled.
+- **Timing**: a read with timeout *n* (DS:39ee for most reads) waits 2*n*+1
+  BIOS tick changes, about 0.11 s per unit.
 
 ## Artifact identity and coordinates
 
@@ -91,9 +172,9 @@ four outgoing bytes. These names follow observed loads/stores, not original
 symbols (28:1d6a9, 1d7a5, 1dbdf, 1df93).
 
 The original uses CRC16 update/finalization helper calls at resident 5c42/5c5c.
-This review establishes zero preset, high-byte-first transmission, terminator
-coverage and zero receive residue, but does not independently recover those
-resident helper bodies or their polynomial. CRC32 send paths preset all ones,
+They are recovered in `reconstruction/transfer_blocks`, and their DS:39fc table is
+the CCITT polynomial table. Zero preset, high-byte-first transmission,
+terminator coverage and zero receive residue are confirmed by execution above. CRC32 send paths preset all ones,
 complement, and shift out the low byte first; readers explicitly compare residue
 0xdebb20e3 (28:1d72c, 1d8f1, 1de12). The latter comparison was checked in
 assembly at 0x1de92/0x1de99 as well as pseudocode, assembly Evidence
@@ -135,15 +216,14 @@ replace the explicit final-offset test (30:1e391, 1e729, 1ea12).
   the advertised file end: it records the previous position, then forces a
   later error/seek-back path. Its purpose and runtime consequences are unknown.
   Do not infer from this that baseline ZMODEM requires even-length subpackets.
-- Exact timeout durations, UI string meanings, attention-string special control
-  operations, file-management modes, pathname policy and write-failure cleanup
-  are only partly understood. Timed input observes BIOS tick changes, keyboard
-  Esc and a carrier-service result; parameter names alone do not establish
-  seconds (28:1e2ae).
-- The retained evidence has no executed wire capture, DOS peer transcript,
-  packet loss test, or instruction-emulation trace for these routines. Empty
-  files, long transfers, offset overflow and final-handshake failures remain
-  runtime unknowns. No evidence here establishes ZedZap, variable headers,
+- UI string meanings, attention-string special control operations,
+  file-management modes, pathname policy and write-failure cleanup are only
+  partly understood. The timeout unit is now measured (above); the timeout
+  values the state machines choose are not yet.
+- Overlay 28's framing layer is executed and tested (above). Overlays 29 and 30
+  have no executed wire capture, DOS peer transcript or packet loss test yet.
+  Empty files, long transfers, offset overflow and final-handshake failures
+  remain runtime unknowns. No evidence here establishes ZedZap, variable headers,
   RLE, compression, encryption, ESC8 or remote command support.
 
 ## Independent implementation and validation boundary
@@ -173,4 +253,6 @@ High-value regressions suggested by the original are CR/0x8a hex framing,
 conditional CR quoting, all four terminators, CRC16/CRC32 switching, ZRUB0/1,
 fragmented escape sequences, stale ACKs, repeated same-position ZRPOS, wrong
 ZDATA/ZEOF offsets, dropped acknowledgments, cancel versus quoted CAN payload,
-empty files and odd lengths. These are proposed tests, not claimed results.
+empty files and odd lengths. The framing items (hex endings, conditional CR,
+terminators, CRC switching, ZRUB0/1, cancel) are now tested for overlay 28; the
+session-level items remain proposed tests for overlays 29 and 30.

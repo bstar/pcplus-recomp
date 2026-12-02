@@ -5904,7 +5904,7 @@
   },
   "28:df93": {
    "name": "zm_send_escaped",
-   "summary": "Transmits one byte with ZDLE quoting for ZDLE, XON/XOFF, their parity forms, CR after @ and all controls when escaping is enabled.",
+   "summary": "Transmits one byte with ZDLE quoting: ZDLE, DLE, XON, XOFF and high-bit DLE/XON/XOFF always, CR after @, all controls when escaping is on.",
    "confidence": "high"
   },
   "28:e016": {

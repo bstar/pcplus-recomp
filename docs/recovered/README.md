@@ -3,7 +3,8 @@
 Every function in the lifted sources (`reconstruction/zmodem`, `reconstruction/overlays`,
 `reconstruction/gaps`) has a name and a one-line summary here, as does every entry point
 in an analysed module that lifted code calls (Source column: *entry in* the recovering
-module). Analysed modules are otherwise described by their feature documents
+module). Functions a committed check exercises link to its validation record
+(*tested by*). Analysed modules are otherwise described by their feature documents
 (see [RECOVERY_COVERAGE](../RECOVERY_COVERAGE.md)).
 
 1101 functions, 50 of them low confidence; 441 named DS globals ([GLOBALS](GLOBALS.md)).

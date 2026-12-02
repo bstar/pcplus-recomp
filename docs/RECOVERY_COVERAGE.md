@@ -35,7 +35,7 @@ python3 reconstruction/coverage.py [--list-open N]   # writes docs/validation/re
 
 | Level | Instructions | Code-region bytes |
 | --- | --- | --- |
-| Analysed modules | 19,737 (36.1%) | 35.5% |
+| Analysed modules | 21,070 (38.5%) | 37.6% |
 | Analysed or lifted | 54,685 (**100%**) | 149,296 (**100%**) |
 | Documented (analysed, or named and summarised) | 54,685 (**100%**) | |
 | Still without source | 0 | 0 |
@@ -59,8 +59,16 @@ target is named are labelled `ovl_<target>`. 441 DS globals are named (29
 established by feature documents, 412 by analysts), and lifted code refers to
 them by name: `push word [transfer_file]`.
 
-The remaining work is depth rather than breadth: about 64% of the code is
+The remaining work is depth rather than breadth: about 61% of the code is
 documented and exact, but has no feature document or tests yet.
+
+Lifted code becomes analysed the same way as any module: a feature document
+and a check whose committed validation record names each exercised function's
+original range and hash. The first is the ZMODEM framing layer in overlay 28
+([ZMODEM_NATIVE.md](ZMODEM_NATIVE.md)). `standalone/zmodem_native.py` runs the
+lifted overlay on a CPU emulator, together with the exact resident code it
+calls, and `make test-zmodem-native` checks 24 functions against an independent
+model and the maintained codec.
 
 ## The lifter
 
@@ -115,14 +123,17 @@ documented and exact, but has no feature document or tests yet.
 | `reconstruction/gaps/` | One file per region with every remaining range as its own section; regenerating drops ranges that named modules have since recovered |
 
 None of these sources is linked into a product yet. The default and qualified
-builds are unchanged.
+builds are unchanged. Tests may still run them, as the ZMODEM framing check
+does (see Status above).
 
 ## What next
 
 1. **Promote lifted code to analysed modules.** Confirm the low-confidence
    names, then write feature documents and tests, starting with the code that
    daily BBS use depends on:
-   - the original ZMODEM overlays, the source for a native transfer path;
+   - the original ZMODEM overlays, the source for a native transfer path:
+     overlay 28's framing layer is done; next are the send and receive state
+     machines (overlays 29 and 30) and overlay 28's session entry;
    - the resident gaps behind terminal, dialing and setup.
 2. **Link recovered code into products** behind opt-in flags, as the VT52
    parser was, so recovered behaviour replaces maintained substitutes one

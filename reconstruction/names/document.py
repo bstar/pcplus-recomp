@@ -21,12 +21,25 @@ def sources():
    for s,e in ranges:out.setdefault(region,[]).append((s,e,u['file']))
  return out
 
+def tested():
+ """(region, address) -> validation records whose `functions` list exercises it."""
+ out={}
+ for path in sorted((ROOT/'docs/validation').glob('*.json')):
+  try:rec=json.loads(path.read_text())
+  except (json.JSONDecodeError,UnicodeDecodeError):continue
+  fns=rec.get('functions') if isinstance(rec,dict) else None
+  if not isinstance(fns,list):continue
+  for f in fns:
+   if isinstance(f,dict) and 'address' in f and ('overlay' in f or 'region' in f):
+    out.setdefault((str(f.get('overlay',f.get('region'))),int(f['address'],16)),[]).append(path)
+ return out
+
 def title(region):return 'Resident code' if region=='resident' else 'Overlay %s'%region
 def page(region):return 'resident.md' if region=='resident' else 'overlay%02d.md'%int(region)
 
 def main():
  t=json.loads((ROOT/'reconstruction/names/names.json').read_text())
- src=sources();DOCS.mkdir(exist_ok=True)
+ src=sources();checks=tested();DOCS.mkdir(exist_ok=True)
  by={}
  for k,v in t['functions'].items():
   r,a=k.rsplit(':',1);by.setdefault(r,[]).append((int(a,16),v))
@@ -44,6 +57,7 @@ def main():
   for a,v in rows:
    f=next((p for s,e,p in src.get(r,[]) if s<=a<e),'')
    link='[%s](../../%s)'%(Path(f).name,f) if f else 'entry in '+', '.join('[%s](../../%s)'%(m.split('/')[-2] if m.endswith('provenance.json') or m.endswith('manifest.json') else Path(m).stem,m) for m in v.get('recovered_by',[]))
+   link+=''.join('; tested by [%s](../validation/%s)'%(c.stem,c.name) for c in checks.get((r,a),[]))
    lines.append('| `%04x` | `%s` | %s | %s | %s |'%(a,v['name'],v['summary'].replace('|','\\|'),v['confidence'],link))
   (DOCS/page(r)).write_text('\n'.join(lines)+'\n')
  g=t.get('globals',{})
@@ -61,7 +75,8 @@ def main():
   'Every function in the lifted sources (`reconstruction/zmodem`, `reconstruction/overlays`,',
   '`reconstruction/gaps`) has a name and a one-line summary here, as does every entry point',
   'in an analysed module that lifted code calls (Source column: *entry in* the recovering',
-  'module). Analysed modules are otherwise described by their feature documents',
+  'module). Functions a committed check exercises link to its validation record',
+  '(*tested by*). Analysed modules are otherwise described by their feature documents',
   '(see [RECOVERY_COVERAGE](../RECOVERY_COVERAGE.md)).','',
   '%d functions, %d of them low confidence; %d named DS globals ([GLOBALS](GLOBALS.md)).'%(n,low,len(g)+len(sym)),'',
   '| Region | Functions | Low confidence | Role |','| --- | --- | --- | --- |']

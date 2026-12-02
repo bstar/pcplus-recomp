@@ -792,6 +792,11 @@ test: test-zmodem-wire
 test-zmodem-wire:
 	python3 standalone/check_zmodem_wire.py
 
+.PHONY: test-zmodem-native
+test: test-zmodem-native
+test-zmodem-native:
+	python3 standalone/check_zmodem_native_framing.py
+
 .PHONY: test-zmodem-autostart
 test: test-zmodem-autostart
 test-zmodem-autostart:

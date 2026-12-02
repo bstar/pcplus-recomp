@@ -1,0 +1,332 @@
+{
+ "check": "zmodem-native-framing",
+ "checks": 5619,
+ "groups": {
+  "crc32_update": 5,
+  "send_escaped": 2048,
+  "send_escaped_last": 2048,
+  "send_hex_header": 46,
+  "send_hex_header_crc32_off": 46,
+  "maintained_accepts_hex_header": 46,
+  "send_binary_header": 92,
+  "send_binary_header_sets_width": 92,
+  "maintained_accepts_binary_header": 92,
+  "send_data": 192,
+  "maintained_accepts_data": 192,
+  "send_data_escape": 2,
+  "send_data_carrier": 2,
+  "send_cancel": 1,
+  "store_position": 5,
+  "header_position": 5,
+  "original_accepts_model": 132,
+  "header_consumes_frame": 264,
+  "original_accepts_maintained": 132,
+  "header_bad_crc": 3,
+  "header_timeout": 1,
+  "header_after_short_gap": 1,
+  "header_cancel": 1,
+  "header_escape": 1,
+  "header_carrier": 1,
+  "original_accepts_data_model": 80,
+  "original_accepts_data_maintained": 80,
+  "data_bad_crc": 2,
+  "data_overlong": 2,
+  "data_cancel": 2,
+  "data_timeout": 2,
+  "data_ignores_flow_control": 1
+ },
+ "fixtures": [
+  "crt_longjmp",
+  "keyboard_escape_pressed",
+  "keyboard_peek",
+  "keyboard_read",
+  "uart_carrier_detect",
+  "uart_clear_receive_buffer",
+  "uart_receive_byte",
+  "uart_transmit_byte",
+  "uart_transmit_string",
+  "zm_show_status"
+ ],
+ "ds_constants": {
+  "crc16_table": {
+   "address": "0x39fc",
+   "bytes": 512,
+   "original_sha256": "ea5f177f22d32b7e80c132b498ee4b92882484f891f43f1897075f28bb3da4d9"
+  },
+  "zm_crc32_table": {
+   "address": "0x3bfc",
+   "bytes": 1024,
+   "original_sha256": "12f3e0576d447eb37b36d82ba0c1c5481b8f0d12fdc70347ce4a076b229d4c86"
+  },
+  "zm_hex_digits": {
+   "address": "0x79ec",
+   "bytes": 16,
+   "original_sha256": "9f9f5111f7b27a781f1f1ddde5ebc2dd2b796bfc7365c9c28b548e564176929f"
+  },
+  "zm_cancel_string": {
+   "address": "0x79d6",
+   "bytes": 22,
+   "original_sha256": "5c9a338e29e880d4258e7cab835a6befba92b281399ff7eee34442d62503ab39"
+  }
+ },
+ "functions": [
+  {
+   "name": "zm_send_cancel",
+   "overlay": 28,
+   "address": "0xd675",
+   "file_offset": 142661,
+   "bytes": 10,
+   "sha256": "ab2ba3de4279889000a90f48a9f0ef3b0a5e3d6646e2d567f1138ddf68cacd1c",
+   "executed_instructions": 4,
+   "instructions": 4
+  },
+  {
+   "name": "zm_crc32_update",
+   "overlay": 28,
+   "address": "0xd67f",
+   "file_offset": 142671,
+   "bytes": 42,
+   "sha256": "55c139325e92d08c390aa01cbbe3ce38644179d83c97c972f309a804d4b80003",
+   "executed_instructions": 17,
+   "instructions": 17
+  },
+  {
+   "name": "zm_send_binary_header",
+   "overlay": 28,
+   "address": "0xd6a9",
+   "file_offset": 142713,
+   "bytes": 131,
+   "sha256": "4221df3432cc7a41b6613fba976674e646e88196d7898a9363eb15128eef67b5",
+   "executed_instructions": 59,
+   "instructions": 59
+  },
+  {
+   "name": "zm_send_binary32_header",
+   "overlay": 28,
+   "address": "0xd72c",
+   "file_offset": 142844,
+   "bytes": 121,
+   "sha256": "29e2df3dec0ffafca5354e2a6fd73492133fd6cecee83a4d8a88b63000f85521",
+   "executed_instructions": 55,
+   "instructions": 55
+  },
+  {
+   "name": "zm_send_hex_header",
+   "overlay": 28,
+   "address": "0xd7a5",
+   "file_offset": 142965,
+   "bytes": 156,
+   "sha256": "2a40faca8881099a481e5da05cf8b8a3e3d474b25fead2e5372dd28e46024619",
+   "executed_instructions": 68,
+   "instructions": 68
+  },
+  {
+   "name": "zm_send_data",
+   "overlay": 28,
+   "address": "0xd841",
+   "file_offset": 143121,
+   "bytes": 176,
+   "sha256": "9b91ff13495476c9001691062627aa531f2dc22521288b4193d4a2d83c557dd7",
+   "executed_instructions": 71,
+   "instructions": 73
+  },
+  {
+   "name": "zm_send_data32",
+   "overlay": 28,
+   "address": "0xd8f1",
+   "file_offset": 143297,
+   "bytes": 181,
+   "sha256": "418a7d43442ad30db2c8f97da6ecc2c0dcd6fd5511ece78a5172330d9759561e",
+   "executed_instructions": 74,
+   "instructions": 76
+  },
+  {
+   "name": "zm_recv_data",
+   "overlay": 28,
+   "address": "0xd9a6",
+   "file_offset": 143478,
+   "bytes": 242,
+   "sha256": "ef3803781fcf8d73aba57317449286f06a2f097d60b84e6eaa8b315f43bc9f93",
+   "executed_instructions": 96,
+   "instructions": 99
+  },
+  {
+   "name": "zm_recv_data32",
+   "overlay": 28,
+   "address": "0xda98",
+   "file_offset": 143720,
+   "bytes": 327,
+   "sha256": "f6c65308502dd791931b4576649e898b18390058c57a4430de4096e3d88a36e6",
+   "executed_instructions": 119,
+   "instructions": 124
+  },
+  {
+   "name": "zm_get_header",
+   "overlay": 28,
+   "address": "0xdbdf",
+   "file_offset": 144047,
+   "bytes": 414,
+   "sha256": "346165ee7f4cc59d1c671035774c245de3f30e9b40d6815712540d6cb4194bec",
+   "executed_instructions": 142,
+   "instructions": 159
+  },
+  {
+   "name": "zm_recv_binary_header",
+   "overlay": 28,
+   "address": "0xdd7d",
+   "file_offset": 144461,
+   "bytes": 149,
+   "sha256": "9f25d2db44baafacff5a3f2ce7beff9cd4238b923c1ee58540d2019aa2f8540a",
+   "executed_instructions": 62,
+   "instructions": 64
+  },
+  {
+   "name": "zm_recv_binary32_header",
+   "overlay": 28,
+   "address": "0xde12",
+   "file_offset": 144610,
+   "bytes": 175,
+   "sha256": "2b7abda17119c80891808df04d2b6207c2d19579e223ee74a8fc0074737a0d7b",
+   "executed_instructions": 67,
+   "instructions": 69
+  },
+  {
+   "name": "zm_recv_hex_header",
+   "overlay": 28,
+   "address": "0xdec1",
+   "file_offset": 144785,
+   "bytes": 166,
+   "sha256": "3d3c7bac745a319cec9de8b823fabe7b510bb8e0b6beee1292be29d3f89894a5",
+   "executed_instructions": 70,
+   "instructions": 74
+  },
+  {
+   "name": "zm_send_hex_byte",
+   "overlay": 28,
+   "address": "0xdf67",
+   "file_offset": 144951,
+   "bytes": 44,
+   "sha256": "4bf248de0d83cb826bc76cab50df2127719204506cbdb6e1d7d70bbb02678beb",
+   "executed_instructions": 19,
+   "instructions": 19
+  },
+  {
+   "name": "zm_send_escaped",
+   "overlay": 28,
+   "address": "0xdf93",
+   "file_offset": 144995,
+   "bytes": 131,
+   "sha256": "5c4610b3a537ec6f820106199bcdab07577e973572fe9314d6ef89fef5c2dac0",
+   "executed_instructions": 58,
+   "instructions": 58
+  },
+  {
+   "name": "zm_get_hex_byte",
+   "overlay": 28,
+   "address": "0xe016",
+   "file_offset": 145126,
+   "bytes": 4,
+   "sha256": "86fd6078afc78011440abdaec34c331e8e09c4f311228153964d2faeb45e7196",
+   "executed_instructions": 2,
+   "instructions": 2
+  },
+  {
+   "name": "zm_get_hex_byte_body",
+   "overlay": 28,
+   "address": "0xe01a",
+   "file_offset": 145130,
+   "bytes": 71,
+   "sha256": "98fa806d535defa3d52b7f60bdd0f192b4c4177d903af97322df86988379f607",
+   "executed_instructions": 29,
+   "instructions": 33
+  },
+  {
+   "name": "zm_get_escaped",
+   "overlay": 28,
+   "address": "0xe061",
+   "file_offset": 145201,
+   "bytes": 217,
+   "sha256": "925df26ddd3bcb4f75be9b21356d04ea8e28ae9bcf8f676dd4499c92b5db3607",
+   "executed_instructions": 90,
+   "instructions": 98
+  },
+  {
+   "name": "zm_get_header_byte",
+   "overlay": 28,
+   "address": "0xe13a",
+   "file_offset": 145418,
+   "bytes": 59,
+   "sha256": "5c31c6c3ca66e157ba6fa247c7e743cf913540e2b78783e714686ede77de0824",
+   "executed_instructions": 18,
+   "instructions": 26
+  },
+  {
+   "name": "zm_store_position",
+   "overlay": 28,
+   "address": "0xe175",
+   "file_offset": 145477,
+   "bytes": 41,
+   "sha256": "a8603d388fa161c14643adbaf99299a959e2edfc6d4c65b4e09d76b98ad95894",
+   "executed_instructions": 16,
+   "instructions": 16
+  },
+  {
+   "name": "zm_header_position",
+   "overlay": 28,
+   "address": "0xe19e",
+   "file_offset": 145518,
+   "bytes": 47,
+   "sha256": "cbd87d865cb9ade431d53134b7aa6c7ec305fdad156cf1117821d586f58c379c",
+   "executed_instructions": 21,
+   "instructions": 21
+  },
+  {
+   "name": "zm_read_byte",
+   "overlay": 28,
+   "address": "0xe1cd",
+   "file_offset": 145565,
+   "bytes": 86,
+   "sha256": "d15b378aaef1b1247d41ffb22f35c430513b5127f8e49253161afb5a158e00cc",
+   "executed_instructions": 39,
+   "instructions": 43
+  },
+  {
+   "name": "zm_check_carrier",
+   "overlay": 28,
+   "address": "0xe28a",
+   "file_offset": 145754,
+   "bytes": 36,
+   "sha256": "5e7820ba60b6cb4edf0ba7c8257f0f681ab494328b916367291d95e5a7b590ea",
+   "executed_instructions": 14,
+   "instructions": 16
+  },
+  {
+   "name": "zm_timed_receive",
+   "overlay": 28,
+   "address": "0xe2ae",
+   "file_offset": 145790,
+   "bytes": 114,
+   "sha256": "b692e080d4ae7ecc492b7ba9ea5095a130e7887991bdd4d2de39c96800f67e9c",
+   "executed_instructions": 60,
+   "instructions": 60
+  }
+ ],
+ "sources": {
+  "reconstruction/zmodem/common.asm": "55fadaebd941853e8ff491913cb6a16e3c0809b2a2851b155ece4ae0e1dddd9d",
+  "reconstruction/transfer_blocks/crc_update.asm": "c3ffeb0f2c15c06e02187021149c02370f8460302a1cdc3752da57f810487eb1",
+  "reconstruction/transfer_blocks/crc_finish.asm": "c2456ac67d66175990a66b8a7033d226585dedf3cc174a1b502d25026c970281",
+  "src/aspect/long_arithmetic.asm": "6e47e9439ea53a30f5ca06d4d16a798ee619457360a613442b37e3fb5a8a00d7",
+  "reconstruction/gaps/resident.asm": "a4a1d4a2f1ab35ac9316508ad59875765caca0f49d9deb3d2d1431158d44d14e",
+  "src/transfer/zmodem_wire.c": "fdae5d7c899ac2b32efe4b2f9d14d6c66ca323263b2fff5bf5da33f5915c1a6b",
+  "standalone/zmodem_native.py": "38cb72e8bcdb09f3e9ab396c2fbd00845d9a78c2c9f35b98fb488db8597c4ea7",
+  "standalone/check_zmodem_native_framing.py": "74187d51ed3cc26765ae4091ed66b0e815d45bda1a40dd0e4b38d817e90980e9"
+ },
+ "findings": [
+  "Escaping follows Forsberg zsendline: ZDLE, DLE, XON, XOFF and DLE|0x80, XON|0x80, XOFF|0x80 always; CR and CR|0x80 after @; every control character when escape-controls is set. ZDLE|0x80 (0x98) and 0xFF are sent unquoted. The maintained codec also quotes 0x98 and sends 0xFF as ZRUB1; the original decodes both.",
+  "Hex headers end CR, LF|0x80 (0x8A), then XON except after ZACK and ZFIN. The maintained codec sends a plain LF.",
+  "The receiver drops raw XON/XOFF (either parity) outside escapes, and every raw control character when escape-controls is set.",
+  "Header CRC errors and data CRC errors count in transfer_error_count and show status 6; a data timeout shows status 1; five CAN return ZCAN, with status 21 inside data.",
+  "Local Escape (polled every 128 data bytes while sending, and by every receive wait) and carrier loss abort through longjmp to the session with status 11 or 15."
+ ],
+ "scope": "Overlay 28 framing layer only, from exact source with declared UART, keyboard, BIOS tick and status fixtures. Not covered here: the transfer entry, progress and window code in overlay 28, the send and receive state machines (overlays 29 and 30), file I/O, a real UART or a remote peer."
+}
