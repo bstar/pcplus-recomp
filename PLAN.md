@@ -1,9 +1,9 @@
 # Complete DOS rebuild plan
 
 **Current priority (2026-12-01):** the decompilation/recompilation itself. The
-[recovery coverage ledger](docs/RECOVERY_COVERAGE.md) measures it: 91.6% of
-original instructions now have exact source (36.1% in analysed modules); only
-Host mode is left. Next: promote lifted code to analysed modules and link
+[recovery coverage ledger](docs/RECOVERY_COVERAGE.md) measures it: 100% of
+the original code (every instruction and every code-region byte, Host mode
+included) now has exact source; 36.1% of instructions are in analysed modules. Next: promote lifted code to analysed modules and link
 recovered code into products. The [BBS calling roadmap](docs/ROADMAP_BBS.md)
 (G1/G2 done in software) waits on hardware details from the user. Host mode
 remains last.

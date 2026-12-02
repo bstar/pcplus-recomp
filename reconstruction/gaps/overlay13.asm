@@ -784,7 +784,10 @@ L_f410: ret
 ; bytes REA does not decode as code
 L_f411: db 0x90
 
-SECTION rf50a start=1858 vstart=0xf50a
+SECTION rf47b start=1858 vstart=0xf47b
+L_f47b: nop
+
+SECTION rf50a start=1859 vstart=0xf50a
 
 fn_f50a:
         push bp

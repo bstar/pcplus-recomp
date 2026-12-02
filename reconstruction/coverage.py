@@ -144,6 +144,8 @@ def main():
   analyzed_instructions=sum(analyzed[i] for ins in funcs.values() for i in ins),
   analyzed_instruction_coverage=round(sum(analyzed[i] for ins in funcs.values() for i in ins)/tot['instructions'],4),
   lifted_sources=list(LIFTED),
+  code_region_bytes=sum(code_bytes.values()),covered_code_region_bytes=sum(byte_cov.values()),
+  analyzed_code_region_bytes=sum(sum(analyzed[fo:fo+sz]) for n,_,fo,sz in regs),
   regions={n:dict(per[n],region_bytes=code_bytes[n],covered_bytes=byte_cov[n]) for n,_,_,_ in regs},
   open_functions=[r for r in rows if r['covered']<0.9*r['instructions']],
  )
@@ -152,6 +154,8 @@ def main():
  print('analysed modules alone: %d instructions = %.1f%%'%(result['analyzed_instructions'],100*result['analyzed_instruction_coverage']))
  print('functions %d: recovered %d, partial %d; instructions %d/%d = %.1f%%'%(
   tot['functions'],tot['recovered'],tot['partial'],tot['covered_instructions'],tot['instructions'],100*result['instruction_coverage']))
+ print('code region bytes %d/%d = %.1f%% (analysed %.1f%%)'%(result['covered_code_region_bytes'],result['code_region_bytes'],
+  100*result['covered_code_region_bytes']/result['code_region_bytes'],100*result['analyzed_code_region_bytes']/result['code_region_bytes']))
  for n,_,_,_ in regs:
   r=per[n]
   if r['functions']:print('  %-11s %4d fn  %4d rec  %3d part  %5d/%5d ins'%(n,r['functions'],r['recovered'],r['partial'],r['covered_instructions'],r['instructions']))

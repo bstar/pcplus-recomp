@@ -3,13 +3,16 @@
 in the resident image and in partly recovered overlays, to exact NASM.
 
 Ranges are the maximal runs of original bytes outside every verified recovered
-range (reconstruction/coverage.py, ignoring this directory's own provenance) that
-contain at least one REA-decoded instruction. One file per region holds all its
+range (reconstruction/coverage.py, ignoring this directory's own provenance), so
+every byte of every code region has exactly one source. A run no REA export
+decodes (code reached only through tables or pointers, alignment padding) is
+decoded linearly when it reassembles exactly and ends in a transfer of control;
+otherwise its bytes stay data. One file per region holds all its
 ranges, one NASM section each. When a named module later recovers a range,
 rerunning this drops it from here, so no original byte has two sources.
 
-Host-mode overlays 9-11 stay last (docs/FEATURES.md F14). Whole overlays are in
-reconstruction/zmodem and reconstruction/overlays.
+Whole overlays, Host mode 9-11 included, are in reconstruction/zmodem and
+reconstruction/overlays.
 
   python3 reconstruction/gaps/recover.py          # regenerate
   python3 reconstruction/gaps/recover.py --check  # verify committed sources
@@ -30,13 +33,12 @@ def gaps():
  out={}
  for where in REGIONS:
   base,fo,size,_=lift.region(where)
-  starts,_,_=lift.rea_code(where,base,base+size)
   runs=[];i=0
   while i<size:
    if cov[fo+i]:i+=1;continue
    j=i
    while j<size and not cov[fo+j]:j+=1
-   if any(base+i<=s<base+j for s in starts):runs.append((base+i,base+j))
+   runs.append((base+i,base+j))
    i=j
   out[where]=runs
  return out
@@ -60,7 +62,7 @@ def main():
  for where,runs in gaps().items():
   if not runs:continue
   label='resident code' if where=='resident' else 'overlay %d'%where
-  asm,units=lift.lift_sections(where,runs,title='Recovered PCPlus 2.01 %s: ranges no named module covers yet.'%label)
+  asm,units=lift.lift_sections(where,runs,decode_unexported=True,title='Recovered PCPlus 2.01 %s: ranges no named module covers yet.'%label)
   path=HERE/name(where);path.write_text(asm)
   prov['files'].append(dict(file=str(path.relative_to(ROOT)),region=where,matched_original=True,units=units))
   print('%-13s %3d ranges %6d bytes %5d instructions'%(label,len(units),sum(u['bytes'] for u in units),sum(u['instructions'] for u in units)))

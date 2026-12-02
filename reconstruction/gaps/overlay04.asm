@@ -987,3 +987,7 @@ L_e17a: mov word [0xe47e],0x2544
 L_e180: ret
 ; bytes REA does not decode as code
 L_e181: db 0x00
+
+SECTION re3ab start=2946 vstart=0xe3ab
+; bytes REA does not decode as code
+L_e3ab: db 0x00,0x00,0x00,0x00,0x00

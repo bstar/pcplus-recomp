@@ -3,7 +3,8 @@
 yet to exact NASM (reconstruction/lift.py) and record provenance. Reads the
 original only here; the default build never runs this.
 
-Host-mode overlays 9-11 stay last, as for implementation (docs/FEATURES.md F14).
+Host-mode overlays 9-11 are lifted here too; implementing Host mode in a product
+stays last (docs/FEATURES.md F14).
 
   python3 reconstruction/overlays/recover.py          # regenerate
   python3 reconstruction/overlays/recover.py --check  # verify committed sources
@@ -18,7 +19,10 @@ import lift
 ROLES={
  1:'unassigned (child of resident; no recorded role yet)',
  6:'dialing directory record editor (docs/DIRECTORY.md, e3b0..f023)',
+ 9:'Host mode core (docs/FEATURES.md F14)',
  7:'dialing directory entry operations (entry erase E45A; docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md)',
+ 10:'Host mode child of overlay 9, first variant of the e530 window (docs/FEATURES.md F14)',
+ 11:'Host mode child of overlay 9, second variant of the e530 window (docs/FEATURES.md F14)',
  22:'transfer engine family 21 child (32-byte stub)',
  23:'alternate transfer engine reached through resident d0a7 (docs/TRANSFER_BATCH_SEND.md)',
  24:'alternate transfer engine (overlay 22 sibling)',

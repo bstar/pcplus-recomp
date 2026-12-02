@@ -10,11 +10,13 @@ CPU 8086
 %define ext_033e 0x033e
 %define ext_0445 0x0445
 %define ext_0566 0x0566
+%define aspect_console_emit_byte 0x0610
 %define ext_0730 0x0730
 %define terminal_log_character 0x09b6
 %define ext_0dae 0x0dae
 %define ext_0dde 0x0dde
 %define monitor_dispatch_key 0x1604
+%define screen_set_cursor 0x1bbe
 %define attributes_normal 0x1c8c
 %define screen_linefeed 0x1d88
 %define screen_cursor_right 0x1ea0
@@ -44,13 +46,16 @@ CPU 8086
 %define meta_keys_hook 0x414c
 %define ui_error_message 0x427f
 %define meta_keys_program_service 0x433d
+%define ext_456a 0x456a
 %define files_copy_wrapper 0x4735
 %define program_validate_name 0x4748
 %define meta_keys_invoke 0x47b6
 %define modem_send_original 0x48cc
 %define meta_keys_aspect_service 0x4b1f
 %define aspect_get_cancel_pending 0x4e6b
+%define ext_548c 0x548c
 %define terminal_history_character 0x5832
+%define ext_58ea 0x58ea
 %define uart_header_byte 0x5ca0
 %define ext_5ce8 0x5ce8
 %define erase_far_move 0x6412
@@ -60,6 +65,7 @@ CPU 8086
 %define keyboard_peek 0x651a
 %define ext_6b0a 0x6b0a
 %define ext_6b33 0x6b33
+%define aspect_end_wait_delay 0x6b72
 %define ui_tick_delay 0x6b98
 %define aspect_console_wait_second 0x6bb6
 %define ui_write_string 0x6bf0
@@ -81,6 +87,7 @@ CPU 8086
 %define pcplus_screen_save 0x765c
 %define pcplus_screen_restore 0x7682
 %define program_service_76b4 0x76b4
+%define sound_tone 0x7722
 %define ui_cga_unblank 0x77ae
 %define ui_cga_blank 0x77be
 %define keyboard_normalize_bios 0x77d2
@@ -112,10 +119,12 @@ CPU 8086
 %define crt_unlink 0x9086
 %define files_putc 0x91a6
 %define ext_92ac 0x92ac
+%define ext_9422 0x9422
 %define files_error_value 0x9435
 %define ext_9442 0x9442
 %define program_map_error 0x9448
 %define crt_atoi 0x984e
+%define ext_9c51 0x9c51
 %define ext_9d9f 0x9d9f
 %define ext_9dd4 0x9dd4
 %define ext_9df4 0x9df4
@@ -138,6 +147,8 @@ CPU 8086
 %define ext_a888 0xa888
 %define ext_a930 0xa930
 %define uart_carrier_detect 0xaa5c
+%define uart_receive_byte 0xaa65
+%define uart_transmit_byte 0xab0b
 %define uart_set_baud_divisor 0xac27
 %define uart_set_line_control 0xac5d
 %define uart_install_interrupt 0xad65
@@ -157,7 +168,9 @@ CPU 8086
 %define ext_b95b 0xb95b
 %define ext_b967 0xb967
 %define ext_ba33 0xba33
+%define ext_bacf 0xbacf
 %define ext_bb0b 0xbb0b
+%define ext_bb2f 0xbb2f
 %define ext_bb5f 0xbb5f
 %define ext_bba7 0xbba7
 %define ext_bbb3 0xbbb3
@@ -166,8 +179,12 @@ CPU 8086
 %define ext_bbd7 0xbbd7
 %define ext_bbe3 0xbbe3
 %define ext_bbef 0xbbef
+%define ext_cd53 0xcd53
 %define ext_cd6b 0xcd6b
 %define ext_cd77 0xcd77
+%define ext_cda7 0xcda7
+%define ext_cdbf 0xcdbf
+%define ext_ce07 0xce07
 %define ext_ce43 0xce43
 %define ext_ce5b 0xce5b
 %define ext_cf03 0xcf03
@@ -406,7 +423,99 @@ L_0536: mov_load sp,bp
 L_0538: pop bp
 L_0539: ret
 
-SECTION r0ca2 start=1139 vstart=0x0ca2
+SECTION r0566 start=1139 vstart=0x0566
+
+fn_0566:
+        push bp
+L_0567: mov_load bp,sp
+L_0569: push si
+L_056a: push word [0x4188]
+L_056e: call help_resolve
+L_0571: add sp,0x2
+L_0574: push ax
+L_0575: call phone_log_exists
+L_0578: add sp,0x2
+L_057b: or_load ax,ax
+L_057d: jz short L_0589
+L_057f: push word [0x4188]
+L_0583: sub_load ax,ax
+L_0585: push ax
+L_0586: call meta_keys_aspect_service
+L_0589: cmp word [0xd10c],0x0
+L_058e: jz short L_059a
+L_0590: mov ax,0xce6a
+L_0593: push ax
+L_0594: sub_load ax,ax
+L_0596: push ax
+L_0597: call meta_keys_aspect_service
+L_059a: call word near [0xcb30]
+L_059e: call ext_0dde
+L_05a1: cmp word [0x8e20],0x0
+L_05a6: jz short L_05db
+L_05a8: call uart_receive_byte
+L_05ab: mov_load bx,ax
+L_05ad: mov al,[bx-0x2ff6]
+L_05b1: sub_load ah,ah
+L_05b3: mov_load si,ax
+L_05b5: push si
+L_05b6: call aspect_console_emit_byte
+L_05b9: add sp,0x2
+L_05bc: cmp word [0x373c],0x0
+L_05c1: jz short L_05db
+L_05c3: cmp si,0x1b
+L_05c6: jz short L_05db
+L_05c8: cmp si,0x8
+L_05cb: jz short L_05db
+L_05cd: cmp word [0x3740],0x0
+L_05d2: jnz short L_05db
+L_05d4: push si
+L_05d5: call ext_bacf
+L_05d8: add sp,0x2
+L_05db: cmp word [0x7a60],0x0
+L_05e0: jz short L_05fe
+L_05e2: cmp word [0x1d6e],0x0
+L_05e7: jz short L_05fe
+L_05e9: sub_load ax,ax
+L_05eb: mov [0x7a60],ax
+L_05ee: mov [0x7a62],ax
+L_05f1: mov al,[0x1d70]
+L_05f4: cbw
+L_05f5: mov [0xcffa],ax
+L_05f8: call monitor_dispatch_key
+L_05fb: jmp short L_059e
+L_05fd: nop
+L_05fe: call keyboard_peek
+L_0601: or_load ax,ax
+L_0603: jz short L_059e
+L_0605: mov word [0x397a],0xffff
+L_060b: call keyboard_read
+L_060e: jmp short L_05f5
+
+SECTION r0a3a start=1309 vstart=0x0a3a
+
+fn_0a3a:
+        call uart_header_byte
+L_0a3d: mov [0x399e],ax
+L_0a40: mov ax,0xfffa
+L_0a43: sub ax,[0x399e]
+L_0a47: cwd
+L_0a48: xor_load ax,dx
+L_0a4a: sub_load ax,dx
+L_0a4c: mov cx,0x4
+L_0a4f: sar ax,cl
+L_0a51: xor_load ax,dx
+L_0a53: sub_load ax,dx
+L_0a55: mov_load cx,ax
+L_0a57: shl ax,1
+L_0a59: add_load ax,cx
+L_0a5b: shl ax,1
+L_0a5d: add [0x399e],ax
+L_0a61: ret
+
+SECTION r0a8b start=1349 vstart=0x0a8b
+L_0a8b: nop
+
+SECTION r0ca2 start=1350 vstart=0x0ca2
 
 fn_0ca2:
         cmp word [0x9056],0x0
@@ -429,7 +538,7 @@ L_0cd0: ret
 ; bytes REA does not decode as code
 L_0cd1: db 0x90
 
-SECTION r0dad start=1187 vstart=0x0dad
+SECTION r0dad start=1398 vstart=0x0dad
 ; bytes REA does not decode as code
 L_0dad: db 0x90
 
@@ -506,7 +615,24 @@ L_0e4a: mov_load sp,bp
 L_0e4c: pop bp
 L_0e4d: ret
 
-SECTION r0fb0 start=1348 vstart=0x0fb0
+SECTION r0e61 start=1559 vstart=0x0e61
+L_0e61: nop
+
+SECTION r0e70 start=1560 vstart=0x0e70
+; bytes REA does not decode as code
+L_0e70: db 0x83,0x3e,0x20,0x90,0x00,0x74,0x03,0xe8,0x12,0x0e,0xc3,0x90,0x83,0x3e,0x20,0x90
+        db 0x00,0x74,0x17,0xb8,0x1f,0x00,0x50,0xe8,0x81,0x9c,0xff,0x36,0x9e,0x39,0xe8,0x7a
+        db 0x9c,0xff,0x36,0x9c,0x39,0xe8,0x73,0x9c,0xc3,0x90,0x83,0x3e,0x2a,0x1d,0x02,0x75
+        db 0x13,0xc7,0x06,0x96,0x39,0x08,0x00,0xe8,0x93,0x32,0xff,0x36,0x3e,0x33,0xe8,0xc7
+        db 0x20,0x83,0xc4,0x02,0x83,0x3e,0x2a,0x1d,0x01,0x75,0x0a,0xb8,0x3e,0x39,0x50,0xe8
+        db 0x0a,0x3a,0x83,0xc4,0x02,0x83,0x3e,0x2a,0x1d,0x00,0x75,0x11,0x83,0x3e,0xf6,0x8f
+        db 0x00,0x74,0x0a,0xb8,0x05,0x00,0x50,0xe8,0x56,0xf8,0x83,0xc4,0x02,0xc3,0x83,0x3e
+        db 0x26,0x90,0x00,0x74,0x03,0xe8,0xb8,0x0f,0xc3,0x90
+
+SECTION r0f3d start=1682 vstart=0x0f3d
+L_0f3d: nop
+
+SECTION r0fb0 start=1683 vstart=0x0fb0
 
 terminal_control_0fb0:
         push bp
@@ -544,7 +670,71 @@ L_1000: ret
 ; bytes REA does not decode as code
 L_1001: db 0x90
 
-SECTION r1c66 start=1430 vstart=0x1c66
+SECTION r1040 start=1765 vstart=0x1040
+; bytes REA does not decode as code
+L_1040: db 0x83,0x3e,0xe8,0x8f,0x00,0x74,0x0d,0xc7,0x06,0x04,0xce,0x01,0x00,0xc7,0x06,0xfc
+        db 0xcd,0x00,0x00,0xc3,0x83,0x3e,0x20,0x90,0x00,0x74,0x08,0xb8,0x01,0x00,0x50,0x50
+        db 0xe8,0x64,0xa9,0xc3,0x83,0x3e,0xe8,0x8f,0x00,0x74,0x0d,0xc7,0x06,0x04,0xce,0x00
+        db 0x00,0xc7,0x06,0xfc,0xcd,0x01,0x00,0xc3,0x83,0x3e,0x26,0x90,0x00,0x74,0x05,0xe8
+        db 0x0a,0x0c,0xc3,0x90,0x83,0x3e,0x20,0x90,0x00,0x74,0x0a,0x2b,0xc0,0x50,0xb8,0x01
+        db 0x00,0x50,0xe8,0x32,0xa9,0xc3,0x56,0x83,0x3e,0x26,0x90,0x00,0x74,0x1a,0xe8,0x99
+        db 0xf9,0x83,0x3e,0x9e,0x39,0x00,0x7d,0x06,0xc7,0x06,0x9e,0x39,0x00,0x00,0xa1,0x9c
+        db 0x39,0x8b,0x16,0x9e,0x39,0xeb,0x12,0x90,0x83,0x3e,0x20,0x90,0x00,0x74,0x0d,0xe8
+        db 0xde,0x4b,0x8b,0xf0,0xe8,0xd9,0x4b,0x8b,0xd6,0xe8,0xf2,0x0a,0x5e,0xc3,0x83,0x3e
+        db 0x0c,0x90,0x00,0x74,0x19,0x83,0x3e,0x56,0x90,0x00,0x75,0x12,0x83,0x3e,0x18,0x1d
+        db 0x20,0x74,0x0b,0xc7,0x06,0x88,0x39,0x00,0x00,0xe8,0x8a,0x09,0xc3,0x90,0x83,0x3e
+        db 0x20,0x90,0x00,0x74,0x06,0xc7,0x06,0x22,0x1d,0x01,0x00,0xc3,0x83,0x3e,0x20,0x90
+        db 0x00,0x74,0x06,0xc7,0x06,0x22,0x1d,0x00,0x00,0xc3,0x83,0x3e,0x0c,0x90,0x00,0x74
+        db 0x19,0x83,0x3e,0x56,0x90,0x00,0x75,0x12,0x83,0x3e,0x18,0x1d,0x20,0x74,0x0b,0xc7
+        db 0x06,0x88,0x39,0x01,0x00,0xe8,0x4e,0x09,0xc3,0x90,0x83,0x3e,0x20,0x90,0x00,0x74
+        db 0x0b,0xb8,0x01,0x00,0x50,0xb8,0x02,0x00,0x50,0xe8,0x8b,0xa8,0xc3,0x90,0x83,0x3e
+        db 0x26,0x90,0x00,0x74,0x05,0xe8,0xe8,0x0c,0xc3,0x90,0x83,0x3e,0x20,0x90,0x00,0x74
+        db 0x0a,0x2b,0xc0,0x50,0xb8,0x02,0x00,0x50,0xe8,0x6c,0xa8,0xc3,0x83,0x3e,0x56,0x90
+        db 0x00,0x75,0x29,0x83,0x3e,0x48,0x90,0x00,0x75,0x22,0x83,0x3e,0x18,0x1d,0x1c,0x74
+        db 0x1b,0x83,0x3e,0x4c,0x90,0x00,0x75,0x14,0x83,0x3e,0x20,0x90,0x00,0x74,0x10,0xb8
+        db 0x01,0x00,0x50,0xb8,0x04,0x00,0x50,0xe8,0x3d,0xa8,0xc3,0x90,0xe8,0xf9,0x0b,0xc3
+        db 0x83,0x3e,0x26,0x90,0x00,0x74,0x05,0xe8,0xc0,0x5c,0xc3,0x90,0x83,0x3e,0x20,0x90
+        db 0x00,0x74,0x03,0xe8,0x56,0x0d,0xc3,0x90
+
+SECTION r123c start=2125 vstart=0x123c
+; bytes REA does not decode as code
+L_123c: db 0x83,0x3e,0x20,0x90,0x00,0x74,0x03,0xe8,0xea,0x0b,0xc3,0x90
+
+SECTION r127d start=2137 vstart=0x127d
+; bytes REA does not decode as code
+L_127d: db 0x90,0x83,0x3e,0x20,0x90,0x00,0x74,0x0b,0xb8,0x01,0x00,0x50,0xb8,0x08,0x00,0x50
+        db 0xe8,0x37,0xa7,0xc3,0x90,0x83,0x3e,0x20,0x90,0x00,0x74,0x0b,0x2b,0xc0,0x50,0xb8
+        db 0x08,0x00,0x50,0xe8,0x24,0xa7,0xc3,0x83,0x3e,0xf6,0x8f,0x00,0x74,0x03,0xe8,0x82
+        db 0x0b,0xc3,0x90,0x83,0x3e,0x0c,0x90,0x00,0x74,0x05,0xe8,0x9c,0x0c,0xc3,0x90,0x83
+        db 0x3e,0x20,0x90,0x00,0x74,0x03,0xe8,0xf5,0xa6,0xc3,0x90
+
+SECTION r12d1 start=2212 vstart=0x12d1
+; bytes REA does not decode as code
+L_12d1: db 0x90,0x56,0xe8,0x29,0xa8,0x8b,0xf0,0xff,0x16,0x30,0xcb,0xe8,0xeb,0x5a,0xf7,0xc6
+        db 0x02,0x00,0x74,0x03,0xe8,0xff,0xa7,0x8b,0xc6,0xa8,0x01,0x74,0x11,0x83,0x3e,0x02
+        db 0x4b,0x00,0x75,0x0a,0xb8,0x6a,0xce,0x50,0x2b,0xc0,0x50,0xe8,0x20,0x38,0x5e,0xc3
+        db 0x90
+
+SECTION r130f start=2261 vstart=0x130f
+L_130f: nop
+
+SECTION r132e start=2262 vstart=0x132e
+; bytes REA does not decode as code
+L_132e: db 0xb8,0x01,0x00,0x50,0xe8,0x10,0xf1,0x83,0xc4,0x02,0xb8,0x01,0x00,0x50,0xe8,0x20
+        db 0xa8,0xc3,0xb8,0x07,0x00,0x50,0x2b,0xc0,0x50,0xe8,0xda,0x2d,0xc3,0x90,0xe9,0x90
+        db 0xa6,0x90,0xb8,0x01,0x00,0x50,0xe8,0x57,0xfa,0x83,0xc4,0x02,0xe8,0x8d,0x45,0x2b
+        db 0xc0,0x50,0xe8,0x4b,0xfa,0x83,0xc4,0x02,0xc3,0x90
+
+SECTION r1373 start=2320 vstart=0x1373
+L_1373: nop
+
+SECTION r1a75 start=2321 vstart=0x1a75
+L_1a75: nop
+
+SECTION r1bbd start=2322 vstart=0x1bbd
+L_1bbd: nop
+
+SECTION r1c66 start=2323 vstart=0x1c66
 
 program_service_1c66:
         sub_load ax,ax
@@ -563,7 +753,60 @@ L_1c8a: ret
 ; bytes REA does not decode as code
 L_1c8b: db 0x90
 
-SECTION r280a start=1468 vstart=0x280a
+SECTION r1e2f start=2361 vstart=0x1e2f
+L_1e2f: nop
+
+SECTION r1e9f start=2362 vstart=0x1e9f
+L_1e9f: nop
+
+SECTION r1f55 start=2363 vstart=0x1f55
+L_1f55: nop
+
+SECTION r1f6f start=2364 vstart=0x1f6f
+L_1f6f: nop
+
+SECTION r1fa0 start=2365 vstart=0x1fa0
+
+fn_1fa0:
+        push si
+L_1fa1: call uart_header_byte
+L_1fa4: mov_load si,ax
+L_1fa6: lea ax,[si-0x20]
+L_1fa9: mov dx,[0x399e]
+L_1fad: call screen_set_cursor
+L_1fb0: pop si
+L_1fb1: ret
+
+fn_1fb2:
+        push si
+L_1fb3: call uart_header_byte
+L_1fb6: mov_load si,ax
+L_1fb8: lea dx,[si-0x20]
+L_1fbb: mov ax,[0x399c]
+L_1fbe: call screen_set_cursor
+L_1fc1: pop si
+L_1fc2: ret
+L_1fc3: nop
+
+SECTION r20a3 start=2401 vstart=0x20a3
+L_20a3: nop
+
+SECTION r24e1 start=2402 vstart=0x24e1
+L_24e1: nop
+
+SECTION r2506 start=2403 vstart=0x2506
+
+fn_2506:
+        jmp near uart_header_byte
+L_2509: nop
+
+SECTION r2517 start=2407 vstart=0x2517
+L_2517: nop
+
+SECTION r27e9 start=2408 vstart=0x27e9
+L_27e9: nop
+
+SECTION r280a start=2409 vstart=0x280a
 
 fn_280a:
         push bp
@@ -578,7 +821,10 @@ L_281a: ret
 ; bytes REA does not decode as code
 L_281b: db 0x90
 
-SECTION r2c0c start=1486 vstart=0x2c0c
+SECTION r2a35 start=2427 vstart=0x2a35
+L_2a35: nop
+
+SECTION r2c0c start=2428 vstart=0x2c0c
 
 fn_2c0c:
         push bp
@@ -602,7 +848,7 @@ L_2c34: mov_load sp,bp
 L_2c36: pop bp
 L_2c37: ret word 0x2
 
-SECTION r2c72 start=1532 vstart=0x2c72
+SECTION r2c72 start=2474 vstart=0x2c72
 
 fn_2c72:
         push bp
@@ -663,7 +909,10 @@ L_2cee: ret word 0x4
 ; bytes REA does not decode as code
 L_2cf1: db 0x90
 
-SECTION r3250 start=1660 vstart=0x3250
+SECTION r2d37 start=2602 vstart=0x2d37
+L_2d37: nop
+
+SECTION r3250 start=2603 vstart=0x3250
 
 ui_flow_region_cells:
         push bp
@@ -756,7 +1005,7 @@ L_3312: mov_load sp,bp
 L_3314: pop bp
 L_3315: ret
 
-SECTION r332e start=1858 vstart=0x332e
+SECTION r332e start=2801 vstart=0x332e
 ; bytes REA does not decode as code
 L_332e: db 0xe8,0x29,0x38,0x83,0x3e,0x24,0x1d,0x01,0x1b,0xc0,0xf7,0xd8,0xa3,0x24,0x1d,0x0b
         db 0xc0,0x74,0x0a,0xb8,0x12,0x00,0x50,0xff,0x36,0xbc,0x42,0xeb,0x08,0xb8,0x12,0x00
@@ -859,7 +1108,7 @@ L_343e: push word [0x1f6c]
 L_3442: call chat_scroll
 L_3445: ret
 
-SECTION r369a start=2138 vstart=0x369a
+SECTION r369a start=3081 vstart=0x369a
 
 fn_369a:
         push bp
@@ -892,7 +1141,7 @@ L_36d0: mov_load sp,bp
 L_36d2: pop bp
 L_36d3: ret
 
-SECTION r3717 start=2196 vstart=0x3717
+SECTION r3717 start=3139 vstart=0x3717
 
 session_path_test:
         push bp
@@ -920,7 +1169,24 @@ L_3741: mov_load sp,bp
 L_3743: pop bp
 L_3744: ret
 
-SECTION r3846 start=2242 vstart=0x3846
+SECTION r378b start=3185 vstart=0x378b
+
+fn_378b:
+        cmp word [0x1d3e],0x0
+L_3790: jz short L_379d
+L_3792: mov ax,0xdc
+L_3795: push ax
+L_3796: mov ax,0x1
+L_3799: push ax
+L_379a: call sound_tone
+L_379d: ret
+
+fn_379e:
+        call aspect_console_wait_second
+L_37a1: call aspect_console_wait_second
+L_37a4: ret
+
+SECTION r3846 start=3211 vstart=0x3846
 
 fn_3846:
         push bp
@@ -1131,7 +1397,7 @@ L_3a21: mov_load sp,bp
 L_3a23: pop bp
 L_3a24: ret
 
-SECTION r3a55 start=2721 vstart=0x3a55
+SECTION r3a55 start=3690 vstart=0x3a55
 
 fn_3a55:
         push bp
@@ -1189,7 +1455,7 @@ L_3ab9: mov_load sp,bp
 L_3abb: pop bp
 L_3abc: ret
 
-SECTION r3af8 start=2825 vstart=0x3af8
+SECTION r3af8 start=3794 vstart=0x3af8
 
 files_receive_timestamp:
         push bp
@@ -1531,7 +1797,7 @@ L_3d91: pop bx
 L_3d92: pop bx
 L_3d93: ret
 
-SECTION r3ed9 start=3493 vstart=0x3ed9
+SECTION r3ed9 start=4462 vstart=0x3ed9
 
 fn_3ed9:
         push bp
@@ -1602,7 +1868,21 @@ L_3f5d: ret
 L_3f5e: sub_load ax,ax
 L_3f60: ret
 
-SECTION r4056 start=3629 vstart=0x4056
+SECTION r3fb0 start=4598 vstart=0x3fb0
+
+fn_3fb0:
+        sub_load ax,ax
+L_3fb2: push ax
+L_3fb3: push ax
+L_3fb4: mov ah,[0x334a]
+L_3fb8: sub_load al,al
+L_3fba: or ax,[0x3258]
+L_3fbe: push ax
+L_3fbf: push word [0x1d32]
+L_3fc3: call chat_scroll
+L_3fc6: ret
+
+SECTION r4056 start=4621 vstart=0x4056
 
 ui_window_draw:
         push bp
@@ -1634,7 +1914,15 @@ L_4091: mov_load sp,bp
 L_4093: pop bp
 L_4094: ret word 0x6
 
-SECTION r40f6 start=3694 vstart=0x40f6
+SECTION r40c1 start=4686 vstart=0x40c1
+
+fn_40c1:
+        mov ax,0xd
+L_40c4: push ax
+L_40c5: call uart_transmit_byte
+L_40c8: ret
+
+SECTION r40f6 start=4694 vstart=0x40f6
 
 fn_40f6:
         mov ax,[0x2068]
@@ -1670,7 +1958,7 @@ L_413a: ret word 0x4
 ; bytes REA does not decode as code
 L_413d: db 0xb8,0x5c,0x47,0x50,0x2b,0xc0,0x50,0x2b,0xc9,0x51,0x50,0xe8,0x01,0x00,0xc3
 
-SECTION r456a start=3780 vstart=0x456a
+SECTION r456a start=4780 vstart=0x456a
 
 fn_456a:
         push bp
@@ -1810,7 +2098,17 @@ L_46b6: mov_load sp,bp
 L_46b8: pop bp
 L_46b9: ret
 
-SECTION r48a1 start=4116 vstart=0x48a1
+SECTION r4861 start=5116 vstart=0x4861
+
+fn_4861:
+        cmp word [0x206c],0x0
+L_4866: jz short L_486c
+L_4868: call uart_carrier_detect
+L_486b: ret
+L_486c: mov ax,0x1
+L_486f: ret
+
+SECTION r48a1 start=5131 vstart=0x48a1
 
 phone_log_prepare:
         push bp
@@ -1839,7 +2137,7 @@ L_48c8: mov_load sp,bp
 L_48ca: pop bp
 L_48cb: ret
 
-SECTION r4a04 start=4159 vstart=0x4a04
+SECTION r4a04 start=5174 vstart=0x4a04
 
 meta_editor_inverse:
         push bp
@@ -1855,7 +2153,7 @@ L_4a19: or_load ax,dx
 L_4a1b: pop bp
 L_4a1c: ret
 
-SECTION r4aa7 start=4184 vstart=0x4aa7
+SECTION r4aa7 start=5199 vstart=0x4aa7
 
 fn_4aa7:
         push bp
@@ -1915,7 +2213,7 @@ L_4b12: ret
 ; bytes REA does not decode as code
 L_4b13: db 0x00,0xe8,0x64,0x78,0x50,0x2b,0xc0,0x50,0xe8,0x01,0x00,0xc3
 
-SECTION r4cb4 start=4304 vstart=0x4cb4
+SECTION r4cb4 start=5319 vstart=0x4cb4
 
 aspect_dispatch_read:
         push si
@@ -2120,7 +2418,7 @@ L_4e66: ret
 L_4e67: mov ax,0x1
 L_4e6a: ret
 
-SECTION r4ebc start=4743 vstart=0x4ebc
+SECTION r4ebc start=5758 vstart=0x4ebc
 
 aspect_when_abort:
         push bp
@@ -2243,7 +2541,103 @@ L_4faf: push ax
 L_4fb0: call ext_ba33
 L_4fb3: ret
 
-SECTION r5345 start=4991 vstart=0x5345
+SECTION r4ff6 start=6006 vstart=0x4ff6
+
+fn_4ff6:
+        mov ax,0x1
+L_4ff9: push ax
+L_4ffa: call ext_548c
+L_4ffd: ret
+L_4ffe: mov ax,0x1
+L_5001: push ax
+L_5002: call ext_0dae
+L_5005: pop bx
+L_5006: call ext_58ea
+L_5009: mov [0xd124],ax
+L_500c: sub_load ax,ax
+L_500e: push ax
+L_500f: call ext_0dae
+L_5012: pop bx
+L_5013: jmp near screen_viewport_refresh
+L_5016: call aspect_string_read
+L_5019: push ax
+L_501a: call ext_cd53
+L_501d: pop bx
+L_501e: cmp ax,strict word 0x1
+L_5021: sbb_load ax,ax
+L_5023: neg ax
+L_5025: mov [0xd124],ax
+L_5028: ret
+
+SECTION r5058 start=6057 vstart=0x5058
+
+fn_5058:
+        call aspect_string_read
+L_505b: push ax
+L_505c: mov ax,0x21d8
+L_505f: push ax
+L_5060: call crt_strcpy
+L_5063: pop bx
+L_5064: pop bx
+L_5065: call ac_call_service_bae7
+L_5068: cmp ax,strict word 0x1
+L_506b: sbb_load ax,ax
+L_506d: neg ax
+L_506f: mov [0xd124],ax
+L_5072: ret
+L_5073: call aspect_console_read_pause
+L_5076: push ax
+L_5077: call aspect_end_wait_delay
+L_507a: ret
+
+SECTION r50aa start=6092 vstart=0x50aa
+
+fn_50aa:
+        jmp near ext_cda7
+L_50ad: mov ax,0x4942
+L_50b0: push ax
+L_50b1: mov ax,0x1
+L_50b4: push ax
+L_50b5: call ext_335c
+L_50b8: pop bx
+L_50b9: pop bx
+L_50ba: ret
+L_50bb: call aspect_string_read
+L_50be: push ax
+L_50bf: call ext_ce07
+L_50c2: pop bx
+L_50c3: mov [0xd124],ax
+L_50c6: ret
+
+SECTION r5157 start=6121 vstart=0x5157
+
+fn_5157:
+        sub_load ax,ax
+L_5159: push ax
+L_515a: call ext_548c
+L_515d: ret
+L_515e: call ext_cdbf
+L_5161: mov [0xcffa],ax
+L_5164: cmp ax,0x6c00
+L_5167: jz short L_516c
+L_5169: call monitor_dispatch_key
+L_516c: ret
+L_516d: call ext_cdbf
+L_5170: push ax
+L_5171: call ext_0730
+L_5174: pop bx
+L_5175: ret
+
+SECTION r517f start=6152 vstart=0x517f
+
+fn_517f:
+        call aspect_string_read
+L_5182: push ax
+L_5183: call ext_bb2f
+L_5186: pop bx
+L_5187: ret
+
+SECTION r5345 start=6161 vstart=0x5345
 ; bytes REA does not decode as code
 L_5345: db 0xe8,0x77,0x7a,0x50,0xe8,0xc4,0xb2,0x5b,0xc3
 
@@ -2343,7 +2737,7 @@ L_542b: mov_load sp,bp
 L_542d: pop bp
 L_542e: ret word 0x2
 
-SECTION r546c start=5227 vstart=0x546c
+SECTION r546c start=6397 vstart=0x546c
 ; bytes REA does not decode as code
 L_546c: db 0x83,0x3e,0x8e,0xe3,0x00,0x75,0x11,0xb8,0x01,0x00,0x50,0xb8,0xc8,0x00,0x50,0xe8
         db 0x4d,0x79,0x50,0xe8,0xb9,0x78,0x5b,0xc3,0xe8,0x54,0x72,0x50,0xe8,0x70,0x79,0xc3
@@ -2613,7 +3007,7 @@ L_5678: mov_load sp,bp
 L_567a: pop bp
 L_567b: ret word 0x2
 
-SECTION r58ea start=5757 vstart=0x58ea
+SECTION r58ea start=6927 vstart=0x58ea
 ; bytes REA does not decode as code
 L_58ea: db 0xb8,0x38,0xe4,0x50,0xe8,0x57,0x37,0x5b,0xa3,0x5a,0xe4,0x0b,0xc0,0x75,0x05,0xe8
         db 0x77,0x75,0xeb,0x2b,0x3d,0x01,0x00,0x75,0x07,0xe8,0x79,0x75,0xb8,0x01,0x00,0xc3
@@ -2871,7 +3265,15 @@ L_5b52: ret
 ; bytes REA does not decode as code
 L_5b53: db 0x00
 
-SECTION r5ce8 start=6375 vstart=0x5ce8
+SECTION r5c41 start=7545 vstart=0x5c41
+; bytes REA does not decode as code
+L_5c41: db 0x00
+
+SECTION r5c9f start=7546 vstart=0x5c9f
+; bytes REA does not decode as code
+L_5c9f: db 0x00
+
+SECTION r5ce8 start=7547 vstart=0x5ce8
 
 fn_5ce8:
         push bp
@@ -3602,7 +4004,82 @@ L_63f6: mov_load sp,bp
 L_63f8: pop bp
 L_63f9: ret
 
-SECTION r6b0a start=8185 vstart=0x6b0a
+SECTION r644b start=9357 vstart=0x644b
+; bytes REA does not decode as code
+L_644b: db 0x00
+
+SECTION r64fd start=9358 vstart=0x64fd
+; bytes REA does not decode as code
+L_64fd: db 0x00
+
+SECTION r6553 start=9359 vstart=0x6553
+; bytes REA does not decode as code
+L_6553: db 0x00,0xb7,0x0f
+
+fn_6556:
+        push ds
+L_6557: mov al,0x24
+L_6559: mov ah,0x35
+L_655b: int byte 0x21
+L_655d: mov [0x5e0c],bx
+L_6561: mov word [0x5e0e],es
+L_6565: mov ax,cs
+L_6567: mov ds,ax
+L_6569: mov dx,0x6585
+L_656c: mov al,0x24
+L_656e: mov ah,0x25
+L_6570: int byte 0x21
+L_6572: pop ds
+L_6573: ret
+L_6574: push ds
+L_6575: mov dx,[0x5e0c]
+L_6579: mov ds,word [0x5e0e]
+L_657d: mov al,0x24
+L_657f: mov ah,0x25
+L_6581: int byte 0x21
+L_6583: pop ds
+L_6584: ret
+L_6585: push ds
+L_6586: push es
+L_6587: push ss
+L_6588: push si
+L_6589: push bx
+L_658a: push cx
+L_658b: push dx
+L_658c: push di
+L_658d: mov ax,[cs:0x6554]
+L_6591: mov ds,ax
+L_6593: cmp word [0x7b4a],0x0
+L_6598: jz short L_65bd
+L_659a: mov word [0x5e10],ss
+L_659e: mov [0x5e12],sp
+L_65a2: cli
+L_65a3: mov ss,word [cs:0x6a1a]
+L_65a8: mov sp,[cs:0x6a18]
+L_65ad: sti
+L_65ae: call ext_456a
+L_65b1: cli
+L_65b2: mov ss,word [0x5e10]
+L_65b6: mov sp,[0x5e12]
+L_65ba: sti
+L_65bb: jmp short L_65c1
+L_65bd: sti
+L_65be: call ext_456a
+L_65c1: pop di
+L_65c2: pop dx
+L_65c3: pop cx
+L_65c4: pop bx
+L_65c5: pop si
+L_65c6: pop ss
+L_65c7: pop es
+L_65c8: pop ds
+L_65c9: iret
+
+SECTION r6a17 start=9478 vstart=0x6a17
+; bytes REA does not decode as code
+L_6a17: db 0x00
+
+SECTION r6b0a start=9479 vstart=0x6b0a
 
 fn_6b0a:
         push bp
@@ -3641,7 +4118,87 @@ L_6b40: ret
 ; bytes REA does not decode as code
 L_6b41: db 0x00
 
-SECTION r775a start=8241 vstart=0x775a
+SECTION r6b59 start=9535 vstart=0x6b59
+; bytes REA does not decode as code
+L_6b59: db 0x00
+
+SECTION r6b71 start=9536 vstart=0x6b71
+; bytes REA does not decode as code
+L_6b71: db 0x00
+
+SECTION r6c1f start=9537 vstart=0x6c1f
+; bytes REA does not decode as code
+L_6c1f: db 0x00
+
+SECTION r6c83 start=9538 vstart=0x6c83
+; bytes REA does not decode as code
+L_6c83: db 0x00
+
+SECTION r6cb3 start=9539 vstart=0x6cb3
+; bytes REA does not decode as code
+L_6cb3: db 0x00
+
+SECTION r6ddd start=9540 vstart=0x6ddd
+; bytes REA does not decode as code
+L_6ddd: db 0x00
+
+SECTION r6e59 start=9541 vstart=0x6e59
+; bytes REA does not decode as code
+L_6e59: db 0x00
+
+SECTION r6e77 start=9542 vstart=0x6e77
+; bytes REA does not decode as code
+L_6e77: db 0x00
+
+SECTION r6edb start=9543 vstart=0x6edb
+; bytes REA does not decode as code
+L_6edb: db 0x00
+
+SECTION r6ef5 start=9544 vstart=0x6ef5
+; bytes REA does not decode as code
+L_6ef5: db 0x00
+
+SECTION r6f3d start=9545 vstart=0x6f3d
+; bytes REA does not decode as code
+L_6f3d: db 0x00
+
+SECTION r6f5f start=9546 vstart=0x6f5f
+; bytes REA does not decode as code
+L_6f5f: db 0x00
+
+SECTION r6fcf start=9547 vstart=0x6fcf
+; bytes REA does not decode as code
+L_6fcf: db 0x00
+
+SECTION r6feb start=9548 vstart=0x6feb
+; bytes REA does not decode as code
+L_6feb: db 0x00
+
+SECTION r732d start=9549 vstart=0x732d
+; bytes REA does not decode as code
+L_732d: db 0x00
+
+SECTION r7589 start=9550 vstart=0x7589
+; bytes REA does not decode as code
+L_7589: db 0x00
+
+SECTION r765b start=9551 vstart=0x765b
+; bytes REA does not decode as code
+L_765b: db 0x00
+
+SECTION r76b3 start=9552 vstart=0x76b3
+; bytes REA does not decode as code
+L_76b3: db 0x00
+
+SECTION r76e8 start=9553 vstart=0x76e8
+; bytes REA does not decode as code
+L_76e8: db 0x90,0x00
+
+SECTION r774d start=9555 vstart=0x774d
+; bytes REA does not decode as code
+L_774d: db 0x00
+
+SECTION r775a start=9556 vstart=0x775a
 
 fn_775a:
         mov bx,0x3e8
@@ -3655,7 +4212,19 @@ L_7767: mov cx,0x3e8
 L_776a: call ext_7fb8
 L_776d: ret
 
-SECTION r780e start=8261 vstart=0x780e
+SECTION r77ad start=9576 vstart=0x77ad
+; bytes REA does not decode as code
+L_77ad: db 0x00
+
+SECTION r77bd start=9577 vstart=0x77bd
+; bytes REA does not decode as code
+L_77bd: db 0x00
+
+SECTION r77fd start=9578 vstart=0x77fd
+; bytes REA does not decode as code
+L_77fd: db 0x00
+
+SECTION r780e start=9579 vstart=0x780e
 
 local_window_keyboard_select:
         push bp
@@ -3678,7 +4247,98 @@ L_7832: ret word 0x2
 ; bytes REA does not decode as code
 L_7835: db 0x00
 
-SECTION r7d12 start=8301 vstart=0x7d12
+SECTION r789f start=9619 vstart=0x789f
+; bytes REA does not decode as code
+L_789f: db 0x0c,0x00,0x00,0x8b,0xdc,0x8b,0x5f,0x02,0xb8,0x05,0x03,0x83,0xfb,0xff,0x74,0x05
+        db 0xcd,0x16,0xc2,0x02,0x00,0xbb,0x0b,0x01,0xeb,0xf6,0x00
+
+SECTION r78d2 start=9646 vstart=0x78d2
+
+fn_78d2:
+        mov_load bx,sp
+L_78d4: mov bx,[bx+0x2]
+L_78d7: shr bx,1
+L_78d9: shr bx,1
+L_78db: shr bx,1
+L_78dd: shr bx,1
+L_78df: inc bx
+L_78e0: mov ah,0x48
+L_78e2: int byte 0x21
+L_78e4: jc short L_78ed
+L_78e6: mov_load dx,ax
+L_78e8: xor_load ax,ax
+L_78ea: ret word 0x2
+L_78ed: mov ah,0x59
+L_78ef: mov bx,0x0
+L_78f2: int byte 0x21
+L_78f4: xor_load dx,dx
+L_78f6: jmp short L_78e8
+
+fn_78f8:
+        mov_load bx,sp
+L_78fa: mov bx,[bx+0x2]
+L_78fd: mov al,[bx]
+L_78ff: cmp al,0x0
+L_7901: jz short L_7912
+L_7903: cmp byte [bx+0x1],0x3a
+L_7907: jnz short L_7912
+L_7909: and ax,0xdf
+L_790c: sub ax,strict word 0x40
+L_790f: ret word 0x2
+L_7912: xor_load ax,ax
+L_7914: jmp short L_790f
+
+SECTION r793a start=9714 vstart=0x793a
+
+fn_793a:
+        mov ax,[0x7ac4]
+L_793d: xor_load dx,dx
+L_793f: mov bx,0x13
+L_7942: div bx
+L_7944: cmp ax,strict word 0x8
+L_7947: jng short L_7951
+L_7949: cmp ax,strict word 0x23
+L_794c: ja short L_7951
+L_794e: add ax,strict word 0x5
+L_7951: mov [0x7ac2],ax
+L_7954: ret
+L_7955: add dl,bh
+L_7957: in al,byte 0x21
+L_7959: push ax
+L_795a: mov al,0xfe
+L_795c: out byte 0x21,al
+L_795e: sti
+L_795f: xor_load ax,ax
+L_7961: mov_load dx,ax
+L_7963: mov es,ax
+L_7965: mov bx,0x46c
+L_7968: mov cx,[es:bx]
+L_796b: cmp cx,[es:bx]
+L_796e: jz short L_796b
+L_7970: mov cx,[es:bx]
+L_7973: add ax,strict word 0x1
+L_7976: adc dx,0x0
+L_7979: cmp cx,[es:bx]
+L_797c: jz short L_7973
+L_797e: mov bx,0x37
+L_7981: div bx
+L_7983: mov [0x7ac4],ax
+L_7986: pop ax
+L_7987: cli
+L_7988: out byte 0x21,al
+L_798a: jmp short L_798c
+L_798c: sti
+L_798d: ret
+
+SECTION r79bf start=9798 vstart=0x79bf
+; bytes REA does not decode as code
+L_79bf: db 0x00
+
+SECTION r79d3 start=9799 vstart=0x79d3
+; bytes REA does not decode as code
+L_79d3: db 0x00
+
+SECTION r7d12 start=9800 vstart=0x7d12
 ; bytes REA does not decode as code
 L_7d12: db 0x0e,0x00
 
@@ -3698,7 +4358,7 @@ L_7d2e: ret word 0x6
 ; bytes REA does not decode as code
 L_7d31: db 0x00
 
-SECTION r7db0 start=8333 vstart=0x7db0
+SECTION r7db0 start=9832 vstart=0x7db0
 
 fn_7db0:
         push bp
@@ -3742,7 +4402,31 @@ L_7dfe: ret word 0x8
 ; bytes REA does not decode as code
 L_7e01: db 0x00
 
-SECTION r7fb7 start=8415 vstart=0x7fb7
+SECTION r7e33 start=9914 vstart=0x7e33
+; bytes REA does not decode as code
+L_7e33: db 0x00
+
+SECTION r7e71 start=9915 vstart=0x7e71
+; bytes REA does not decode as code
+L_7e71: db 0x00
+
+SECTION r7f49 start=9916 vstart=0x7f49
+; bytes REA does not decode as code
+L_7f49: db 0x00
+
+SECTION r7f61 start=9917 vstart=0x7f61
+; bytes REA does not decode as code
+L_7f61: db 0x00
+
+SECTION r7f8f start=9918 vstart=0x7f8f
+; bytes REA does not decode as code
+L_7f8f: db 0x00
+
+SECTION r7f91 start=9919 vstart=0x7f91
+; bytes REA does not decode as code
+L_7f91: db 0x00
+
+SECTION r7fb7 start=9920 vstart=0x7fb7
 ; bytes REA does not decode as code
 L_7fb7: db 0x00
 
@@ -3768,7 +4452,22 @@ L_7fdf: pop si
 L_7fe0: pop di
 L_7fe1: ret
 
-SECTION r815c start=8458 vstart=0x815c
+SECTION r7fff start=9963 vstart=0x7fff
+; bytes REA does not decode as code
+L_7fff: db 0x00,0x8b,0xdc,0x1e,0x07,0x8b,0x5f,0x02,0x26,0x8b,0x07,0x3d,0x1f,0x00,0x7e,0x12
+        db 0x3d,0xff,0x00,0x77,0x0a,0x3d,0x30,0x00,0x7c,0x12,0x3d,0x39,0x00,0x77,0x0d,0x33
+        db 0xc0,0xc3,0x3d,0x1b,0x00,0x75,0xf8,0xb8,0xff,0xff,0xeb,0xf5,0xe8,0x20,0xf7,0xb8
+        db 0x9d,0xff,0xeb,0xed,0x00
+
+SECTION r8071 start=10016 vstart=0x8071
+; bytes REA does not decode as code
+L_8071: db 0x00
+
+SECTION r8099 start=10017 vstart=0x8099
+; bytes REA does not decode as code
+L_8099: db 0x00
+
+SECTION r815c start=10018 vstart=0x815c
 
 fn_815c:
         mov ah,0x30
@@ -3874,7 +4573,7 @@ L_8250: ret
 ; bytes REA does not decode as code
 L_8251: db 0x90
 
-SECTION r829a start=8704 vstart=0x829a
+SECTION r829a start=10264 vstart=0x829a
 
 aspect_break_in:
         push bp
@@ -3938,7 +4637,7 @@ L_8308: mov_load sp,bp
 L_830a: pop bp
 L_830b: ret
 
-SECTION r83f1 start=8818 vstart=0x83f1
+SECTION r83f1 start=10378 vstart=0x83f1
 ; bytes REA does not decode as code
 L_83f1: db 0x00
 
@@ -4169,7 +4868,7 @@ L_85b2: ret
 ; bytes REA does not decode as code
 L_85b3: db 0x90
 
-SECTION r85fc start=9269 vstart=0x85fc
+SECTION r85fc start=10829 vstart=0x85fc
 
 aspect_globals_free:
         push bp
@@ -4246,7 +4945,7 @@ L_8689: pop si
 L_868a: pop bp
 L_868b: ret
 
-SECTION r87ad start=9413 vstart=0x87ad
+SECTION r87ad start=10973 vstart=0x87ad
 ; bytes REA does not decode as code
 L_87ad: db 0x00
 
@@ -4431,7 +5130,10 @@ L_8964: jnz short L_8969
 L_8966: or cl,0x1
 L_8969: ret
 
-SECTION r8a04 start=9858 vstart=0x8a04
+SECTION r89f9 start=11418 vstart=0x89f9
+L_89f9: nop
+
+SECTION r8a04 start=11419 vstart=0x8a04
 
 fn_8a04:
         mov ax,0x3500
@@ -4653,7 +5355,11 @@ L_8be8: ret
 ; bytes REA does not decode as code
 L_8be9: db 0x00
 
-SECTION r8cc6 start=10344 vstart=0x8cc6
+SECTION r8c29 start=11905 vstart=0x8c29
+; bytes REA does not decode as code
+L_8c29: db 0x00
+
+SECTION r8cc6 start=11906 vstart=0x8cc6
 ; bytes REA does not decode as code
 L_8cc6: db 0xb8,0x01,0x00,0x50,0xe8,0x01,0x00,0xc3
 
@@ -4695,7 +5401,11 @@ L_8d14: ret word 0x2
 ; bytes REA does not decode as code
 L_8d17: db 0x90
 
-SECTION r8d48 start=10426 vstart=0x8d48
+SECTION r8d33 start=11988 vstart=0x8d33
+; bytes REA does not decode as code
+L_8d33: db 0x00
+
+SECTION r8d48 start=11989 vstart=0x8d48
 
 elapsed_divide:
         push bp
@@ -4796,7 +5506,10 @@ L_8e0d: pop bx
 L_8e0e: pop bp
 L_8e0f: ret word 0x8
 
-SECTION r8e87 start=10628 vstart=0x8e87
+SECTION r8e6b start=12191 vstart=0x8e6b
+L_8e6b: nop
+
+SECTION r8e87 start=12192 vstart=0x8e87
 ; bytes REA does not decode as code
 L_8e87: db 0x00
 
@@ -4996,7 +5709,7 @@ L_9044: mov_load sp,bp
 L_9046: pop bp
 L_9047: ret
 
-SECTION r9093 start=11077 vstart=0x9093
+SECTION r9093 start=12641 vstart=0x9093
 ; bytes REA does not decode as code
 L_9093: db 0x00
 
@@ -5066,7 +5779,7 @@ L_9125: pop si
 L_9126: pop bp
 L_9127: ret
 
-SECTION r92a4 start=11226 vstart=0x92a4
+SECTION r92a4 start=12790 vstart=0x92a4
 
 files_heap_free:
         jmp near ext_a75c
@@ -5212,7 +5925,7 @@ L_93a8: ret
 ; bytes REA does not decode as code
 L_93a9: db 0x00
 
-SECTION r93c9 start=11488 vstart=0x93c9
+SECTION r93c9 start=13052 vstart=0x93c9
 ; bytes REA does not decode as code
 L_93c9: db 0x00
 
@@ -5224,14 +5937,30 @@ L_93d2: mov ax,0xffff
 L_93d5: mov word [0x7b1c],0x16
 L_93db: jmp near files_error_value
 
-SECTION r9442 start=11509 vstart=0x9442
+SECTION r9428 start=13073 vstart=0x9428
+
+fn_9428:
+        jnc short ext_9422
+L_942a: push ax
+L_942b: call program_map_error
+L_942e: pop ax
+L_942f: xor_load ah,ah
+L_9431: mov_load sp,bp
+L_9433: pop bp
+L_9434: ret
+
+SECTION r9442 start=13086 vstart=0x9442
 
 fn_9442:
         xor_load ah,ah
 L_9444: call program_map_error
 L_9447: ret
 
-SECTION r94a1 start=11515 vstart=0x94a1
+SECTION r9475 start=13092 vstart=0x9475
+; bytes REA does not decode as code
+L_9475: db 0x00
+
+SECTION r94a1 start=13093 vstart=0x94a1
 ; bytes REA does not decode as code
 L_94a1: db 0x00
 
@@ -5398,7 +6127,14 @@ L_95fc: mov_load sp,bp
 L_95fe: pop bp
 L_95ff: ret
 
-SECTION r9786 start=11866 vstart=0x9786
+SECTION r9735 start=13444 vstart=0x9735
+L_9735: nop
+
+SECTION r9763 start=13445 vstart=0x9763
+; bytes REA does not decode as code
+L_9763: db 0x00
+
+SECTION r9786 start=13446 vstart=0x9786
 
 phone_log_fprintf:
         push bp
@@ -5500,7 +6236,15 @@ L_984c: ret
 ; bytes REA does not decode as code
 L_984d: db 0x00
 
-SECTION r98b0 start=12066 vstart=0x98b0
+SECTION r9851 start=13646 vstart=0x9851
+; bytes REA does not decode as code
+L_9851: db 0x00
+
+SECTION r9887 start=13647 vstart=0x9887
+; bytes REA does not decode as code
+L_9887: db 0x00
+
+SECTION r98b0 start=13648 vstart=0x98b0
 
 fn_98b0:
         push bp
@@ -5582,7 +6326,7 @@ L_994e: ret
 ; bytes REA does not decode as code
 L_994f: db 0x90
 
-SECTION r9982 start=12226 vstart=0x9982
+SECTION r9982 start=13808 vstart=0x9982
 
 fn_9982:
         push bp
@@ -5675,7 +6419,61 @@ L_9a17: pop si
 L_9a18: pop bp
 L_9a19: ret
 
-SECTION r9d27 start=12378 vstart=0x9d27
+SECTION r9abf start=13960 vstart=0x9abf
+; bytes REA does not decode as code
+L_9abf: db 0x00
+
+SECTION r9ae7 start=13961 vstart=0x9ae7
+; bytes REA does not decode as code
+L_9ae7: db 0x00
+
+SECTION r9b11 start=13962 vstart=0x9b11
+; bytes REA does not decode as code
+L_9b11: db 0x00
+
+SECTION r9b31 start=13963 vstart=0x9b31
+; bytes REA does not decode as code
+L_9b31: db 0x00
+
+SECTION r9b35 start=13964 vstart=0x9b35
+; bytes REA does not decode as code
+L_9b35: db 0x00
+
+SECTION r9baf start=13965 vstart=0x9baf
+; bytes REA does not decode as code
+L_9baf: db 0x00
+
+SECTION r9c47 start=13966 vstart=0x9c47
+; bytes REA does not decode as code
+L_9c47: db 0x55,0x8b,0xec,0xb4,0x3b
+
+SECTION r9c54 start=13971 vstart=0x9c54
+
+fn_9c54:
+        push bp
+L_9c55: mov_load bp,sp
+L_9c57: mov ah,0x3a
+L_9c59: mov dx,[bp+0x4]
+L_9c5c: int byte 0x21
+L_9c5e: jnc short ext_9c51
+L_9c60: cmp ax,strict word 0x10
+L_9c63: jnz short ext_9c51
+L_9c65: xchg ax,dx
+L_9c66: xchg ax,bx
+L_9c67: mov al,[bx]
+L_9c69: inc bx
+L_9c6a: cmp al,0x0
+L_9c6c: jz short L_9c78
+L_9c6e: cmp al,0x3f
+L_9c70: jz short L_9c76
+L_9c72: cmp al,0x2a
+L_9c74: jnz short L_9c67
+L_9c76: mov dl,0x3
+L_9c78: xchg ax,dx
+L_9c79: stc
+L_9c7a: jmp short ext_9c51
+
+SECTION r9d27 start=14011 vstart=0x9d27
 ; bytes REA does not decode as code
 L_9d27: db 0x00
 
@@ -5716,7 +6514,7 @@ L_9d62: mov_load ax,bx
 L_9d64: pop bp
 L_9d65: ret
 
-SECTION r9d73 start=12441 vstart=0x9d73
+SECTION r9d73 start=14074 vstart=0x9d73
 ; bytes REA does not decode as code
 L_9d73: db 0x90
 
@@ -6065,7 +6863,7 @@ L_9ffe: ret
 ; bytes REA does not decode as code
 L_9fff: db 0x00
 
-SECTION ra02a start=13094 vstart=0xa02a
+SECTION ra02a start=14727 vstart=0xa02a
 
 fn_a02a:
         push di
@@ -6288,7 +7086,7 @@ L_a22b: jmp short L_a1eb
 ; bytes REA does not decode as code
 L_a22d: db 0x00
 
-SECTION ra2a8 start=13610 vstart=0xa2a8
+SECTION ra2a8 start=15243 vstart=0xa2a8
 
 fn_a2a8:
         mov_load dx,cx
@@ -6390,7 +7188,7 @@ L_a364: mov dx,ds
 L_a366: clc
 L_a367: ret
 
-SECTION ra647 start=13802 vstart=0xa647
+SECTION ra647 start=15435 vstart=0xa647
 ; bytes REA does not decode as code
 L_a647: db 0x00
 
@@ -6398,7 +7196,7 @@ fn_a648:
         mov ax,0x2
 L_a64b: jmp near program_service_8224
 
-SECTION ra66a start=13809 vstart=0xa66a
+SECTION ra66a start=15442 vstart=0xa66a
 
 fn_a66a:
         push bp
@@ -6585,7 +7383,7 @@ environment_realloc:
 ; bytes REA does not decode as code
 L_a7cd: db 0x00
 
-SECTION ra822 start=14165 vstart=0xa822
+SECTION ra822 start=15798 vstart=0xa822
 ; bytes REA does not decode as code
 L_a822: db 0x32,0xed,0xe3,0x06,0xd1,0xea,0xd1,0xd8,0xe2,0xfa,0xc3,0x00
 
@@ -6665,7 +7463,11 @@ L_a8b9: pop di
 L_a8ba: pop es
 L_a8bb: ret
 
-SECTION ra930 start=14319 vstart=0xa930
+SECTION ra8d3 start=15952 vstart=0xa8d3
+; bytes REA does not decode as code
+L_a8d3: db 0x00
+
+SECTION ra930 start=15953 vstart=0xa930
 
 fn_a930:
         push bp
@@ -6831,7 +7633,7 @@ L_aa58: mov_load sp,bp
 L_aa5a: pop bp
 L_aa5b: ret
 
-SECTION raea7 start=14619 vstart=0xaea7
+SECTION raea7 start=16253 vstart=0xaea7
 ; bytes REA does not decode as code
 L_aea7: db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xb7,0x0f,0x00,0x00,0x00,0x00,0x00
         db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xf9,0xc3,0x00,0x00,0x00,0x00,0x00
@@ -7718,7 +8520,7 @@ L_ba76: overlay_trampoline 0xdd7e,3
 ; bytes REA does not decode as code
 L_ba82: db 0xea,0xc8,0xdd,0x00,0x00
 
-SECTION rba93 start=17659 vstart=0xba93
+SECTION rba93 start=19293 vstart=0xba93
 
 keyboard_service_ba93:
         call word 0xaec:word 0x2ec
@@ -7769,7 +8571,7 @@ terminal_sink_bb23:
 ; bytes REA does not decode as code
 L_bb28: db 0x10,0x00,0xea,0xa4,0xe5,0x00,0x00
 
-SECTION rbb3b start=17815 vstart=0xbb3b
+SECTION rbb3b start=19449 vstart=0xbb3b
 ; bytes REA does not decode as code
 L_bb3b: db 0x9a,0xec,0x02,0xec,0x0a,0x0d,0x00
 L_bb42: overlay_trampoline 0xecd2,15
@@ -7786,7 +8588,7 @@ fn_bb5f:
 ; bytes REA does not decode as code
 L_bb64: db 0x04,0x00,0xea,0xa9,0xe2,0x00,0x00
 
-SECTION rbb77 start=17863 vstart=0xbb77
+SECTION rbb77 start=19497 vstart=0xbb77
 ; bytes REA does not decode as code
 L_bb77: db 0x9a,0xec,0x02,0xec,0x0a,0x0d,0x00,0xea,0x5a,0xf8,0x00,0x00
 

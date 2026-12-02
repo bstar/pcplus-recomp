@@ -54,6 +54,9 @@ CPU 8086
 %define ext_dc48 0xdc48
 %define ext_dcc1 0xdcc1
 %define ext_dd26 0xdd26
+%define ext_dd68 0xdd68
+%define ext_ddcd 0xddcd
+%define ext_ddd8 0xddd8
 %define ext_de4d 0xde4d
 %define ext_de92 0xde92
 %define ext_decb 0xdecb
@@ -67,7 +70,14 @@ CPU 8086
 %include "encodings.inc"
 %include "lift.inc"
 
-SECTION rd1b0 start=0 vstart=0xd1b0
+SECTION rd195 start=0 vstart=0xd195
+
+fn_d195:
+        sub word [0xe13c],0x51
+L_d19a: mov ax,[0xe13c]
+L_d19d: ret
+
+SECTION rd1b0 start=9 vstart=0xd1b0
 
 fn_d1b0:
         call ext_e129
@@ -105,7 +115,7 @@ L_d1ed: push ax
 L_d1ee: call ext_d157
 L_d1f1: ret
 
-SECTION rd20d start=66 vstart=0xd20d
+SECTION rd20d start=75 vstart=0xd20d
 
 fn_d20d:
         push si
@@ -164,7 +174,7 @@ L_d278: call ext_e0a4
 L_d27b: pop si
 L_d27c: ret
 
-SECTION rd408 start=178 vstart=0xd408
+SECTION rd408 start=187 vstart=0xd408
 
 fn_d408:
         push bp
@@ -750,7 +760,7 @@ L_d93d: mov_load sp,bp
 L_d93f: pop bp
 L_d940: ret word 0x2
 
-SECTION rd988 start=1517 vstart=0xd988
+SECTION rd988 start=1526 vstart=0xd988
 
 fn_d988:
         push bp
@@ -858,7 +868,7 @@ fn_da04:
         mov ax,[0x1d3a]
 L_da07: ret
 
-SECTION rda14 start=1645 vstart=0xda14
+SECTION rda14 start=1654 vstart=0xda14
 
 fn_da14:
         mov ax,[0xe39c]
@@ -868,13 +878,13 @@ fn_da18:
         mov ax,[0x4afe]
 L_da1b: ret
 
-SECTION rda24 start=1653 vstart=0xda24
+SECTION rda24 start=1662 vstart=0xda24
 
 fn_da24:
         mov ax,[0x7a86]
 L_da27: ret
 
-SECTION rda36 start=1657 vstart=0xda36
+SECTION rda36 start=1666 vstart=0xda36
 
 fn_da36:
         jmp near uart_carrier_detect
@@ -903,7 +913,7 @@ L_da61: mov ax,[bx+0x3270]
 L_da65: mov dx,[bx+0x3272]
 L_da69: ret
 
-SECTION rda72 start=1709 vstart=0xda72
+SECTION rda72 start=1718 vstart=0xda72
 
 fn_da72:
         mov bx,[0xe458]
@@ -963,7 +973,7 @@ L_dac1: ret
 fn_dac2:
         jmp near directory_accounting_date_original
 
-SECTION rdaeb start=1792 vstart=0xdaeb
+SECTION rdaeb start=1801 vstart=0xdaeb
 
 fn_daeb:
         mov ax,0x5b1a
@@ -999,7 +1009,7 @@ L_db0b: call aspect_clock_time_format
 L_db0e: pop bx
 L_db0f: ret
 
-SECTION rdb65 start=1829 vstart=0xdb65
+SECTION rdb65 start=1838 vstart=0xdb65
 
 fn_db65:
         push bp
@@ -1014,7 +1024,7 @@ L_db77: neg ax
 L_db79: pop bp
 L_db7a: ret word 0x2
 
-SECTION rdd26 start=1853 vstart=0xdd26
+SECTION rdd26 start=1862 vstart=0xdd26
 
 fn_dd26:
         call ext_e0f1
@@ -1047,7 +1057,47 @@ L_dd63: ret
 L_dd64: call ext_e199
 L_dd67: ret
 
-SECTION re0cc start=1919 vstart=0xe0cc
+SECTION rddcd start=1928 vstart=0xddcd
+
+fn_ddcd:
+        sub_load ax,ax
+L_ddcf: push ax
+L_ddd0: push word [0x7a80]
+L_ddd4: call ext_dd68
+L_ddd7: ret
+
+fn_ddd8:
+        sub_load ax,ax
+L_ddda: push ax
+L_dddb: push word [0x7a7e]
+L_dddf: call ext_dd68
+L_dde2: ret
+
+SECTION rde05 start=1950 vstart=0xde05
+
+fn_de05:
+        mov ax,0x1
+L_de08: push ax
+L_de09: mov ax,0xa
+L_de0c: push ax
+L_de0d: call ext_dd68
+L_de10: ret
+
+SECTION rde27 start=1962 vstart=0xde27
+
+fn_de27:
+        push si
+L_de28: call ext_ddcd
+L_de2b: mov_load si,ax
+L_de2d: call ext_ddd8
+L_de30: mov_load cx,si
+L_de32: mov_load ch,cl
+L_de34: sub_load cl,cl
+L_de36: or_load ax,cx
+L_de38: pop si
+L_de39: ret
+
+SECTION re0cc start=1981 vstart=0xe0cc
 
 fn_e0cc:
         push bp
@@ -1063,7 +1113,7 @@ L_e0de: mov_load sp,bp
 L_e0e0: pop bp
 L_e0e1: ret word 0x2
 
-SECTION re199 start=1943 vstart=0xe199
+SECTION re199 start=2005 vstart=0xe199
 
 fn_e199:
         push word [0x4b02]
@@ -1080,7 +1130,7 @@ L_e1b2: ret
 ; bytes REA does not decode as code
 L_e1b3: db 0x00
 
-SECTION re359 start=1970 vstart=0xe359
+SECTION re359 start=2032 vstart=0xe359
 
 fn_e359:
         push bp

@@ -1163,3 +1163,7 @@ L_f278: mov ax,0x6c
 L_f27b: push ax
 L_f27c: call aspect_string_error
 L_f27f: ret
+
+SECTION rf4b6 start=2236 vstart=0xf4b6
+; bytes REA does not decode as code
+L_f4b6: db 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00

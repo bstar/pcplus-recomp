@@ -21,12 +21,23 @@ CPU 8086
 %define text_fill_cells 0x6c20
 %define cursor_shape_show 0x6dca
 %define cursor_shape_hide 0x6e5a
+%define ui_read_byte 0x6fa0
 %define crt_sprintf 0x82b6
+%define uart_transmit_byte 0xab0b
 %define ext_d8b6 0xd8b6
 %include "encodings.inc"
 %include "lift.inc"
 
-SECTION rda11 start=0 vstart=0xda11
+SECTION rd73b start=0 vstart=0xd73b
+L_d73b: nop
+
+SECTION rd843 start=1 vstart=0xd843
+L_d843: nop
+
+SECTION rd8b5 start=2 vstart=0xd8b5
+L_d8b5: nop
+
+SECTION rda11 start=3 vstart=0xda11
 ; bytes REA does not decode as code
 L_da11: db 0x90
 
@@ -57,7 +68,30 @@ L_da44: ret
 ; bytes REA does not decode as code
 L_da45: db 0x90
 
-SECTION rdc9d start=53 vstart=0xdc9d
+SECTION rdac5 start=56 vstart=0xdac5
+L_dac5: nop
+
+SECTION rdb10 start=57 vstart=0xdb10
+
+fn_db10:
+        mov ax,[0x7a7a]
+L_db13: imul word [0x399c]
+L_db17: mov cx,[0x399e]
+L_db1b: shl cx,1
+L_db1d: add_load ax,cx
+L_db1f: push ax
+L_db20: call ui_read_byte
+L_db23: push ax
+L_db24: call uart_transmit_byte
+L_db27: ret
+
+SECTION rdb5d start=81 vstart=0xdb5d
+L_db5d: nop
+
+SECTION rdc09 start=82 vstart=0xdc09
+L_dc09: nop
+
+SECTION rdc9d start=83 vstart=0xdc9d
 ; bytes REA does not decode as code
 L_dc9d: db 0x90
 
@@ -144,7 +178,7 @@ L_dd54: mov_load sp,bp
 L_dd56: pop bp
 L_dd57: ret
 
-SECTION re0f8 start=240 vstart=0xe0f8
+SECTION re0f8 start=270 vstart=0xe0f8
 
 fn_e0f8:
         push bp
@@ -354,3 +388,39 @@ L_e2f3: pop di
 L_e2f4: mov_load sp,bp
 L_e2f6: pop bp
 L_e2f7: ret
+
+SECTION re3c9 start=782 vstart=0xe3c9
+L_e3c9: nop
+
+SECTION re4a1 start=783 vstart=0xe4a1
+L_e4a1: nop
+
+SECTION rec94 start=784 vstart=0xec94
+
+fn_ec94:
+        push si
+L_ec95: call uart_header_byte
+L_ec98: mov_load si,ax
+L_ec9a: cmp si,0x9c
+L_ec9e: jz short L_ecb5
+L_eca0: cmp si,0x1b
+L_eca3: jz short L_ecb5
+L_eca5: cmp si,0xffffffffffffffff
+L_eca8: jz short L_ecb5
+L_ecaa: call uart_header_byte
+L_ecad: mov_load si,ax
+L_ecaf: cmp si,0x9c
+L_ecb3: jnz short L_eca0
+L_ecb5: cmp si,0x1b
+L_ecb8: jnz short L_ecc4
+L_ecba: call uart_header_byte
+L_ecbd: mov_load si,ax
+L_ecbf: cmp si,0x5c
+L_ecc2: jnz short L_ec9a
+L_ecc4: pop si
+L_ecc5: ret
+L_ecc6: add [bx+si],al
+L_ecc8: add [bx+si],al
+L_ecca: add [bx+si],al
+L_eccc: add [bx+si],al
+L_ecce: add [bx+si],al

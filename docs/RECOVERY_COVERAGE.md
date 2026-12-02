@@ -30,16 +30,24 @@ python3 reconstruction/coverage.py [--list-open N]   # writes docs/validation/re
 
 ## Status (2026-12-01)
 
-| Level | Instructions | Share |
+| Level | Instructions | Code-region bytes |
 | --- | --- | --- |
-| Analysed modules | 19,737 | 36.1% |
-| Analysed or lifted | 50,068 | **91.6%** |
-| Still without source | 4,617 | 8.4%: Host-mode overlays 9, 10 and 11 only |
+| Analysed modules | 19,737 (36.1%) | 35.5% |
+| Analysed or lifted | 54,685 (**100%**) | 149,296 (**100%**) |
+| Still without source | 0 | 0 |
 
-Host mode stays last ([F14](FEATURES.md)). Every other original function,
-resident or overlay, now has source that reassembles to the original bytes.
-No byte is claimed by two sources: a gap lift covers only bytes outside every
-other verified range.
+Every byte of the resident image and of every code overlay, Host mode
+included, has source that reassembles to the original bytes. That includes
+about 1,800 bytes REA never exported: code reached only through tables or
+pointers (DOS and BIOS helpers, the interrupt-vector setup) and one-byte
+alignment padding. The gap lifter decodes such a run when it reassembles
+exactly and ends in a transfer of control, and keeps it as data otherwise.
+No lifted byte is also claimed by another source: a gap lift covers only bytes
+outside every other verified range. Some older evidence manifests hash the same
+ranges as the modules built from them; those are counted once.
+
+The remaining work is depth rather than breadth: about 64% of the code is
+exact but still mostly named by address.
 
 ## The lifter
 
@@ -76,7 +84,7 @@ other verified range.
 | Directory | Contents |
 | --- | --- |
 | `reconstruction/zmodem/` | Overlays 28 (common framing/CRC/escaping), 29 (send) and 30 (receive), named from [ZMODEM_NATIVE.md](ZMODEM_NATIVE.md) |
-| `reconstruction/overlays/` | Whole overlays nothing else covered: 1, 6 (directory record editor), 7 (directory entry operations), 22–27 (alternate transfer engines), 31 (translation editor) |
+| `reconstruction/overlays/` | Whole overlays nothing else covered: 1, 6 (directory record editor), 7 (directory entry operations), 9–11 (Host mode), 22–27 (alternate transfer engines), 31 (translation editor) |
 | `reconstruction/gaps/` | One file per region with every remaining range as its own section; regenerating drops ranges that named modules have since recovered |
 
 None of these sources is linked into a product yet. The default and qualified
@@ -91,4 +99,5 @@ builds are unchanged.
 2. **Link recovered code into products** behind opt-in flags, as the VT52
    parser was, so recovered behaviour replaces maintained substitutes one
    module at a time.
-3. **Host mode** (overlays 9–11) last.
+3. **Host mode** (overlays 9–11) last: lifted, but naming and implementing it
+   in a product come after everything else ([F14](FEATURES.md)).

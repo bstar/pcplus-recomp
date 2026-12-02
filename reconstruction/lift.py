@@ -142,7 +142,21 @@ def lift(where,start,end,**options):
  for k in ('_body','_outside','_labels','_globals'):stats.pop(k)
  return asm,blob,stats
 
-def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
+ENDS=re.compile(r'(ret|retf|iret|jmp)\b')
+
+def _linear(blob,start,lo,hi):
+ """Instruction addresses when [lo,hi) decodes linearly, after at most three
+ leading data bytes, to exactly hi and ends in ret/jmp (or is all NOP padding)."""
+ if all(b==0x90 for b in blob[lo-start:hi-start]):return set(range(lo,hi))
+ for skip in range(0,min(4,hi-lo)):
+  run=[];at=lo+skip;last=''
+  for a2,raw,text in _ndisasm(blob[at-start:hi-start],at):
+   if a2!=at or text.startswith('db '):break
+   run.append(a2);at+=len(raw);last=text
+  if run and at==hi and ENDS.match(last):return set(run)
+ return set()
+
+def _lift(where,start,end,names=None,externals=None,title='',data_notes=None,decode_unexported=False):
  names=dict(names or {});externals=dict(externals or {});data_notes=data_notes or {}
  img=image();base,fo,size,_=region(where)
  assert base<=start<end<=base+size,(hex(start),hex(end))
@@ -159,6 +173,14 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
    run.append(a2);at+=len(raw)
   if at==q:
    starts|=set(run);entries.setdefault(c,'called; no REA function')
+ # Optionally, bytes no REA export decodes and nothing calls directly (code
+ # reached through tables or pointers, alignment padding) become code when they
+ # decode linearly and end in a transfer of control; otherwise they stay data.
+ if decode_unexported and not starts:
+  found=_linear(blob,start,start,end)
+  if found:
+   starts|=found
+   if not all(blob[a-start]==0x90 for a in found):entries.setdefault(min(found),'no REA function; decoded linearly')
  rows=[];pos=start
  while pos<end:
   if pos not in starts:
@@ -296,7 +318,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None):
  stats['named_global_operands']=sum(len(re.findall(r'\[[a-z]+_\w*(?:\+\d+)?\]',l)) for l in body)
  return asm,blob,stats
 
-def lift_sections(where,ranges,names=None,title=''):
+def lift_sections(where,ranges,names=None,title='',decode_unexported=False):
  """Several disjoint ranges of one region in one file, one NASM section each.
  The flat output is the ranges' original bytes, concatenated in order."""
  _,fo,_,_=region(where);base=region(where)[0]
@@ -308,7 +330,7 @@ def lift_sections(where,ranges,names=None,title=''):
   'BITS 16','CPU 8086']
  bodies=[];outside={};inside={};used_globals={};blobs=[];units=[];offset=0
  for i,(start,end) in enumerate(ranges):
-  _,blob,stats=_lift(where,start,end,names=names)
+  _,blob,stats=_lift(where,start,end,names=names,decode_unexported=decode_unexported)
   outside.update(stats.pop('_outside'));body=stats.pop('_body');inside.update(stats.pop('_labels'));used_globals.update(stats.pop('_globals'))
   bodies+=['','SECTION r%04x start=%d vstart=0x%04x'%(start,offset,start)]+body
   offset+=len(blob);blobs.append(blob);units.append(dict(start=start,end=end,**stats))
