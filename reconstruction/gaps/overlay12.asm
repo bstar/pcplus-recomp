@@ -1,0 +1,355 @@
+; Recovered PCPlus 2.01 overlay 12: ranges no named module covers yet.
+; Not original source: an exact, editable re-expression of original PCPlus 2.01
+; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904). Each SECTION holds one range at its original address;
+; the flat output is the ranges concatenated. ext_XXXX are services outside them.
+BITS 16
+CPU 8086
+%define ext_1bbe 0x1bbe
+%define ext_1f56 0x1f56
+%define ext_2530 0x2530
+%define ext_2b86 0x2b86
+%define ext_2c72 0x2c72
+%define ext_2cac 0x2cac
+%define ext_3226 0x3226
+%define ext_482a 0x482a
+%define ext_4850 0x4850
+%define ext_5ca0 0x5ca0
+%define ext_63fa 0x63fa
+%define ext_64fe 0x64fe
+%define ext_651a 0x651a
+%define ext_6c20 0x6c20
+%define ext_6dca 0x6dca
+%define ext_6e5a 0x6e5a
+%define ext_82b6 0x82b6
+%define ext_d8b6 0xd8b6
+%include "encodings.inc"
+%include "lift.inc"
+
+SECTION rda11 start=0 vstart=0xda11
+; bytes REA does not decode as code
+L_da11: db 0x90
+
+fn_da12:
+        push si
+L_da13: sub_load ax,ax
+L_da15: push ax
+L_da16: sub_load cx,cx
+L_da18: push cx
+L_da19: mov ch,[0x334a]
+L_da1d: sub_load cl,cl
+L_da1f: or cx,[0x3258]
+L_da23: push cx
+L_da24: cmp [0x8ff6],ax
+L_da28: jz short L_da30
+L_da2a: mov si,[0x1f70]
+L_da2e: jmp short L_da37
+L_da30: mov al,[0xd008]
+L_da33: sub_load ah,ah
+L_da35: mov_load si,ax
+L_da37: push si
+L_da38: call ext_2530
+L_da3b: mov ax,[0xceb0]
+L_da3e: sub_load dx,dx
+L_da40: call ext_1bbe
+L_da43: pop si
+L_da44: ret
+; bytes REA does not decode as code
+L_da45: db 0x90
+
+SECTION rdc9d start=53 vstart=0xdc9d
+; bytes REA does not decode as code
+L_dc9d: db 0x90
+
+fn_dc9e:
+        push bp
+L_dc9f: mov_load bp,sp
+L_dca1: sub sp,0x32
+L_dca4: cmp word [0xcdfa],0x0
+L_dca9: jz short L_dcdc
+L_dcab: call ext_6e5a
+L_dcae: cmp word [0x3256],0x0
+L_dcb3: jz short L_dcb8
+L_dcb5: call ext_4850
+L_dcb8: push word [0x325a]
+L_dcbc: mov ax,[0xce2e]
+L_dcbf: inc ax
+L_dcc0: push ax
+L_dcc1: mov ax,0x4270
+L_dcc4: push ax
+L_dcc5: lea ax,[bp-0x32]
+L_dcc8: push ax
+L_dcc9: call ext_82b6
+L_dccc: add sp,0x8
+L_dccf: lea ax,[bp-0x32]
+L_dcd2: push ax
+L_dcd3: call ext_3226
+L_dcd6: add sp,0x2
+L_dcd9: call fn_dd1e
+L_dcdc: mov_load sp,bp
+L_dcde: pop bp
+L_dcdf: ret
+
+fn_dce0:
+        push bp
+L_dce1: mov_load bp,sp
+L_dce3: sub sp,0x32
+L_dce6: cmp word [0xcdfa],0x0
+L_dceb: jz short L_dd19
+L_dced: call ext_6e5a
+L_dcf0: cmp word [0x3256],0x0
+L_dcf5: jnz short L_dcfa
+L_dcf7: call ext_482a
+L_dcfa: push word [0x7a72]
+L_dcfe: mov ax,0x4292
+L_dd01: push ax
+L_dd02: lea ax,[bp-0x32]
+L_dd05: push ax
+L_dd06: call ext_82b6
+L_dd09: add sp,0x6
+L_dd0c: lea ax,[bp-0x32]
+L_dd0f: push ax
+L_dd10: call ext_3226
+L_dd13: add sp,0x2
+L_dd16: call fn_dd1e
+L_dd19: mov_load sp,bp
+L_dd1b: pop bp
+L_dd1c: ret
+; bytes REA does not decode as code
+L_dd1d: db 0x90
+
+fn_dd1e:
+        push bp
+L_dd1f: mov_load bp,sp
+L_dd21: call ext_651a
+L_dd24: mov [0xcffa],ax
+L_dd27: or_load ax,ax
+L_dd29: jz short L_dd21
+L_dd2b: sub ax,0x7300
+L_dd2e: jz short L_dd42
+L_dd30: sub ax,0xe0
+L_dd33: jz short L_dd42
+L_dd35: sub ax,strict word 0x20
+L_dd38: jz short L_dd42
+L_dd3a: sub ax,0xe0
+L_dd3d: jz short L_dd42
+L_dd3f: call ext_64fe
+L_dd42: cmp word [0x3256],0x0
+L_dd47: jz short L_dd4e
+L_dd49: call ext_482a
+L_dd4c: jmp short L_dd51
+L_dd4e: call ext_4850
+L_dd51: call ext_6dca
+L_dd54: mov_load sp,bp
+L_dd56: pop bp
+L_dd57: ret
+
+SECTION re0f8 start=240 vstart=0xe0f8
+
+fn_e0f8:
+        push bp
+L_e0f9: mov_load bp,sp
+L_e0fb: sub sp,0x18
+L_e0fe: push di
+L_e0ff: push si
+L_e100: call ext_5ca0
+L_e103: mov [bp-0x6],ax
+L_e106: cmp ax,strict word 0x38
+L_e109: jnz short L_e150
+L_e10b: sub_load si,si
+L_e10d: mov di,[0x1d32]
+L_e111: or di,0x4500
+L_e115: call ext_1f56
+L_e118: mov [bp-0x2],di
+L_e11b: push di
+L_e11c: push si
+L_e11d: push word [0x3250]
+L_e121: call ext_6c20
+L_e124: add si,[0x7a7a]
+L_e128: cmp si,[0x7a7c]
+L_e12c: jl short L_e11b
+L_e12e: cmp word [0xcdfa],0x0
+L_e133: jnz short L_e138
+L_e135: jmp near L_e2f2
+L_e138: push word [0x5dec]
+L_e13c: push word [0x5dea]
+L_e140: push di
+L_e141: mov ax,[0xce02]
+L_e144: shr ax,1
+L_e146: push ax
+L_e147: call ext_63fa
+L_e14a: pop si
+L_e14b: pop di
+L_e14c: mov_load sp,bp
+L_e14e: pop bp
+L_e14f: ret
+L_e150: cmp ax,strict word 0x33
+L_e153: jnl short L_e158
+L_e155: jmp near L_e2f2
+L_e158: cmp ax,strict word 0x36
+L_e15b: jng short L_e160
+L_e15d: jmp near L_e2f2
+L_e160: sub_load si,si
+L_e162: mov [0x3342],si
+L_e166: mov ax,[0x399e]
+L_e169: mov [bp-0x4],ax
+L_e16c: mov ax,[0x399c]
+L_e16f: mov [bp-0x8],ax
+L_e172: mov [bp-0xe],ax
+L_e175: mov [bp-0x16],ax
+L_e178: mov ax,[bp-0x6]
+L_e17b: sub ax,strict word 0x33
+L_e17e: jz short L_e198
+L_e180: dec ax
+L_e181: jnz short L_e186
+L_e183: jmp near L_e214
+L_e186: dec ax
+L_e187: jnz short L_e18c
+L_e189: jmp near L_e238
+L_e18c: dec ax
+L_e18d: jz short L_e198
+L_e18f: mov [bp-0x2],si
+L_e192: mov di,[bp-0x2]
+L_e195: jmp near L_e2ad
+L_e198: mov word [0x3260],0x1
+L_e19e: mov [bp-0x2],si
+L_e1a1: mov bx,[0x399c]
+L_e1a5: test byte [bx-0x307a],0x40
+L_e1aa: jnz short L_e192
+L_e1ac: mov word [bp-0x2],0x1
+L_e1b1: mov ax,[0x3258]
+L_e1b4: shr ax,1
+L_e1b6: mov_load si,ax
+L_e1b8: mov [bp-0x14],ax
+L_e1bb: mov ax,[0x3258]
+L_e1be: mov [bp-0xc],ax
+L_e1c1: lea ax,[bp-0x18]
+L_e1c4: push ax
+L_e1c5: call ext_2b86
+L_e1c8: lea ax,[bp-0x10]
+L_e1cb: push ax
+L_e1cc: call ext_2b86
+L_e1cf: or_load si,si
+L_e1d1: jl short L_e192
+L_e1d3: lea ax,[bp-0x18]
+L_e1d6: push ax
+L_e1d7: call ext_2c72
+L_e1da: push ax
+L_e1db: lea cx,[bp-0x10]
+L_e1de: push cx
+L_e1df: mov_load di,ax
+L_e1e1: call ext_2cac
+L_e1e4: dec word [bp-0xc]
+L_e1e7: lea ax,[bp-0x10]
+L_e1ea: push ax
+L_e1eb: call ext_2b86
+L_e1ee: mov_load ax,di
+L_e1f0: mov ah,0x20
+L_e1f2: push ax
+L_e1f3: lea ax,[bp-0x10]
+L_e1f6: push ax
+L_e1f7: call ext_2cac
+L_e1fa: dec word [bp-0x14]
+L_e1fd: dec word [bp-0xc]
+L_e200: lea ax,[bp-0x18]
+L_e203: push ax
+L_e204: call ext_2b86
+L_e207: lea ax,[bp-0x10]
+L_e20a: push ax
+L_e20b: call ext_2b86
+L_e20e: dec si
+L_e20f: jns short L_e1d3
+L_e211: jmp near L_e192
+L_e214: mov di,0x1
+L_e217: mov [0x3260],di
+L_e21b: sub_load ax,ax
+L_e21d: push ax
+L_e21e: mov ah,[0x399c]
+L_e222: sub_load al,al
+L_e224: push ax
+L_e225: mov cl,[0x3258]
+L_e229: sub_load ch,ch
+L_e22b: or_load ax,cx
+L_e22d: push ax
+L_e22e: push word [0x1f70]
+L_e232: call ext_2530
+L_e235: jmp short L_e2ad
+; bytes REA does not decode as code
+L_e237: db 0x90
+L_e238: mov [bp-0x2],si
+L_e23b: mov bx,[0x399c]
+L_e23f: test byte [bx-0x307a],0x40
+L_e244: jnz short L_e249
+L_e246: jmp near L_e192
+L_e249: mov di,0xffff
+L_e24c: mov word [bp-0x14],0x1
+L_e251: mov [bp-0xc],si
+L_e254: lea ax,[bp-0x18]
+L_e257: push ax
+L_e258: call ext_2b86
+L_e25b: lea ax,[bp-0x10]
+L_e25e: push ax
+L_e25f: call ext_2b86
+L_e262: mov ax,[bp-0x14]
+L_e265: cmp [0x3258],ax
+L_e269: jc short L_e29b
+L_e26b: mov [bp-0x2],di
+L_e26e: lea ax,[bp-0x18]
+L_e271: push ax
+L_e272: call ext_2c72
+L_e275: push ax
+L_e276: lea ax,[bp-0x10]
+L_e279: push ax
+L_e27a: call ext_2cac
+L_e27d: add word [bp-0x14],0x2
+L_e281: inc word [bp-0xc]
+L_e284: lea ax,[bp-0x18]
+L_e287: push ax
+L_e288: call ext_2b86
+L_e28b: lea ax,[bp-0x10]
+L_e28e: push ax
+L_e28f: call ext_2b86
+L_e292: mov ax,[bp-0x14]
+L_e295: cmp [0x3258],ax
+L_e299: jnc short L_e26e
+L_e29b: mov dx,[0x325a]
+L_e29f: shr dx,1
+L_e2a1: mov ax,[0x399c]
+L_e2a4: call ext_1bbe
+L_e2a7: sub_load ax,ax
+L_e2a9: push ax
+L_e2aa: call ext_d8b6
+L_e2ad: or_load di,di
+L_e2af: jz short L_e2dd
+L_e2b1: or_load di,di
+L_e2b3: jng short L_e2d0
+L_e2b5: mov ax,[0x3258]
+L_e2b8: dec ax
+L_e2b9: shl word [bp-0x4],1
+L_e2bc: cmp ax,[bp-0x4]
+L_e2bf: jnc short L_e2ca
+L_e2c1: mov ax,[0x3258]
+L_e2c4: dec ax
+L_e2c5: mov_load di,ax
+L_e2c7: jmp short L_e2d5
+; bytes REA does not decode as code
+L_e2c9: db 0x90
+L_e2ca: mov di,[bp-0x4]
+L_e2cd: jmp short L_e2d5
+; bytes REA does not decode as code
+L_e2cf: db 0x90
+L_e2d0: mov di,[bp-0x4]
+L_e2d3: shr di,1
+L_e2d5: mov_load dx,di
+L_e2d7: mov ax,[bp-0x8]
+L_e2da: call ext_1bbe
+L_e2dd: mov bx,[0x399c]
+L_e2e1: mov al,[bx-0x307a]
+L_e2e5: and al,0xbc
+L_e2e7: mov si,[bp-0x6]
+L_e2ea: or al,[si+0x74eb]
+L_e2ee: mov [bx-0x307a],al
+L_e2f2: pop si
+L_e2f3: pop di
+L_e2f4: mov_load sp,bp
+L_e2f6: pop bp
+L_e2f7: ret

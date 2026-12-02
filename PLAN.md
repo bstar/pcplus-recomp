@@ -1,10 +1,12 @@
 # Complete DOS rebuild plan
 
-**Current priority (2026-11-25):** follow [the BBS calling roadmap](docs/ROADMAP_BBS.md).
-It ranks the work for the user's real Boca 14.4 → SPA2102 → SynthModem → BBS
-session (menus, setup, dialing directory, ZMODEM and the other transfers) and
-defines how long autonomous sessions pick and close goals. The objective below
-stays open; Host mode remains last.
+**Current priority (2026-12-01):** the decompilation/recompilation itself. The
+[recovery coverage ledger](docs/RECOVERY_COVERAGE.md) measures it: 91.6% of
+original instructions now have exact source (36.1% in analysed modules); only
+Host mode is left. Next: promote lifted code to analysed modules and link
+recovered code into products. The [BBS calling roadmap](docs/ROADMAP_BBS.md)
+(G1/G2 done in software) waits on hardware details from the user. Host mode
+remains last.
 
 ## Active objective: complete the source-only PCPlus reconstruction
 
