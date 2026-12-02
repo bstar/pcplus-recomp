@@ -8,7 +8,7 @@ install or private configuration is read.
 --control rebuilds the qualified capability27 package
 (docs/validation/aspect-screen-package.json) and fails unless all 17 staged
 files match it byte for byte. The default adds the BBS terminal opt-ins
-(--ansi-profiles --dec-graphics --bbs-csi --vt52) to the same parent and the
+(--ansi-profiles --dec-graphics --bbs-csi --vt52 --modern-results) to the same parent and the
 matching --ansi-profiles settings editor, and stages it for a separate DOS
 directory (default C:\\PCPLUSBB) so the known-good install stays the fallback.
 See docs/BBS_HARDWARE_CANDIDATE.md.
@@ -24,7 +24,7 @@ QUALIFIED=ROOT/'docs/validation/aspect-screen-package.json'
 # Parent flags of the qualified screen-parent-v6 (tools/rebuild-asio-checkpoint.py).
 PARENT=[*RECIPE['terminal_flags'],'--aspect-get-display','--aspect-get-policy','--compiler-lease-bridge',
  '--aspect-terminal-query','--aspect-hitkey','--aspect-state-builtins','--aspect-screen-commands','--chat-send-mode']
-BBS_OPT_INS=['--ansi-profiles','--dec-graphics','--bbs-csi','--vt52']
+BBS_OPT_INS=['--ansi-profiles','--dec-graphics','--bbs-csi','--vt52','--modern-results']
 SETUP=['--custom-irq','--chat-mode','--mouse','--notice-sound']
 # screen-child-base-v4 / screen-child-overlay-v4 recipe.
 CHILD=dict(parent_render=True,notice_bank=True,notice_sound=True,notice_input=True,notice_help=True,

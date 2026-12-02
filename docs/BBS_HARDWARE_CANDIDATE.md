@@ -8,7 +8,7 @@ the known-good install is untouched and stays the fallback.
 
 | File | Known-good | Candidate | Why |
 | --- | --- | --- | --- |
-| TERMINAL.EXE | `7f5b3b03…` | `d59221a3…` | adds `--ansi-profiles --dec-graphics --bbs-csi --vt52` |
+| TERMINAL.EXE | `7f5b3b03…` | `efc5db03…` | adds `--ansi-profiles --dec-graphics --bbs-csi --vt52 --modern-results` |
 | PRMEDIT.EXE | `1c4ad063…` | `21dc7dc2…` | adds `--ansi-profiles` (profile IDs 2..11 in SETUP) |
 | PCLINE.OVL, PCMETA.OVL, PCCOMP.OVL | — | rebuilt | linked against the new parent's map; must match it |
 | README.TXT, START.BAT, SETUP.BAT, VERSION.TXT | — | changed | `C:\PCPLUSBB` paths, a BBS options paragraph and the new source identity |
@@ -21,6 +21,9 @@ What the opt-ins do:
 - **SETUP terminal profile** accepts the ANSI-family IDs 2 through 11 ([details](ANSI_FAMILY_PROFILES.md)).
 - **DEC line drawing:** `ESC(0` draws box characters.
 - **VT52 mode:** `ESC[?2l` switches to VT52, and `ESC <` returns ([details](VT52.md)).
+- **CONNECT results** (G2) are read per line. `CONNECT 14400/ARQ` connects
+  whatever slot 0 says, and autobaud follows only real DTE rates, never a
+  generic CONNECT ([details](CONNECT_RESULTS.md)).
 - **Modern CSI:** unknown CSI sequences are consumed instead of printed, for example SyncTERM's `ESC[=255h`. HPA, HPR, VPA and VPR are supported ([details](BBS_CSI.md)).
 
 ## Build
@@ -61,12 +64,18 @@ board:
 2. Esc, arrows, Home/End and Delete in the board's editor behave the same.
 3. A ZMODEM download completes (note the file size and whether the SHA-256
    matches).
-4. *Optional:* in SETUP set the terminal profile to 2 (VT100). Redial and
+4. Note the exact CONNECT line the Boca prints (H1). With your current
+   settings, the call should connect as before.
+5. *Optional:* in SETUP set the terminal profile to 2 (VT100). Redial and
    check that the board still renders, then set it back to 6.
 
-## Software evidence (2026-11-25)
+## Software evidence (2026-11-25; re-run 2026-12-01 on TERMINAL `efc5db03`)
 
-All runs are in DOSBox-X with no physical modem.
+All runs are in DOSBox-X with no physical modem. On 2026-12-01 the package
+workflows and the ENiGMA session were re-run on the `--modern-results`
+candidate, rebuilt from a `git archive` of `65ae514`. The ENiGMA session's
+final screen and the 48 bytes the terminal sent match the known-good run
+exactly.
 
 - **Package DOS workflows:** START splash, SETUP, Alt-P line, Alt-M meta,
   keymap editor and Chat/Help on COM3/IRQ5 with an 8086 all pass.
@@ -77,6 +86,8 @@ All runs are in DOSBox-X with no physical modem.
 - **Opt-in harnesses:** `test_bbs_csi_dos.py` (profiles 6 and 4),
   `test_ansi_profiles_dos.py` (2, 9, 11, and the refusal of 12) and
   `test_vt52_dos.py` all pass on the candidate parent.
+- **CONNECT results:** `test_modern_results_dos.py --full-parent` passes all
+  six cases on the candidate parent.
 - **Known-good control:** `build_bbs_candidate.py --control` reproduces all 17
   files.
 

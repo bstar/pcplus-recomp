@@ -236,6 +236,9 @@ terminal_connection_start_impl:
  call connection_responses_reset_service
  call reset_clock
  mov word [connection_result],0xffff
+%ifdef TERMINAL_MODERN_RESULTS
+ call modern_results_reset
+%endif
  mov byte [connection_carrier_seen],0
  mov word [connection_state],1
  mov si,message_initializing
@@ -442,6 +445,9 @@ start_dial:
  call connection_uart_clear_service
  call connection_responses_reset_service
  mov word [connection_result],0xffff
+%ifdef TERMINAL_MODERN_RESULTS
+ call modern_results_reset
+%endif
  mov word [connection_state],2
  mov si,message_dialing
  call connection_notice_service
@@ -527,6 +533,22 @@ terminal_connection_poll_impl:
  mov ax,[connection_result]
  cmp ax,0xffff
  je .done
+%ifdef TERMINAL_MODERN_RESULTS
+ ; Parsed CONNECT line: 100h+i names DTE rate i, 1ffh keeps the rate.
+ cmp ax,0x100
+ jb .classic_result
+ cmp ax,0x1ff
+ je .connected
+ sub ax,0x100
+ cmp word [terminal_modem_settings+MI_AUTOBAUD],0
+ je .connected
+ cmp ax,[connection_baud_index]
+ je .connected
+ mov dx,ax
+ mov [connection_baud_index],dx
+ jmp .set_rate
+.classic_result:
+%endif
  mov bx,[terminal_modem_settings+MI_AUTOBAUD]
  push bx
  push word [connection_baud_index]
@@ -543,6 +565,7 @@ terminal_connection_poll_impl:
  mov [connection_baud_index],dx
  or bx,bx
  jz .connected
+.set_rate:
  mov bx,dx
  shl bx,1
  shl bx,1
@@ -883,6 +906,9 @@ terminal_connection_receive_impl:
  call connection_responses_feed_service
  pop bx
  jc .bad_matcher
+%ifdef TERMINAL_MODERN_RESULTS
+ call modern_results_feed
+%endif
  cmp ax,0xffff
  je .consume
  mov [connection_result],ax
@@ -956,6 +982,9 @@ terminal_transfer_set_budget_impl:
 %define MODEM_SERVICE FAR_NAMED_SERVICE
 %define MODEM_CDECL_SERVICE FAR_CDECL_SERVICE
 %include "modem_abi.inc"
+%ifdef TERMINAL_MODERN_RESULTS
+%include "modern_results.inc"
+%endif
 
 %ifdef TERMINAL_PHONE_LOG_EVENTS
 ; Logger errors do not alter the transport's state/status or its hangup policy.
