@@ -53,7 +53,7 @@
     "0xe28a": "ev_817d8b1b771037b4699f48f287a0c2afc4eee9e3ef10a25a630345e9a96f8df8",
     "0xe2ae": "ev_24d771fdcb47099509afeb78ee3a73a1939386aaeab7fa39a83fdf677d83a85d"
    },
-   "named_global_operands": 93
+   "named_global_operands": 219
   },
   {
    "file": "reconstruction/zmodem/send.asm",
@@ -90,7 +90,7 @@
     "0xef0a": "ev_1bf80477ebf140660850022011ce20848052c450272b0bf63d451ea1321469a6",
     "0xef7b": "ev_800fafc7ef2cd1cd6c0991cc9da8d544eae4140d8b46fc00e913e997cc73cc45"
    },
-   "named_global_operands": 81
+   "named_global_operands": 234
   },
   {
    "file": "reconstruction/zmodem/receive.asm",
@@ -125,7 +125,7 @@
     "0xebfc": "ev_c3b0acdfc5ca1095f684d5ce53e7a97b7541dff0ea0428b687f8cff7b71ebf66",
     "0xec75": "ev_ef94821a6ce0e88037886884aaafef225ccc3c00e789d41ee96a2ed8fd0c1122"
    },
-   "named_global_operands": 82
+   "named_global_operands": 137
   }
  ],
  "scope": "Exact flat re-expression of overlays 28-30. Not linked into any product yet; the maintained terminal still uses its independent ZMODEM codec.",

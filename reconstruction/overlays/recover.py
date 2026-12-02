@@ -17,19 +17,19 @@ import lift
 
 # overlay -> role as established by existing docs (analyst interpretation)
 ROLES={
- 1:'unassigned (child of resident; no recorded role yet)',
+ 1:'shared file-list picker used by overlays 2, 3 and 8',
  6:'dialing directory record editor (docs/DIRECTORY.md, e3b0..f023)',
- 9:'Host mode core (docs/FEATURES.md F14)',
- 7:'dialing directory entry operations (entry erase E45A; docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md)',
- 10:'Host mode child of overlay 9, first variant of the e530 window (docs/FEATURES.md F14)',
- 11:'Host mode child of overlay 9, second variant of the e530 window (docs/FEATURES.md F14)',
- 22:'transfer engine family 21 child (32-byte stub)',
- 23:'alternate transfer engine reached through resident d0a7 (docs/TRANSFER_BATCH_SEND.md)',
- 24:'alternate transfer engine (overlay 22 sibling)',
- 25:'SEALINK/filename-block engine reached at f0e0 (docs/TRANSFER_BATCH_SEND.md)',
- 26:'alternate transfer engine (overlay 25 sibling)',
- 27:'alternate transfer engine reached through resident d083 (docs/TRANSFER_BATCH_SEND.md)',
- 31:'translation table editor (docs/TRANSLATION.md)',
+ 7:'dialing directory entry operations: erase, dialing codes, listing (docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md)',
+ 9:'Host mode core: caller I/O, logon, command loop (docs/FEATURES.md F14)',
+ 10:'Host mode entry, wait-for-call and command handlers; first variant of the e530 window (docs/FEATURES.md F14)',
+ 11:'Host mode message base; second variant of the e530 window (docs/FEATURES.md F14)',
+ 22:'serial drain helper shared by the WXMODEM overlays 23 and 24',
+ 23:'WXMODEM send (docs/TRANSFER_BATCH_SEND.md)',
+ 24:'WXMODEM receive',
+ 25:'SEALINK send, reached at f0e0 (docs/TRANSFER_BATCH_SEND.md)',
+ 26:'SEALINK receive',
+ 27:'IMODEM send and receive (docs/TRANSFER_BATCH_SEND.md)',
+ 31:'pull-down menu line and translation table editor (docs/TRANSLATION.md)',
 }
 
 def main():

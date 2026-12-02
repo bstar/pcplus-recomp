@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 1: unassigned (child of resident; no recorded role yet).
+; Recovered PCPlus 2.01 overlay 1: shared file-list picker used by overlays 2, 3 and 8.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 1, CS-relative [0xd0d0, 0xd4d0), file offset 58080, 1024 bytes.
@@ -14,8 +14,8 @@ ORG 0xd0d0
 %define ui_window_restore 0x4015
 %define ui_error_message 0x427f
 %define meta_editor_inverse 0x4a04
-%define ext_5b54 0x5b54
-%define ext_5b68 0x5b68
+%define dos_find_first 0x5b54
+%define dos_find_next 0x5b68
 %define erase_scroll_down 0x6ec2
 %define erase_scroll_up 0x6edc
 %define ui_printf 0x75e8
@@ -24,19 +24,25 @@ ORG 0xd0d0
 %define crt_sprintf 0x82b6
 %define crt_strchr 0x8c2a
 %define crt_strcmpi 0x93de
-%define ext_9476 0x9476
+%define crt_strcmp 0x9476
+%define mouse_scale_x 0x2068 ; DS global
+%define file_picker_count 0x8f94 ; DS global
+%define file_picker_cursor_row 0x8f96 ; DS global
+%define file_picker_top 0x8f98 ; DS global
+%define file_picker_names 0x8f9a ; DS global
+%define clipboard_work_name 0xce6a ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-fn_d0d0:
+file_picker_choose:
         push bp
 L_d0d1: mov_load bp,sp
 L_d0d3: sub sp,0x8
 L_d0d6: push di
 L_d0d7: push si
 L_d0d8: mov di,[bp+0x4]
-L_d0db: mov word [0x8f9a],0xc062
+L_d0db: mov word [file_picker_names],0xc062
 L_d0e1: push di
 L_d0e2: mov ax,0x5e6d
 L_d0e5: push ax
@@ -46,7 +52,7 @@ L_d0ea: call crt_sprintf
 L_d0ed: add sp,0x6
 L_d0f0: sub_load ax,ax
 L_d0f2: push ax
-L_d0f3: call ext_5b54
+L_d0f3: call dos_find_first
 L_d0f6: pop bx
 L_d0f7: or_load ax,ax
 L_d0f9: jnz short L_d10d
@@ -62,7 +68,7 @@ L_d10b: pop bx
 L_d10c: pop bx
 L_d10d: sub_load ax,ax
 L_d10f: push ax
-L_d110: call ext_5b54
+L_d110: call dos_find_first
 L_d113: pop bx
 L_d114: or_load ax,ax
 L_d116: jnz short L_d131
@@ -72,7 +78,7 @@ L_d11d: mov ax,0xce6a
 L_d120: push ax
 L_d121: call crt_sprintf
 L_d124: add sp,0x6
-L_d127: lea bx,[0xce6a]
+L_d127: lea bx,[clipboard_work_name]
 L_d12b: call ui_error_message
 L_d12e: jmp near L_d2fa
 L_d131: mov ax,0x5e78
@@ -88,7 +94,7 @@ L_d148: mov ax,0x321
 L_d14b: push ax
 L_d14c: call ui_printf
 L_d14f: add sp,0x8
-L_d152: mov word [0x8f94],0x0
+L_d152: mov word [file_picker_count],0x0
 L_d158: mov ax,0x2e
 L_d15b: push ax
 L_d15c: mov ax,0xce3e
@@ -102,28 +108,28 @@ L_d169: jz short L_d16e
 L_d16b: mov byte [si],0x0
 L_d16e: mov ax,0xce3e
 L_d171: push ax
-L_d172: inc word [0x8f94]
-L_d176: mov ax,[0x8f94]
+L_d172: inc word [file_picker_count]
+L_d176: mov ax,[file_picker_count]
 L_d179: mov cx,0x9
 L_d17c: mul cx
-L_d17e: add ax,[0x8f9a]
+L_d17e: add ax,[file_picker_names]
 L_d182: push ax
 L_d183: call crt_strcpy
 L_d186: pop bx
 L_d187: pop bx
-L_d188: cmp word [0x8f94],0x3e9
+L_d188: cmp word [file_picker_count],0x3e9
 L_d18e: jnc short L_d19b
 L_d190: sub_load ax,ax
 L_d192: push ax
-L_d193: call ext_5b68
+L_d193: call dos_find_next
 L_d196: pop bx
 L_d197: or_load ax,ax
 L_d199: jnz short L_d158
-L_d19b: call fn_d446
+L_d19b: call file_picker_sort_names
 L_d19e: mov ax,0x1
-L_d1a1: mov [0x8f98],ax
-L_d1a4: mov [0x8f96],ax
-L_d1a7: call fn_d304
+L_d1a1: mov [file_picker_top],ax
+L_d1a4: mov [file_picker_cursor_row],ax
+L_d1a7: call file_picker_draw_page
 L_d1aa: mov ax,0x21ac
 L_d1ad: push ax
 L_d1ae: call ui_status_message
@@ -152,76 +158,76 @@ L_d1ea: jnz short L_d1ef
 L_d1ec: jmp near L_d295
 L_d1ef: call sound_beep
 L_d1f2: jmp short L_d1bb
-L_d1f4: cmp word [0x8f96],0x1
+L_d1f4: cmp word [file_picker_cursor_row],0x1
 L_d1f9: jz short L_d213
 L_d1fb: mov ax,0x1
 L_d1fe: push ax
 L_d1ff: sub_load cx,cx
 L_d201: push cx
-L_d202: call fn_d38a
-L_d205: dec word [0x8f96]
+L_d202: call file_picker_draw_row
+L_d205: dec word [file_picker_cursor_row]
 L_d209: mov ax,0x1
 L_d20c: push ax
 L_d20d: push ax
-L_d20e: call fn_d38a
+L_d20e: call file_picker_draw_row
 L_d211: jmp short L_d1bb
-L_d213: cmp word [0x8f98],0x1
+L_d213: cmp word [file_picker_top],0x1
 L_d218: jz short L_d1bb
 L_d21a: mov ax,0x1
 L_d21d: push ax
-L_d21e: call fn_d3e9
+L_d21e: call file_picker_scroll_line
 L_d221: jmp short L_d1bb
-L_d223: cmp word [0x8f98],0x1
+L_d223: cmp word [file_picker_top],0x1
 L_d228: jna short L_d1bb
-L_d22a: cmp word [0x8f98],0x10
+L_d22a: cmp word [file_picker_top],0x10
 L_d22f: jc short L_d238
-L_d231: sub word [0x8f98],0xf
+L_d231: sub word [file_picker_top],0xf
 L_d236: jmp short L_d23e
-L_d238: mov word [0x8f98],0x1
-L_d23e: call fn_d304
+L_d238: mov word [file_picker_top],0x1
+L_d23e: call file_picker_draw_page
 L_d241: jmp near L_d1bb
-L_d244: cmp word [0x8f94],0xf
+L_d244: cmp word [file_picker_count],0xf
 L_d249: jna short L_d253
-L_d24b: mov ax,[0x8f94]
+L_d24b: mov ax,[file_picker_count]
 L_d24e: sub ax,strict word 0xe
 L_d251: jmp short L_d256
 L_d253: mov ax,0x1
-L_d256: mov [0x8f98],ax
+L_d256: mov [file_picker_top],ax
 L_d259: jmp short L_d23e
-L_d25b: mov ax,[0x8f96]
-L_d25e: add ax,[0x8f98]
-L_d262: cmp ax,[0x8f94]
+L_d25b: mov ax,[file_picker_cursor_row]
+L_d25e: add ax,[file_picker_top]
+L_d262: cmp ax,[file_picker_count]
 L_d266: jna short L_d26b
 L_d268: jmp near L_d1bb
-L_d26b: cmp word [0x8f96],0xf
+L_d26b: cmp word [file_picker_cursor_row],0xf
 L_d270: jnc short L_d282
 L_d272: mov ax,0x1
 L_d275: push ax
 L_d276: sub_load cx,cx
 L_d278: push cx
-L_d279: call fn_d38a
-L_d27c: inc word [0x8f96]
+L_d279: call file_picker_draw_row
+L_d27c: inc word [file_picker_cursor_row]
 L_d280: jmp short L_d209
-L_d282: mov ax,[0x8f94]
+L_d282: mov ax,[file_picker_count]
 L_d285: sub ax,strict word 0xf
-L_d288: cmp ax,[0x8f98]
+L_d288: cmp ax,[file_picker_top]
 L_d28c: jnc short L_d291
 L_d28e: jmp near L_d1bb
 L_d291: sub_load ax,ax
 L_d293: jmp short L_d21d
-L_d295: mov ax,[0x8f98]
+L_d295: mov ax,[file_picker_top]
 L_d298: add ax,strict word 0xf
-L_d29b: cmp ax,[0x8f94]
+L_d29b: cmp ax,[file_picker_count]
 L_d29f: jna short L_d2a4
 L_d2a1: jmp near L_d1bb
-L_d2a4: add word [0x8f98],0xf
+L_d2a4: add word [file_picker_top],0xf
 L_d2a9: jmp short L_d23e
 L_d2ab: push di
-L_d2ac: mov ax,[0x8f98]
-L_d2af: add ax,[0x8f96]
+L_d2ac: mov ax,[file_picker_top]
+L_d2af: add ax,[file_picker_cursor_row]
 L_d2b3: mov cx,0x9
 L_d2b6: mul cx
-L_d2b8: add ax,[0x8f9a]
+L_d2b8: add ax,[file_picker_names]
 L_d2bc: sub_load ax,cx
 L_d2be: push ax
 L_d2bf: mov ax,0x5e72
@@ -236,7 +242,7 @@ L_d2d1: mov ax,0x5e78
 L_d2d4: push ax
 L_d2d5: call ui_window_restore
 L_d2d8: add sp,0x6
-L_d2db: mov ax,[0x2068]
+L_d2db: mov ax,[mouse_scale_x]
 L_d2de: mov [0x7a50],ax
 L_d2e1: mov ax,0x1
 L_d2e4: jmp short L_d2fc
@@ -246,7 +252,7 @@ L_d2ea: mov ax,0x5e78
 L_d2ed: push ax
 L_d2ee: call ui_window_restore
 L_d2f1: add sp,0x6
-L_d2f4: mov ax,[0x2068]
+L_d2f4: mov ax,[mouse_scale_x]
 L_d2f7: mov [0x7a50],ax
 L_d2fa: sub_load ax,ax
 L_d2fc: pop si
@@ -255,13 +261,13 @@ L_d2fe: mov_load sp,bp
 L_d300: pop bp
 L_d301: ret word 0x2
 
-fn_d304:
+file_picker_draw_page:
         push bp
 L_d305: mov_load bp,sp
 L_d307: sub sp,0x2
 L_d30a: push di
 L_d30b: push si
-L_d30c: mov word [0x8f96],0x1
+L_d30c: mov word [file_picker_cursor_row],0x1
 L_d312: mov si,0x523
 L_d315: sub_load ax,ax
 L_d317: push ax
@@ -271,15 +277,15 @@ L_d31c: mov ax,0x132d
 L_d31f: push ax
 L_d320: push word [0x1f78]
 L_d324: call erase_scroll_up
-L_d327: mov ax,[0x8f98]
+L_d327: mov ax,[file_picker_top]
 L_d32a: mov_load di,ax
 L_d32c: mov cx,0x9
 L_d32f: imul cx
 L_d331: mov [bp-0x2],ax
 L_d334: jmp short L_d35b
-L_d336: cmp [0x8f94],di
+L_d336: cmp [file_picker_count],di
 L_d33a: jc short L_d361
-L_d33c: mov ax,[0x8f9a]
+L_d33c: mov ax,[file_picker_names]
 L_d33f: add ax,[bp-0x2]
 L_d342: push ax
 L_d343: push word [0x5e82]
@@ -293,8 +299,8 @@ L_d35a: inc di
 L_d35b: cmp si,0x1400
 L_d35f: jc short L_d336
 L_d361: mov ax,0x9
-L_d364: mul word [0x8f98]
-L_d368: add ax,[0x8f9a]
+L_d364: mul word [file_picker_top]
+L_d368: add ax,[file_picker_names]
 L_d36c: push ax
 L_d36d: push word [0x5e82]
 L_d371: push word [0x1f78]
@@ -311,17 +317,17 @@ L_d386: mov_load sp,bp
 L_d388: pop bp
 L_d389: ret
 
-fn_d38a:
+file_picker_draw_row:
         push bp
 L_d38b: mov_load bp,sp
 L_d38d: push di
 L_d38e: push si
-L_d38f: mov si,[0x8f98]
+L_d38f: mov si,[file_picker_top]
 L_d393: cmp word [bp+0x6],0x0
 L_d397: jz short L_d3aa
 L_d399: cmp word [bp+0x6],0x1
 L_d39d: jnz short L_d3a5
-L_d39f: mov ax,[0x8f96]
+L_d39f: mov ax,[file_picker_cursor_row]
 L_d3a2: dec ax
 L_d3a3: jmp short L_d3a8
 L_d3a5: mov ax,0xe
@@ -337,11 +343,11 @@ L_d3bc: mov di,[0x1f78]
 L_d3c0: mov_load ax,si
 L_d3c2: mov cx,0x9
 L_d3c5: mul cx
-L_d3c7: add ax,[0x8f9a]
+L_d3c7: add ax,[file_picker_names]
 L_d3cb: push ax
 L_d3cc: push word [0x5e82]
 L_d3d0: push di
-L_d3d1: mov al,[0x8f96]
+L_d3d1: mov al,[file_picker_cursor_row]
 L_d3d4: add al,0x4
 L_d3d6: mov cl,0x23
 L_d3d8: mov_load ch,al
@@ -354,7 +360,7 @@ L_d3e3: mov_load sp,bp
 L_d3e5: pop bp
 L_d3e6: ret word 0x4
 
-fn_d3e9:
+file_picker_scroll_line:
         push bp
 L_d3ea: mov_load bp,sp
 L_d3ec: cmp word [bp+0x4],0x0
@@ -362,7 +368,7 @@ L_d3f0: jz short L_d414
 L_d3f2: sub_load ax,ax
 L_d3f4: push ax
 L_d3f5: push ax
-L_d3f6: call fn_d38a
+L_d3f6: call file_picker_draw_row
 L_d3f9: mov ax,0x1
 L_d3fc: push ax
 L_d3fd: mov cx,0x522
@@ -371,14 +377,14 @@ L_d401: mov cx,0x132d
 L_d404: push cx
 L_d405: push word [0x1f78]
 L_d409: call erase_scroll_down
-L_d40c: dec word [0x8f98]
+L_d40c: dec word [file_picker_top]
 L_d410: sub_load ax,ax
 L_d412: jmp short L_d438
 L_d414: mov ax,0x2
 L_d417: push ax
 L_d418: sub_load cx,cx
 L_d41a: push cx
-L_d41b: call fn_d38a
+L_d41b: call file_picker_draw_row
 L_d41e: mov ax,0x1
 L_d421: push ax
 L_d422: mov cx,0x522
@@ -387,23 +393,23 @@ L_d426: mov cx,0x132d
 L_d429: push cx
 L_d42a: push word [0x1f78]
 L_d42e: call erase_scroll_up
-L_d431: inc word [0x8f98]
+L_d431: inc word [file_picker_top]
 L_d435: mov ax,0x2
 L_d438: push ax
 L_d439: mov ax,0x1
 L_d43c: push ax
-L_d43d: call fn_d38a
+L_d43d: call file_picker_draw_row
 L_d440: mov_load sp,bp
 L_d442: pop bp
 L_d443: ret word 0x2
 
-fn_d446:
+file_picker_sort_names:
         push bp
 L_d447: mov_load bp,sp
 L_d449: sub sp,0xa
 L_d44c: push di
 L_d44d: push si
-L_d44e: mov ax,[0x8f9a]
+L_d44e: mov ax,[file_picker_names]
 L_d451: add ax,strict word 0x9
 L_d454: push ax
 L_d455: lea ax,[bp-0xa]
@@ -414,7 +420,7 @@ L_d45d: pop bx
 L_d45e: mov di,0x2
 L_d461: mov si,0x12
 L_d464: jmp short L_d4ad
-L_d466: mov ax,[0x8f9a]
+L_d466: mov ax,[file_picker_names]
 L_d469: add_load ax,si
 L_d46b: push ax
 L_d46c: sub ax,strict word 0x9
@@ -424,7 +430,7 @@ L_d473: pop bx
 L_d474: pop bx
 L_d475: or_load ax,ax
 L_d477: jng short L_d4a9
-L_d479: mov ax,[0x8f9a]
+L_d479: mov ax,[file_picker_names]
 L_d47c: add_load ax,si
 L_d47e: sub ax,strict word 0x9
 L_d481: push ax
@@ -433,7 +439,7 @@ L_d485: push ax
 L_d486: call crt_strcpy
 L_d489: pop bx
 L_d48a: pop bx
-L_d48b: mov ax,[0x8f9a]
+L_d48b: mov ax,[file_picker_names]
 L_d48e: add_load ax,si
 L_d490: push ax
 L_d491: sub ax,strict word 0x9
@@ -443,7 +449,7 @@ L_d498: pop bx
 L_d499: pop bx
 L_d49a: lea ax,[bp-0xa]
 L_d49d: push ax
-L_d49e: mov ax,[0x8f9a]
+L_d49e: mov ax,[file_picker_names]
 L_d4a1: add_load ax,si
 L_d4a3: push ax
 L_d4a4: call crt_strcpy
@@ -451,14 +457,14 @@ L_d4a7: pop bx
 L_d4a8: pop bx
 L_d4a9: add si,0x9
 L_d4ac: inc di
-L_d4ad: cmp [0x8f94],di
+L_d4ad: cmp [file_picker_count],di
 L_d4b1: jnc short L_d466
-L_d4b3: mov ax,[0x8f9a]
+L_d4b3: mov ax,[file_picker_names]
 L_d4b6: add ax,strict word 0x9
 L_d4b9: push ax
 L_d4ba: lea ax,[bp-0xa]
 L_d4bd: push ax
-L_d4be: call ext_9476
+L_d4be: call crt_strcmp
 L_d4c1: pop bx
 L_d4c2: pop bx
 L_d4c3: or_load ax,ax

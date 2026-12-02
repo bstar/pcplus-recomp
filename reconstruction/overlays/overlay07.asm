@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 7: dialing directory entry operations (entry erase E45A; docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md).
+; Recovered PCPlus 2.01 overlay 7: dialing directory entry operations: erase, dialing codes, listing (docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md).
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 7, CS-relative [0xe3b0, 0xeb00), file offset 74720, 1872 bytes.
@@ -9,7 +9,7 @@ CPU 8086
 ORG 0xe3b0
 %define help_resolve 0x353d
 %define sound_beep 0x376d
-%define ext_379e 0x379e
+%define ui_wait_two_seconds 0x379e
 %define ui_window_save 0x3fc7
 %define ui_window_restore 0x4015
 %define ui_window_draw 0x4056
@@ -25,7 +25,7 @@ ORG 0xe3b0
 %define cursor_shape_hide 0x6e5a
 %define screen_cursor_pack 0x6e66
 %define ui_printf 0x75e8
-%define local_window_keyboard_select 0x780e
+%define ui_draw_label_table 0x780e
 %define dial_read_key 0x7878
 %define dial_edit_number 0x7880
 %define aspect_serial_upper_byte 0x8252
@@ -40,15 +40,21 @@ ORG 0xe3b0
 %define crt_strupr 0x9128
 %define native_string_far_copy 0x9286
 %define aspect_string_fill 0x9736
-%define phone_log_fprintf 0x9786
-%define ext_dd28 0xdd28
-%define ext_dd94 0xdd94
-%define ext_ddb6 0xddb6
+%define crt_fprintf 0x9786
+%define directory_write_entry 0xdd28
+%define directory_cache_store_entry 0xdd94
+%define directory_cache_load_entry 0xddb6
+%define directory_marked_count 0x6f50 ; DS global
+%define directory_file 0xe648 ; DS global
+%define directory_records_segment 0xe64a ; DS global
+%define directory_records_offset 0xe64c ; DS global
+%define directory_local_segment 0xe64e ; DS global
+%define directory_current_record 0xe650 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-entry_e3b0:
+directory_erase_entries:
         push bp
 L_e3b1: mov_load bp,sp
 L_e3b3: sub sp,0x8
@@ -60,9 +66,9 @@ L_e3bc: call ui_window_save
 L_e3bf: pop bx
 L_e3c0: mov_load di,ax
 L_e3c2: mov [bp-0x6],dx
-L_e3c5: cmp word [0x6f50],0x0
+L_e3c5: cmp word [directory_marked_count],0x0
 L_e3ca: jz short L_e40f
-L_e3cc: push word [0x6f50]
+L_e3cc: push word [directory_marked_count]
 L_e3d0: mov ax,0x6d4a
 L_e3d3: push ax
 L_e3d4: push word [0x1f78]
@@ -83,7 +89,7 @@ L_e3f8: jmp short L_e407
 L_e3fa: cmp byte [si-0x1a82],0x0
 L_e3ff: jz short L_e406
 L_e401: push si
-L_e402: call fn_e45a
+L_e402: call directory_erase_entry
 L_e405: pop bx
 L_e406: inc si
 L_e407: cmp si,0xc9
@@ -106,9 +112,9 @@ L_e430: call aspect_abort_yesno
 L_e433: or_load ax,ax
 L_e435: jz short L_e446
 L_e437: push word [bp+0x4]
-L_e43a: call fn_e45a
+L_e43a: call directory_erase_entry
 L_e43d: pop bx
-L_e43e: push word [0xe648]
+L_e43e: push word [directory_file]
 L_e442: call crt_fflush
 L_e445: pop bx
 L_e446: push word [bp-0x6]
@@ -123,36 +129,36 @@ L_e456: mov_load sp,bp
 L_e458: pop bp
 L_e459: ret
 
-fn_e45a:
+directory_erase_entry:
         push bp
 L_e45b: mov_load bp,sp
 L_e45d: mov bx,[bp+0x4]
 L_e460: cmp byte [bx-0x1a82],0x0
 L_e465: jz short L_e470
 L_e467: mov byte [bx-0x1a82],0x0
-L_e46c: dec word [0x6f50]
+L_e46c: dec word [directory_marked_count]
 L_e470: mov ax,0x72
 L_e473: push ax
 L_e474: imul word [bp+0x4]
-L_e477: add ax,[0xe64c]
+L_e477: add ax,[directory_records_offset]
 L_e47b: push ax
-L_e47c: push word [0xe64a]
+L_e47c: push word [directory_records_segment]
 L_e480: mov ax,0x6f58
 L_e483: push ax
-L_e484: push word [0xe64e]
+L_e484: push word [directory_local_segment]
 L_e488: call native_string_far_copy
 L_e48b: mov_load sp,bp
 L_e48d: mov ax,0x1
 L_e490: push ax
 L_e491: push word [bp+0x4]
-L_e494: call ext_dd28
+L_e494: call directory_write_entry
 L_e497: pop bx
 L_e498: pop bx
 L_e499: mov_load sp,bp
 L_e49b: pop bp
 L_e49c: ret
 
-entry_e49d:
+directory_edit_dialing_codes:
         push bp
 L_e49e: mov_load bp,sp
 L_e4a0: sub sp,0x12
@@ -176,7 +182,7 @@ L_e4c6: push word [0x1f7a]
 L_e4ca: call ui_window_draw
 L_e4cd: mov ax,0x6870
 L_e4d0: push ax
-L_e4d1: call local_window_keyboard_select
+L_e4d1: call ui_draw_label_table
 L_e4d4: mov ax,0x90c
 L_e4d7: push ax
 L_e4d8: push word [0x1f78]
@@ -314,10 +320,10 @@ L_e60f: mov ax,[bp-0x10]
 L_e612: cwd
 L_e613: push dx
 L_e614: push ax
-L_e615: push word [0xe648]
+L_e615: push word [directory_file]
 L_e619: call crt_fseek
 L_e61c: add sp,0x8
-L_e61f: push word [0xe648]
+L_e61f: push word [directory_file]
 L_e623: mov ax,0x1
 L_e626: push ax
 L_e627: mov ax,0x19
@@ -325,7 +331,7 @@ L_e62a: push ax
 L_e62b: push di
 L_e62c: call crt_fwrite
 L_e62f: add sp,0x8
-L_e632: push word [0xe648]
+L_e632: push word [directory_file]
 L_e636: call crt_fflush
 L_e639: pop bx
 L_e63a: jmp near L_e565
@@ -374,11 +380,11 @@ L_e699: mov_load cx,ax
 L_e69b: cwd
 L_e69c: push dx
 L_e69d: push ax
-L_e69e: push word [0xe648]
+L_e69e: push word [directory_file]
 L_e6a2: mov [bp-0x12],cx
 L_e6a5: call crt_fseek
 L_e6a8: add sp,0x8
-L_e6ab: push word [0xe648]
+L_e6ab: push word [directory_file]
 L_e6af: mov ax,0x1
 L_e6b2: push ax
 L_e6b3: mov ax,0x19
@@ -388,7 +394,7 @@ L_e6ba: add ax,0xe484
 L_e6bd: push ax
 L_e6be: call crt_fwrite
 L_e6c1: add sp,0x8
-L_e6c4: push word [0xe648]
+L_e6c4: push word [directory_file]
 L_e6c8: call crt_fflush
 L_e6cb: pop bx
 L_e6cc: mov_load ax,di
@@ -452,7 +458,7 @@ L_e74b: mov_load sp,bp
 L_e74d: pop bp
 L_e74e: ret
 
-entry_e74f:
+directory_write_listing:
         push bp
 L_e750: mov_load bp,sp
 L_e752: sub sp,0x28
@@ -525,7 +531,7 @@ L_e7ea: mov ax,0xe03
 L_e7ed: push ax
 L_e7ee: call ui_printf
 L_e7f1: add sp,0x8
-L_e7f4: call ext_379e
+L_e7f4: call ui_wait_two_seconds
 L_e7f7: jmp near L_e97f
 L_e7fa: mov ax,0x6db0
 L_e7fd: push ax
@@ -551,7 +557,7 @@ L_e82b: call ui_printf
 L_e82e: add sp,0x8
 L_e831: push word [bp-0x4]
 L_e834: push di
-L_e835: call fn_e995
+L_e835: call directory_listing_page_header
 L_e838: pop bx
 L_e839: pop bx
 L_e83a: mov si,0x1
@@ -565,9 +571,9 @@ L_e84d: cmp ax,strict word 0x1b
 L_e850: jnz short L_e855
 L_e852: jmp near L_e975
 L_e855: push si
-L_e856: call ext_ddb6
+L_e856: call directory_cache_load_entry
 L_e859: pop bx
-L_e85a: cmp byte [0xe650],0x0
+L_e85a: cmp byte [directory_current_record],0x0
 L_e85f: jnz short L_e864
 L_e861: jmp near L_e96b
 L_e864: inc word [bp-0x6]
@@ -578,11 +584,11 @@ L_e871: jz short L_e87a
 L_e873: cmp word [bp-0x6],0x97
 L_e878: jnz short L_e888
 L_e87a: push di
-L_e87b: call fn_e9da
+L_e87b: call directory_listing_page_end
 L_e87e: pop bx
 L_e87f: push word [bp-0x4]
 L_e882: push di
-L_e883: call fn_e995
+L_e883: call directory_listing_page_header
 L_e886: pop bx
 L_e887: pop bx
 L_e888: cmp word [bp-0x4],0x0
@@ -594,40 +600,40 @@ L_e895: mov ax,0xe6af
 L_e898: push ax
 L_e899: mov ax,0xe6a6
 L_e89c: push ax
-L_e89d: mov al,[0xe69a]
+L_e89d: mov al,[directory_current_record+74]
 L_e8a0: cbw
 L_e8a1: mov_load bx,ax
 L_e8a3: shl bx,1
 L_e8a5: push word [bx+0x6794]
-L_e8a9: mov al,[0xe699]
+L_e8a9: mov al,[directory_current_record+73]
 L_e8ac: cbw
 L_e8ad: mov_load bx,ax
 L_e8af: shl bx,1
 L_e8b1: push word [bx+0x299c]
-L_e8b5: mov al,[0xe698]
+L_e8b5: mov al,[directory_current_record+72]
 L_e8b8: cbw
 L_e8b9: mov_load bx,ax
 L_e8bb: shl bx,1
 L_e8bd: push word [bx+0x2d82]
 L_e8c1: mov ax,0xe684
 L_e8c4: push ax
-L_e8c5: mov al,[0xe6b8]
+L_e8c5: mov al,[directory_current_record+104]
 L_e8c8: cbw
 L_e8c9: push ax
-L_e8ca: cmp byte [0xe683],0x1
+L_e8ca: cmp byte [directory_current_record+51],0x1
 L_e8cf: sbb_load ax,ax
 L_e8d1: and al,0xfe
 L_e8d3: add ax,strict word 0x48
 L_e8d6: push ax
-L_e8d7: mov al,[0xe682]
+L_e8d7: mov al,[directory_current_record+50]
 L_e8da: cbw
 L_e8db: add ax,strict word 0x30
 L_e8de: push ax
-L_e8df: mov al,[0xe681]
+L_e8df: mov al,[directory_current_record+49]
 L_e8e2: cbw
 L_e8e3: add ax,strict word 0x30
 L_e8e6: push ax
-L_e8e7: mov al,[0xe680]
+L_e8e7: mov al,[directory_current_record+48]
 L_e8ea: cbw
 L_e8eb: mov_load bx,ax
 L_e8ed: shl bx,1
@@ -635,7 +641,7 @@ L_e8ef: mov bx,[bx+0x6b32]
 L_e8f3: mov al,[bx]
 L_e8f5: cbw
 L_e8f6: push ax
-L_e8f7: mov bx,[0xe67e]
+L_e8f7: mov bx,[directory_current_record+46]
 L_e8fb: shl bx,1
 L_e8fd: push word [bx+0x29de]
 L_e901: mov ax,0xe669
@@ -646,28 +652,28 @@ L_e909: push si
 L_e90a: mov ax,0x726d
 L_e90d: push ax
 L_e90e: push di
-L_e90f: call phone_log_fprintf
+L_e90f: call crt_fprintf
 L_e912: add sp,0x24
 L_e915: jmp short L_e96b
 L_e917: mov ax,0xe684
 L_e91a: push ax
-L_e91b: mov al,[0xe6b8]
+L_e91b: mov al,[directory_current_record+104]
 L_e91e: cbw
 L_e91f: push ax
-L_e920: cmp byte [0xe683],0x1
+L_e920: cmp byte [directory_current_record+51],0x1
 L_e925: sbb_load ax,ax
 L_e927: and al,0xfe
 L_e929: add ax,strict word 0x48
 L_e92c: push ax
-L_e92d: mov al,[0xe682]
+L_e92d: mov al,[directory_current_record+50]
 L_e930: cbw
 L_e931: add ax,strict word 0x30
 L_e934: push ax
-L_e935: mov al,[0xe681]
+L_e935: mov al,[directory_current_record+49]
 L_e938: cbw
 L_e939: add ax,strict word 0x30
 L_e93c: push ax
-L_e93d: mov al,[0xe680]
+L_e93d: mov al,[directory_current_record+48]
 L_e940: cbw
 L_e941: mov_load bx,ax
 L_e943: shl bx,1
@@ -675,7 +681,7 @@ L_e945: mov bx,[bx+0x6b32]
 L_e949: mov al,[bx]
 L_e94b: cbw
 L_e94c: push ax
-L_e94d: mov bx,[0xe67e]
+L_e94d: mov bx,[directory_current_record+46]
 L_e951: shl bx,1
 L_e953: push word [bx+0x29de]
 L_e957: mov ax,0xe669
@@ -686,14 +692,14 @@ L_e95f: push si
 L_e960: mov ax,0x72cb
 L_e963: push ax
 L_e964: push di
-L_e965: call phone_log_fprintf
+L_e965: call crt_fprintf
 L_e968: add sp,0x18
 L_e96b: inc si
 L_e96c: cmp si,0xc9
 L_e970: jnl short L_e975
 L_e972: jmp near L_e843
 L_e975: push di
-L_e976: call fn_e9da
+L_e976: call directory_listing_page_end
 L_e979: pop bx
 L_e97a: push di
 L_e97b: call crt_fclose
@@ -710,7 +716,7 @@ L_e991: mov_load sp,bp
 L_e993: pop bp
 L_e994: ret
 
-fn_e995:
+directory_listing_page_header:
         push bp
 L_e996: mov_load bp,sp
 L_e998: push word [bp+0x4]
@@ -746,7 +752,7 @@ L_e9d6: mov_load sp,bp
 L_e9d8: pop bp
 L_e9d9: ret
 
-fn_e9da:
+directory_listing_page_end:
         push bp
 L_e9db: mov_load bp,sp
 L_e9dd: push word [bp+0x4]
@@ -759,14 +765,14 @@ L_e9e9: mov_load sp,bp
 L_e9eb: pop bp
 L_e9ec: ret
 
-entry_e9ed:
+directory_edit_note_file:
         push bp
 L_e9ee: mov_load bp,sp
 L_e9f0: sub sp,0x92
 L_e9f4: push di
 L_e9f5: push si
 L_e9f6: push word [bp+0x4]
-L_e9f9: call ext_ddb6
+L_e9f9: call directory_cache_load_entry
 L_e9fc: pop bx
 L_e9fd: mov ax,0xe6b9
 L_ea00: push ax
@@ -775,7 +781,7 @@ L_ea04: push cx
 L_ea05: call crt_strcpy
 L_ea08: pop bx
 L_ea09: pop bx
-L_ea0a: cmp byte [0xe6b9],0x0
+L_ea0a: cmp byte [directory_current_record+105],0x0
 L_ea0f: jnz short L_ea89
 L_ea11: mov ax,0x6fd4
 L_ea14: push ax
@@ -823,12 +829,12 @@ L_ea71: call crt_strcpy
 L_ea74: pop bx
 L_ea75: pop bx
 L_ea76: push word [bp+0x4]
-L_ea79: call ext_dd94
+L_ea79: call directory_cache_store_entry
 L_ea7c: pop bx
 L_ea7d: mov ax,0x1
 L_ea80: push ax
 L_ea81: push word [bp+0x4]
-L_ea84: call ext_dd28
+L_ea84: call directory_write_entry
 L_ea87: pop bx
 L_ea88: pop bx
 L_ea89: mov ax,0x7300

@@ -19,6 +19,9 @@
   "reconstruction/overlays/",
   "reconstruction/zmodem/"
  ],
+ "documented_functions": 1409,
+ "documented_instructions": 54685,
+ "documented_instruction_coverage": 1.0,
  "code_region_bytes": 149296,
  "covered_code_region_bytes": 149296,
  "analyzed_code_region_bytes": 53055,

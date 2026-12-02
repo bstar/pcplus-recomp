@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 22: transfer engine family 21 child (32-byte stub).
+; Recovered PCPlus 2.01 overlay 22: serial drain helper shared by the WXMODEM overlays 23 and 24.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 22, CS-relative [0xf0e0, 0xf100), file offset 136080, 32 bytes.
@@ -14,7 +14,7 @@ ORG 0xf0e0
 %include "lift.inc"
 
 
-fn_f0e0:
+transfer_drain_until_quiet:
         push si
 L_f0e1: mov ax,0x32
 L_f0e4: push ax

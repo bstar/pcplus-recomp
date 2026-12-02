@@ -18,68 +18,75 @@ CPU 8086
 %define screen_cursor_pack 0x6e66
 %define ui_printf 0x75e8
 %define program_get_ds 0x76b0
-%define local_window_keyboard_select 0x780e
+%define ui_draw_label_table 0x780e
 %define dial_read_key 0x7878
 %define dial_edit_number 0x7880
 %define aspect_serial_upper_byte 0x8252
 %define crt_strcpy 0x8268
 %define aspect_string_fill 0x9736
-%define ext_cf63 0xcf63
-%define ext_cf6f 0xcf6f
-%define ext_cf87 0xcf87
-%define ext_cf93 0xcf93
-%define ext_cf9f 0xcf9f
-%define ext_cfab 0xcfab
-%define ext_cfb7 0xcfb7
-%define ext_cfc3 0xcfc3
-%define ext_cfcf 0xcfcf
-%define ext_cfdb 0xcfdb
-%define ext_d96d 0xd96d
-%define ext_da3e 0xda3e
-%define ext_da44 0xda44
-%define ext_da4a 0xda4a
-%define ext_da4e 0xda4e
-%define ext_da7e 0xda7e
-%define ext_dbaf 0xdbaf
-%define ext_dcdb 0xdcdb
-%define ext_ddb6 0xddb6
-%define ext_de19 0xde19
-%define ext_dfcd 0xdfcd
+%define dial_marked_entries 0xcf63
+%define dial_single_entry 0xcf6f
+%define directory_load_alternate 0xcf87
+%define directory_revise_entry 0xcf93
+%define directory_ask_entry_number 0xcf9f
+%define directory_erase_selected 0xcfab
+%define directory_dialing_codes_window 0xcfb7
+%define directory_print_listing 0xcfc3
+%define directory_entry_note_edit 0xcfcf
+%define directory_sort_dialog 0xcfdb
+%define directory_apply_dialed_entry 0xd96d
+%define directory_browse_key_dial 0xda3e
+%define directory_browse_key_manual 0xda44
+%define directory_browse_return 0xda4a
+%define aspect_find_insensitive 0xdcdb
+%define directory_cache_load_entry 0xddb6
+%define mouse_scale_x 0x2068 ; DS global
+%define help_context 0x397a ; DS global
+%define aspect_from_dial_directory 0x4afe ; DS global
+%define directory_rows_per_page 0x6f4a ; DS global
+%define directory_page_count 0x6f4c ; DS global
+%define directory_marked_count 0x6f50 ; DS global
+%define directory_view_mode 0x6f52 ; DS global
+%define directory_selected_entry 0x6f54 ; DS global
+%define directory_selected_row 0x6f56 ; DS global
+%define screen_rows 0x7a74 ; DS global
+%define directory_local_segment 0xe64e ; DS global
+%define directory_current_record 0xe650 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 SECTION rd4d0 start=0 vstart=0xd4d0
 
-fn_d4d0:
+directory_browse_dialog:
         push bp
 L_d4d1: mov_load bp,sp
 L_d4d3: sub sp,0xe
 L_d4d6: sub_load ax,ax
 L_d4d8: mov [bp-0xa],ax
-L_d4db: mov [0x4afe],ax
-L_d4de: cmp word [0x7a74],0x23
+L_d4db: mov [aspect_from_dial_directory],ax
+L_d4de: cmp word [screen_rows],0x23
 L_d4e3: jng short L_d4ea
-L_d4e5: call ext_dfcd
+L_d4e5: call directory_layout_tall_screen
 L_d4e8: jmp short L_d4ed
-L_d4ea: call ext_de19
+L_d4ea: call directory_layout_25_rows
 L_d4ed: call cursor_shape_hide
-L_d4f0: mov word [0x397a],0x7
+L_d4f0: mov word [help_context],0x7
 L_d4f6: call program_get_ds
-L_d4f9: mov [0xe64e],ax
-L_d4fc: mov ax,[0x6f4a]
+L_d4f9: mov [directory_local_segment],ax
+L_d4fc: mov ax,[directory_rows_per_page]
 L_d4ff: mov_load cx,ax
-L_d501: add ax,[0x6f54]
+L_d501: add ax,[directory_selected_entry]
 L_d505: dec ax
 L_d506: cwd
 L_d507: idiv cx
 L_d509: mov [bp-0xc],ax
-L_d50c: mov ax,[0x6f54]
+L_d50c: mov ax,[directory_selected_entry]
 L_d50f: cwd
 L_d510: idiv cx
-L_d512: mov [0x6f56],dx
+L_d512: mov [directory_selected_row],dx
 L_d516: or_load dx,dx
 L_d518: jnz short L_d51e
-L_d51a: mov [0x6f56],cx
+L_d51a: mov [directory_selected_row],cx
 L_d51e: mov ax,0x6fca
 L_d521: push ax
 L_d522: call ui_window_save
@@ -89,23 +96,23 @@ L_d529: mov [bp-0x2],dx
 L_d52c: mov ax,0x302
 L_d52f: push ax
 L_d530: push word [0x1f7a]
-L_d534: mov bx,[0x6f52]
+L_d534: mov bx,[directory_view_mode]
 L_d538: shl bx,1
 L_d53a: push word [bx+0x678e]
 L_d53e: call ui_write_string
 L_d541: mov ax,0x6798
 L_d544: push ax
-L_d545: call local_window_keyboard_select
-L_d548: push word [0x6f56]
+L_d545: call ui_draw_label_table
+L_d548: push word [directory_selected_row]
 L_d54c: push word [bp-0xc]
-L_d54f: call ext_da4e
+L_d54f: call directory_draw_page
 L_d552: pop bx
 L_d553: pop bx
 L_d554: mov ax,[bp-0xc]
 L_d557: dec ax
-L_d558: imul word [0x6f4a]
-L_d55c: add ax,[0x6f56]
-L_d560: mov [0x6f54],ax
+L_d558: imul word [directory_rows_per_page]
+L_d55c: add ax,[directory_selected_row]
+L_d560: mov [directory_selected_entry],ax
 L_d563: push word [0xe480]
 L_d567: mov ax,0xb
 L_d56a: push ax
@@ -117,7 +124,7 @@ L_d57a: push ax
 L_d57b: call aspect_serial_upper_byte
 L_d57e: pop bx
 L_d57f: mov [bp-0xe],ax
-L_d582: mov ax,[0x2068]
+L_d582: mov ax,[mouse_scale_x]
 L_d585: mov [0x7a50],ax
 L_d588: call cursor_shape_hide
 L_d58b: mov ax,[bp-0xe]
@@ -211,93 +218,93 @@ L_d653: call ui_window_restore
 L_d656: add sp,0x6
 L_d659: call cursor_shape_show
 L_d65c: sub_load ax,ax
-L_d65e: jmp near ext_da4a
+L_d65e: jmp near directory_browse_return
 L_d661: cmp word [bp-0xc],0x1
 L_d665: jnz short L_d66f
-L_d667: mov ax,[0x6f4c]
+L_d667: mov ax,[directory_page_count]
 L_d66a: mov [bp-0xc],ax
 L_d66d: jmp short L_d672
 L_d66f: dec word [bp-0xc]
 L_d672: mov ax,0x1
-L_d675: mov [0x6f56],ax
+L_d675: mov [directory_selected_row],ax
 L_d678: push ax
 L_d679: jmp near L_d54c
 L_d67c: mov ax,[bp-0xc]
-L_d67f: cmp [0x6f4c],ax
+L_d67f: cmp [directory_page_count],ax
 L_d683: jnz short L_d688
 L_d685: jmp near L_d73b
 L_d688: inc word [bp-0xc]
 L_d68b: jmp short L_d672
 L_d68d: mov ax,0x1
-L_d690: mov [0x6f56],ax
+L_d690: mov [directory_selected_row],ax
 L_d693: push ax
-L_d694: mov ax,[0x6f4c]
+L_d694: mov ax,[directory_page_count]
 L_d697: mov [bp-0xc],ax
 L_d69a: jmp near L_d8fc
-L_d69d: cmp word [0x6f56],0x1
+L_d69d: cmp word [directory_selected_row],0x1
 L_d6a2: jnz short L_d6ba
 L_d6a4: cmp word [bp-0xc],0x1
 L_d6a8: jnz short L_d6b2
-L_d6aa: mov ax,[0x6f4c]
+L_d6aa: mov ax,[directory_page_count]
 L_d6ad: mov [bp-0xc],ax
 L_d6b0: jmp short L_d6b5
 L_d6b2: dec word [bp-0xc]
-L_d6b5: mov ax,[0x6f4a]
+L_d6b5: mov ax,[directory_rows_per_page]
 L_d6b8: jmp short L_d675
-L_d6ba: dec word [0x6f56]
-L_d6be: push word [0x6f56]
-L_d6c2: mov ax,[0x6f56]
+L_d6ba: dec word [directory_selected_row]
+L_d6be: push word [directory_selected_row]
+L_d6c2: mov ax,[directory_selected_row]
 L_d6c5: inc ax
 L_d6c6: push ax
-L_d6c7: push word [0x6f54]
-L_d6cb: call ext_da7e
+L_d6c7: push word [directory_selected_entry]
+L_d6cb: call directory_draw_entry_row
 L_d6ce: add sp,0x6
-L_d6d1: push word [0x6f56]
-L_d6d5: push word [0x6f56]
-L_d6d9: mov ax,[0x6f54]
+L_d6d1: push word [directory_selected_row]
+L_d6d5: push word [directory_selected_row]
+L_d6d9: mov ax,[directory_selected_entry]
 L_d6dc: dec ax
 L_d6dd: push ax
-L_d6de: call ext_da7e
+L_d6de: call directory_draw_entry_row
 L_d6e1: add sp,0x6
 L_d6e4: jmp near L_d554
-L_d6e7: mov bx,[0x6f54]
+L_d6e7: mov bx,[directory_selected_entry]
 L_d6eb: cmp byte [bx-0x1a82],0x0
 L_d6f0: jz short L_d6fd
 L_d6f2: mov byte [bx-0x1a82],0x0
-L_d6f7: dec word [0x6f50]
+L_d6f7: dec word [directory_marked_count]
 L_d6fb: jmp short L_d706
 L_d6fd: mov byte [bx-0x1a82],0x1
-L_d702: inc word [0x6f50]
-L_d706: push word [0x6f56]
-L_d70a: push word [0x6f56]
-L_d70e: push word [0x6f54]
-L_d712: call ext_da7e
+L_d702: inc word [directory_marked_count]
+L_d706: push word [directory_selected_row]
+L_d70a: push word [directory_selected_row]
+L_d70e: push word [directory_selected_entry]
+L_d712: call directory_draw_entry_row
 L_d715: add sp,0x6
-L_d718: mov ax,[0x6f56]
-L_d71b: cmp [0x6f4a],ax
+L_d718: mov ax,[directory_selected_row]
+L_d71b: cmp [directory_rows_per_page],ax
 L_d71f: jnz short L_d743
 L_d721: sub_load cx,cx
 L_d723: push cx
 L_d724: push ax
-L_d725: push word [0x6f54]
-L_d729: call ext_da7e
+L_d725: push word [directory_selected_entry]
+L_d729: call directory_draw_entry_row
 L_d72c: add sp,0x6
 L_d72f: mov ax,[bp-0xc]
-L_d732: cmp [0x6f4c],ax
+L_d732: cmp [directory_page_count],ax
 L_d736: jz short L_d73b
 L_d738: jmp near L_d688
 L_d73b: mov word [bp-0xc],0x1
 L_d740: jmp near L_d672
 L_d743: sub_load ax,ax
 L_d745: push ax
-L_d746: push word [0x6f56]
-L_d74a: push word [0x6f54]
-L_d74e: call ext_da7e
+L_d746: push word [directory_selected_row]
+L_d74a: push word [directory_selected_entry]
+L_d74e: call directory_draw_entry_row
 L_d751: add sp,0x6
-L_d754: inc word [0x6f56]
-L_d758: push word [0x6f56]
-L_d75c: push word [0x6f56]
-L_d760: mov ax,[0x6f54]
+L_d754: inc word [directory_selected_row]
+L_d758: push word [directory_selected_row]
+L_d75c: push word [directory_selected_row]
+L_d760: mov ax,[directory_selected_entry]
 L_d763: inc ax
 L_d764: jmp near L_d6dd
 L_d767: mov ax,0xc9
@@ -308,32 +315,32 @@ L_d76e: mov cx,0xe57e
 L_d771: push cx
 L_d772: call aspect_string_fill
 L_d775: add sp,0x6
-L_d778: mov word [0x6f50],0x0
+L_d778: mov word [directory_marked_count],0x0
 L_d77e: jmp near L_d548
-L_d781: cmp word [0x6f52],0x2
+L_d781: cmp word [directory_view_mode],0x2
 L_d786: jnz short L_d790
-L_d788: mov word [0x6f52],0x0
+L_d788: mov word [directory_view_mode],0x0
 L_d78e: jmp short L_d794
-L_d790: inc word [0x6f52]
+L_d790: inc word [directory_view_mode]
 L_d794: mov ax,0x302
 L_d797: push ax
 L_d798: push word [0x1f7a]
-L_d79c: mov bx,[0x6f52]
+L_d79c: mov bx,[directory_view_mode]
 L_d7a0: shl bx,1
 L_d7a2: push word [bx+0x678e]
 L_d7a6: call ui_write_string
 L_d7a9: jmp near L_d548
-L_d7ac: call ext_cfdb
+L_d7ac: call directory_sort_dialog
 L_d7af: or_load ax,ax
 L_d7b1: jnz short L_d7b6
 L_d7b3: jmp near L_d554
 L_d7b6: mov ax,0x1
 L_d7b9: mov [bp-0xc],ax
-L_d7bc: mov [0x6f56],ax
+L_d7bc: mov [directory_selected_row],ax
 L_d7bf: push ax
 L_d7c0: jmp near L_d8fc
-L_d7c3: push word [0x6f54]
-L_d7c7: call ext_cfcf
+L_d7c3: push word [directory_selected_entry]
+L_d7c7: call directory_entry_note_edit
 L_d7ca: pop bx
 L_d7cb: jmp near L_d548
 L_d7ce: mov word [bp-0x8],0x1
@@ -342,9 +349,9 @@ L_d7d5: inc word [bp-0x8]
 L_d7d8: cmp word [bp-0x8],0xc9
 L_d7dd: jnl short L_d7ed
 L_d7df: push word [bp-0x8]
-L_d7e2: call ext_ddb6
+L_d7e2: call directory_cache_load_entry
 L_d7e5: pop bx
-L_d7e6: cmp byte [0xe650],0x0
+L_d7e6: cmp byte [directory_current_record],0x0
 L_d7eb: jnz short L_d7d5
 L_d7ed: cmp word [bp-0x8],0xc9
 L_d7f2: jnz short L_d7fe
@@ -352,30 +359,30 @@ L_d7f4: lea bx,[0x690c]
 L_d7f8: call ui_error_message
 L_d7fb: jmp near L_d554
 L_d7fe: mov ax,[bp-0x8]
-L_d801: mov [0x6f54],ax
+L_d801: mov [directory_selected_entry],ax
 L_d804: dec ax
 L_d805: cwd
-L_d806: idiv word [0x6f4a]
+L_d806: idiv word [directory_rows_per_page]
 L_d80a: inc ax
 L_d80b: mov [bp-0xc],ax
-L_d80e: mov ax,[0x6f54]
+L_d80e: mov ax,[directory_selected_entry]
 L_d811: cwd
-L_d812: idiv word [0x6f4a]
-L_d816: mov [0x6f56],dx
+L_d812: idiv word [directory_rows_per_page]
+L_d816: mov [directory_selected_row],dx
 L_d81a: or_load dx,dx
 L_d81c: jnz short L_d824
-L_d81e: mov ax,[0x6f4a]
-L_d821: mov [0x6f56],ax
-L_d824: push word [0x6f56]
+L_d81e: mov ax,[directory_rows_per_page]
+L_d821: mov [directory_selected_row],ax
+L_d824: push word [directory_selected_row]
 L_d828: push word [bp-0xc]
-L_d82b: call ext_da4e
+L_d82b: call directory_draw_page
 L_d82e: pop bx
 L_d82f: pop bx
-L_d830: mov word [0x397a],0x8
-L_d836: push word [0x6f54]
-L_d83a: call ext_cf93
+L_d830: mov word [help_context],0x8
+L_d836: push word [directory_selected_entry]
+L_d83a: call directory_revise_entry
 L_d83d: pop bx
-L_d83e: mov word [0x397a],0x7
+L_d83e: mov word [help_context],0x7
 L_d844: jmp near L_d548
 L_d847: cmp word [bp-0xe],0x4e
 L_d84b: jnz short L_d852
@@ -383,8 +390,8 @@ L_d84d: mov ax,0x1
 L_d850: jmp short L_d854
 L_d852: sub_load ax,ax
 L_d854: push ax
-L_d855: push word [0x6f54]
-L_d859: call ext_dbaf
+L_d855: push word [directory_selected_entry]
+L_d859: call directory_find_entry
 L_d85c: pop bx
 L_d85d: pop bx
 L_d85e: mov [bp-0x6],ax
@@ -393,37 +400,37 @@ L_d863: jnz short L_d868
 L_d865: jmp near L_d554
 L_d868: dec ax
 L_d869: cwd
-L_d86a: idiv word [0x6f4a]
+L_d86a: idiv word [directory_rows_per_page]
 L_d86e: inc ax
 L_d86f: mov [bp-0xc],ax
 L_d872: mov ax,[bp-0x6]
 L_d875: cwd
-L_d876: idiv word [0x6f4a]
-L_d87a: mov [0x6f56],dx
+L_d876: idiv word [directory_rows_per_page]
+L_d87a: mov [directory_selected_row],dx
 L_d87e: or_load dx,dx
 L_d880: jz short L_d885
 L_d882: jmp near L_d548
-L_d885: mov ax,[0x6f4a]
-L_d888: mov [0x6f56],ax
+L_d885: mov ax,[directory_rows_per_page]
+L_d888: mov [directory_selected_row],ax
 L_d88b: jmp near L_d548
-L_d88e: push word [0x6f54]
-L_d892: call ext_cfab
+L_d88e: push word [directory_selected_entry]
+L_d892: call directory_erase_selected
 L_d895: jmp near L_d7ca
-L_d898: call ext_cf9f
+L_d898: call directory_ask_entry_number
 L_d89b: jmp short L_d85e
-L_d89d: call ext_cfc3
+L_d89d: call directory_print_listing
 L_d8a0: jmp near L_d554
-L_d8a3: mov word [0x397a],0x6
-L_d8a9: call ext_cfb7
-L_d8ac: mov word [0x397a],0x7
+L_d8a3: mov word [help_context],0x6
+L_d8a9: call directory_dialing_codes_window
+L_d8ac: mov word [help_context],0x7
 L_d8b2: jmp near L_d554
-L_d8b5: call ext_cf87
+L_d8b5: call directory_load_alternate
 L_d8b8: or_load ax,ax
 L_d8ba: jnz short L_d8bf
 L_d8bc: jmp near L_d554
 L_d8bf: mov ax,0x1
 L_d8c2: mov [bp-0xc],ax
-L_d8c5: mov [0x6f56],ax
+L_d8c5: mov [directory_selected_row],ax
 L_d8c8: mov ax,0xc9
 L_d8cb: push ax
 L_d8cc: sub_load ax,ax
@@ -432,7 +439,7 @@ L_d8cf: mov cx,0xe57e
 L_d8d2: push cx
 L_d8d3: call aspect_string_fill
 L_d8d6: add sp,0x6
-L_d8d9: mov word [0x6f50],0x0
+L_d8d9: mov word [directory_marked_count],0x0
 L_d8df: mov ax,0x66d2
 L_d8e2: push ax
 L_d8e3: mov ax,0x6690
@@ -442,27 +449,27 @@ L_d8eb: mov ax,0x115
 L_d8ee: push ax
 L_d8ef: call ui_printf
 L_d8f2: add sp,0x8
-L_d8f5: push word [0x6f56]
+L_d8f5: push word [directory_selected_row]
 L_d8f9: mov ax,0x1
 L_d8fc: push ax
 L_d8fd: jmp near L_d54f
 L_d900: mov ax,[bp-0xe]
 L_d903: cmp ax,strict word 0x4d
 L_d906: jnz short L_d90b
-L_d908: jmp near ext_da44
+L_d908: jmp near directory_browse_key_manual
 L_d90b: ja short L_d931
 L_d90d: sub al,0xd
 L_d90f: jz short L_d91a
 L_d911: sub al,0x37
 L_d913: jnz short L_d918
-L_d915: jmp near ext_da3e
+L_d915: jmp near directory_browse_key_dial
 L_d918: jmp short L_d931
-L_d91a: cmp word [0x6f50],0x0
+L_d91a: cmp word [directory_marked_count],0x0
 L_d91f: jz short L_d926
-L_d921: call ext_cf63
+L_d921: call dial_marked_entries
 L_d924: jmp short L_d92e
-L_d926: push word [0x6f54]
-L_d92a: call ext_cf6f
+L_d926: push word [directory_selected_entry]
+L_d92a: call dial_single_entry
 L_d92d: pop bx
 L_d92e: mov [bp-0x6],ax
 L_d931: call screen_viewport_refresh
@@ -470,7 +477,7 @@ L_d934: cmp word [bp-0x6],0xffffffffffffffff
 L_d938: jnz short L_d93d
 L_d93a: jmp near L_d548
 L_d93d: cmp word [bp-0x6],0x0
-L_d941: jz short ext_d96d
+L_d941: jz short directory_apply_dialed_entry
 
 SECTION rd96d start=1139 vstart=0xd96d
 ; bytes REA does not decode as code
@@ -490,14 +497,14 @@ L_d96d: db 0xa0,0x99,0xe6,0x98,0xa3,0x18,0x1d,0xa0,0x98,0xe6,0x98,0xa3,0x96,0x39
         db 0x0c,0xe8,0x16,0xf5,0xe9,0xea,0xfe,0xe8,0x34,0xf5,0xe9,0xe4,0xfe,0x8b,0xe5,0x5d
         db 0xc3
 
-fn_da4e:
+directory_draw_page:
         push bp
 L_da4f: mov_load bp,sp
 L_da51: push di
 L_da52: push si
 L_da53: mov ax,[bp+0x4]
 L_da56: dec ax
-L_da57: imul word [0x6f4a]
+L_da57: imul word [directory_rows_per_page]
 L_da5b: mov_load di,ax
 L_da5d: inc di
 L_da5e: mov si,0x1
@@ -505,11 +512,11 @@ L_da61: jmp short L_da70
 L_da63: push word [bp+0x6]
 L_da66: push si
 L_da67: push di
-L_da68: call fn_da7e
+L_da68: call directory_draw_entry_row
 L_da6b: add sp,0x6
 L_da6e: inc si
 L_da6f: inc di
-L_da70: mov ax,[0x6f4a]
+L_da70: mov ax,[directory_rows_per_page]
 L_da73: inc ax
 L_da74: cmp_load ax,si
 L_da76: ja short L_da63
@@ -519,7 +526,7 @@ L_da7a: mov_load sp,bp
 L_da7c: pop bp
 L_da7d: ret
 
-fn_da7e:
+directory_draw_entry_row:
         push bp
 L_da7f: mov_load bp,sp
 L_da81: sub sp,0x4
@@ -541,9 +548,9 @@ L_daa6: jmp short L_daab
 L_daa8: mov ax,[0x1f78]
 L_daab: mov [bp-0x2],ax
 L_daae: push si
-L_daaf: call ext_ddb6
+L_daaf: call directory_cache_load_entry
 L_dab2: pop bx
-L_dab3: mov ax,[0x6f52]
+L_dab3: mov ax,[directory_view_mode]
 L_dab6: or_load ax,ax
 L_dab8: jz short L_dac6
 L_daba: dec ax
@@ -552,9 +559,9 @@ L_dabd: dec ax
 L_dabe: jnz short L_dac3
 L_dac0: jmp near L_db71
 L_dac3: jmp near L_dba9
-L_dac6: cmp byte [0xe6b8],0x0
+L_dac6: cmp byte [directory_current_record+104],0x0
 L_dacb: jz short L_dad6
-L_dacd: mov al,[0xe6b8]
+L_dacd: mov al,[directory_current_record+104]
 L_dad0: cbw
 L_dad1: add ax,strict word 0x30
 L_dad4: jmp short L_dad9
@@ -563,18 +570,18 @@ L_dad9: mov [bp-0x4],ax
 L_dadc: mov ax,0xe684
 L_dadf: push ax
 L_dae0: push word [bp-0x4]
-L_dae3: cmp byte [0xe683],0x1
+L_dae3: cmp byte [directory_current_record+51],0x1
 L_dae8: sbb_load ax,ax
 L_daea: and al,0xfe
 L_daec: add ax,strict word 0x48
 L_daef: push ax
-L_daf0: mov al,[0xe682]
+L_daf0: mov al,[directory_current_record+50]
 L_daf3: cbw
 L_daf4: push ax
-L_daf5: mov al,[0xe681]
+L_daf5: mov al,[directory_current_record+49]
 L_daf8: cbw
 L_daf9: push ax
-L_dafa: mov al,[0xe680]
+L_dafa: mov al,[directory_current_record+48]
 L_dafd: cbw
 L_dafe: mov_load bx,ax
 L_db00: shl bx,1
@@ -582,7 +589,7 @@ L_db02: mov bx,[bx+0x6b32]
 L_db06: mov al,[bx]
 L_db08: cbw
 L_db09: push ax
-L_db0a: mov bx,[0xe67e]
+L_db0a: mov bx,[directory_current_record+46]
 L_db0e: shl bx,1
 L_db10: push word [bx+0x29de]
 L_db14: mov ax,0xe669
@@ -603,19 +610,19 @@ L_db31: push di
 L_db32: call ui_printf
 L_db35: add sp,0x1c
 L_db38: jmp short L_dba9
-L_db3a: mov al,[0xe698]
+L_db3a: mov al,[directory_current_record+72]
 L_db3d: cbw
 L_db3e: mov_load bx,ax
 L_db40: shl bx,1
 L_db42: push word [bx+0x2d82]
-L_db46: mov al,[0xe699]
+L_db46: mov al,[directory_current_record+73]
 L_db49: cbw
 L_db4a: mov_load bx,ax
 L_db4c: shl bx,1
 L_db4e: push word [bx+0x299c]
 L_db52: mov ax,0xe68d
 L_db55: push ax
-L_db56: push word [0xe696]
+L_db56: push word [directory_current_record+70]
 L_db5a: mov ax,0xe650
 L_db5d: push ax
 L_db5e: push si
@@ -633,7 +640,7 @@ L_db75: mov ax,0xe6af
 L_db78: push ax
 L_db79: mov ax,0xe6a6
 L_db7c: push ax
-L_db7d: mov al,[0xe69a]
+L_db7d: mov al,[directory_current_record+74]
 L_db80: cbw
 L_db81: mov_load bx,ax
 L_db83: shl bx,1
@@ -659,7 +666,7 @@ L_dbab: mov_load sp,bp
 L_dbad: pop bp
 L_dbae: ret
 
-fn_dbaf:
+directory_find_entry:
         push bp
 L_dbb0: mov_load bp,sp
 L_dbb2: sub sp,0x26
@@ -712,13 +719,13 @@ L_dc1e: jmp short L_dc24
 L_dc20: mov si,[bp+0x4]
 L_dc23: inc si
 L_dc24: push si
-L_dc25: call ext_ddb6
+L_dc25: call directory_cache_load_entry
 L_dc28: pop bx
 L_dc29: mov ax,0x8f9c
 L_dc2c: push ax
 L_dc2d: mov ax,0xe650
 L_dc30: push ax
-L_dc31: call ext_dcdb
+L_dc31: call aspect_find_insensitive
 L_dc34: pop bx
 L_dc35: pop bx
 L_dc36: or_load ax,ax
@@ -727,7 +734,7 @@ L_dc3a: mov ax,0x8f9c
 L_dc3d: push ax
 L_dc3e: mov ax,0xe669
 L_dc41: push ax
-L_dc42: call ext_dcdb
+L_dc42: call aspect_find_insensitive
 L_dc45: pop bx
 L_dc46: pop bx
 L_dc47: or_load ax,ax
@@ -746,7 +753,7 @@ L_dc63: mov [bp-0x4],ax
 L_dc66: cmp word [bp-0x4],0x0
 L_dc6a: jnz short L_dcbc
 L_dc6c: push word [bp+0x4]
-L_dc6f: call ext_ddb6
+L_dc6f: call directory_cache_load_entry
 L_dc72: pop bx
 L_dc73: cmp word [bp+0x6],0x0
 L_dc77: jnz short L_dcb6
@@ -754,7 +761,7 @@ L_dc79: mov ax,0x8f9c
 L_dc7c: push ax
 L_dc7d: mov ax,0xe650
 L_dc80: push ax
-L_dc81: call ext_dcdb
+L_dc81: call aspect_find_insensitive
 L_dc84: pop bx
 L_dc85: pop bx
 L_dc86: or_load ax,ax
@@ -763,7 +770,7 @@ L_dc8a: mov ax,0x8f9c
 L_dc8d: push ax
 L_dc8e: mov ax,0xe669
 L_dc91: push ax
-L_dc92: call ext_dcdb
+L_dc92: call aspect_find_insensitive
 L_dc95: pop bx
 L_dc96: pop bx
 L_dc97: or_load ax,ax
@@ -798,7 +805,7 @@ L_dcda: ret
 
 SECTION rdde1 start=2017 vstart=0xdde1
 
-fn_dde1:
+directory_edit_key_filter:
         push bp
 L_dde2: mov_load bp,sp
 L_dde4: push si
@@ -826,13 +833,13 @@ L_de15: mov_load sp,bp
 L_de17: pop bp
 L_de18: ret
 
-fn_de19:
+directory_layout_25_rows:
         mov word [0x6ff2],0xe
 L_de1f: mov ax,0x17
 L_de22: mov [0x6fce],ax
 L_de25: mov [0x6ff6],ax
-L_de28: mov word [0x6f4a],0xa
-L_de2e: mov word [0x6f4c],0x14
+L_de28: mov word [directory_rows_per_page],0xa
+L_de2e: mov word [directory_page_count],0x14
 L_de34: mov word [0x67aa],0xe00
 L_de3a: mov word [0x67b6],0xf03
 L_de40: mov word [0x67bc],0xf15
@@ -906,13 +913,13 @@ L_dfc0: mov word [0xe47c],0x1633
 L_dfc6: mov word [0xe47e],0x1644
 L_dfcc: ret
 
-fn_dfcd:
+directory_layout_tall_screen:
         mov word [0x6ff2],0x1d
 L_dfd3: mov ax,0x26
 L_dfd6: mov [0x6fce],ax
 L_dfd9: mov [0x6ff6],ax
-L_dfdc: mov word [0x6f4a],0x19
-L_dfe2: mov word [0x6f4c],0x8
+L_dfdc: mov word [directory_rows_per_page],0x19
+L_dfe2: mov word [directory_page_count],0x8
 L_dfe8: mov word [0x67aa],0x1d00
 L_dfee: mov word [0x67b6],0x1e03
 L_dff4: mov word [0x67bc],0x1e15

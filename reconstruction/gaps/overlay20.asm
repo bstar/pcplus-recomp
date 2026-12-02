@@ -8,16 +8,16 @@ CPU 8086
 %define directory_dial_reconfigure 0x03a7
 %define terminal_log_character 0x09b6
 %define ui_status_message 0x3226
-%define ext_3616 0x3616
-%define ext_369a 0x369a
+%define sound_alert_until_key 0x3616
+%define transfer_file_exists_in_dir 0x369a
 %define session_path_test 0x3717
 %define sound_beep 0x376d
-%define ext_3846 0x3846
+%define screen_find_filename 0x3846
 %define chat_service_3d94 0x3d94
 %define ui_window_save 0x3fc7
 %define ui_window_restore 0x4015
 %define ui_error_message 0x427f
-%define ext_4861 0x4861
+%define uart_carrier_ok 0x4861
 %define phone_log_prepare 0x48a1
 %define keyboard_read 0x64fe
 %define keyboard_peek 0x651a
@@ -32,7 +32,7 @@ CPU 8086
 %define screen_cursor_pack 0x6e66
 %define erase_scroll_up 0x6edc
 %define ui_printf 0x75e8
-%define local_window_keyboard_select 0x780e
+%define ui_draw_label_table 0x780e
 %define dial_edit_number 0x7880
 %define crt_strcpy 0x8268
 %define crt_fclose 0x8318
@@ -41,20 +41,44 @@ CPU 8086
 %define crt_fwrite 0x86ac
 %define crt_strcat 0x8bea
 %define crt_strlen 0x8d18
-%define ext_998a 0x998a
-%define ext_99a8 0x99a8
+%define crt_getc 0x998a
+%define crt_fgets 0x99a8
 %define uart_receive_byte 0xaa65
 %define uart_available 0xaad9
 %define uart_transmit_byte 0xab0b
-%define ext_f05c 0xf05c
-%define ext_f1fa 0xf1fa
-%define ext_f260 0xf260
+%define setup_line_apply_selector 0xf05c
+%define config_port_index 0x1b84 ; DS global
+%define config_baud_index 0x1b86 ; DS global
+%define config_parity 0x1b88 ; DS global
+%define config_stop_bits 0x1b8a ; DS global
+%define config_data_bits 0x1b8c ; DS global
+%define config_duplex 0x1d1a ; DS global
+%define terminal_cr_adds_lf 0x1d24 ; DS global
+%define status_line_hidden 0x1d46 ; DS global
+%define transfer_window 0x1f76 ; DS global
+%define ascii_send_echo 0x1f86 ; DS global
+%define ascii_send_blank_expand 0x1f88 ; DS global
+%define ascii_send_expand_tabs 0x1f8a ; DS global
+%define ascii_char_pacing 0x1f8c ; DS global
+%define ascii_pace_char 0x1f8e ; DS global
+%define ascii_line_pacing 0x1f90 ; DS global
+%define ascii_send_cr_mode 0x1f92 ; DS global
+%define ascii_send_lf_mode 0x1f94 ; DS global
+%define ascii_recv_cr_mode 0x1f96 ; DS global
+%define ascii_recv_lf_mode 0x1f98 ; DS global
+%define ascii_strip_high_bit 0x1f9a ; DS global
+%define ascii_recv_idle_timeout 0x1f9c ; DS global
+%define screen_bottom_row 0x334a ; DS global
+%define help_context 0x397a ; DS global
+%define uart_rx_count 0x8e20 ; DS global
+%define menu_command_key 0xcffa ; DS global
+%define aspect_failure_flag 0xd124 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 SECTION re944 start=0 vstart=0xe944
 
-fn_e944:
+ascii_transfer_start:
         push bp
 L_e945: mov_load bp,sp
 L_e947: sub sp,0x38
@@ -65,7 +89,7 @@ L_e94f: sub_load ax,ax
 L_e951: push ax
 L_e952: sub_load cx,cx
 L_e954: push cx
-L_e955: call ext_3846
+L_e955: call screen_find_filename
 L_e958: pop bx
 L_e959: pop bx
 L_e95a: mov ax,0xce6a
@@ -107,7 +131,7 @@ L_e9af: push ax
 L_e9b0: call ui_write_string
 L_e9b3: mov ax,0xc1e
 L_e9b6: push ax
-L_e9b7: push word [0x1f76]
+L_e9b7: push word [transfer_window]
 L_e9bb: lea ax,[bp-0x38]
 L_e9be: push ax
 L_e9bf: push ax
@@ -167,7 +191,7 @@ L_ea39: jmp near L_eabf
 L_ea3c: push word [bp+0x6]
 L_ea3f: lea ax,[bp-0x38]
 L_ea42: push ax
-L_ea43: call fn_ecb9
+L_ea43: call ascii_send_file
 L_ea46: pop bx
 L_ea47: pop bx
 L_ea48: jmp near L_ead3
@@ -180,7 +204,7 @@ L_ea56: pop bx
 L_ea57: pop bx
 L_ea58: lea ax,[bp-0x38]
 L_ea5b: push ax
-L_ea5c: call ext_369a
+L_ea5c: call transfer_file_exists_in_dir
 L_ea5f: pop bx
 L_ea60: or_load ax,ax
 L_ea62: jz short L_ea20
@@ -195,7 +219,7 @@ L_ea72: push word [0x1f74]
 L_ea76: call erase_scroll_up
 L_ea79: mov ax,0xc07
 L_ea7c: push ax
-L_ea7d: push word [0x1f76]
+L_ea7d: push word [transfer_window]
 L_ea81: mov ax,0x2c86
 L_ea84: push ax
 L_ea85: call ui_write_string
@@ -229,7 +253,7 @@ L_eac5: lea ax,[bp-0x8]
 L_eac8: push ax
 L_eac9: lea ax,[bp-0x38]
 L_eacc: push ax
-L_eacd: call fn_ead9
+L_eacd: call ascii_receive_to_file
 L_ead0: add sp,0x8
 L_ead3: pop si
 L_ead4: pop di
@@ -237,21 +261,21 @@ L_ead5: mov_load sp,bp
 L_ead7: pop bp
 L_ead8: ret
 
-fn_ead9:
+ascii_receive_to_file:
         push bp
 L_eada: mov_load bp,sp
 L_eadc: sub sp,0x4c
 L_eadf: push di
 L_eae0: push si
-L_eae1: mov ax,[0x1d24]
+L_eae1: mov ax,[terminal_cr_adds_lf]
 L_eae4: mov [bp-0xa],ax
 L_eae7: sub_load ax,ax
 L_eae9: mov [bp-0x8],ax
-L_eaec: mov [0x1d24],ax
+L_eaec: mov [terminal_cr_adds_lf],ax
 L_eaef: sub_load al,al
 L_eaf1: mov [bp-0x1],al
 L_eaf4: mov [bp-0x4c],al
-L_eaf7: cmp word [0x1d46],0x0
+L_eaf7: cmp word [status_line_hidden],0x0
 L_eafc: jnz short L_eb06
 L_eafe: mov ax,0x2ae6
 L_eb01: push ax
@@ -298,7 +322,7 @@ L_eb57: call ui_error_message
 L_eb5a: jmp near L_ecb3
 L_eb5d: call cursor_shape_show
 L_eb60: mov di,[bp-0x4]
-L_eb63: call ext_4861
+L_eb63: call uart_carrier_ok
 L_eb66: or_load ax,ax
 L_eb68: jnz short L_eb6d
 L_eb6a: jmp near L_eca6
@@ -306,22 +330,22 @@ L_eb6d: call keyboard_poll
 L_eb70: or_load ax,ax
 L_eb72: jz short L_eb9e
 L_eb74: call keyboard_read
-L_eb77: mov [0xcffa],ax
+L_eb77: mov [menu_command_key],ax
 L_eb7a: cmp ax,strict word 0x1b
 L_eb7d: jnz short L_eb82
 L_eb7f: jmp near L_eca6
 L_eb82: push ax
 L_eb83: call uart_transmit_byte
-L_eb86: cmp word [0x1d1a],0x0
+L_eb86: cmp word [config_duplex],0x0
 L_eb8b: jz short L_eb9e
-L_eb8d: push word [0x334a]
+L_eb8d: push word [screen_bottom_row]
 L_eb91: sub_load ax,ax
 L_eb93: push ax
-L_eb94: mov al,[0xcffa]
+L_eb94: mov al,[menu_command_key]
 L_eb97: push ax
 L_eb98: call chat_service_3d94
 L_eb9b: add sp,0x6
-L_eb9e: cmp word [0x1f9c],0x0
+L_eb9e: cmp word [ascii_recv_idle_timeout],0x0
 L_eba3: jz short L_ebd5
 L_eba5: cmp word [bp+0x8],0x0
 L_eba9: jnz short L_ebd5
@@ -337,18 +361,18 @@ L_ebbc: call keyboard_peek
 L_ebbf: or_load ax,ax
 L_ebc1: jnz short L_eb63
 L_ebc3: inc si
-L_ebc4: cmp [0x1f9c],si
+L_ebc4: cmp [ascii_recv_idle_timeout],si
 L_ebc8: jg short L_ebaf
 L_ebca: cmp di,0xffffffffffffffff
 L_ebcd: jnz short L_ebda
-L_ebcf: call ext_3616
+L_ebcf: call sound_alert_until_key
 L_ebd2: jmp near L_eca6
 L_ebd5: call uart_receive_byte
 L_ebd8: mov_load di,ax
 L_ebda: cmp di,0xffffffffffffffff
 L_ebdd: jnz short L_ebe2
 L_ebdf: jmp near L_ec92
-L_ebe2: cmp word [0x1f9a],0x0
+L_ebe2: cmp word [ascii_strip_high_bit],0x0
 L_ebe7: jz short L_ebf2
 L_ebe9: cmp word [bp+0xa],0x0
 L_ebed: jnz short L_ebf2
@@ -369,12 +393,12 @@ L_ec13: jmp short L_ec92
 L_ec15: cmp di,0xa
 L_ec18: jnz short L_ec35
 L_ec1a: mov byte [bp-0x1],0x0
-L_ec1e: cmp word [0x1f98],0x1
+L_ec1e: cmp word [ascii_recv_lf_mode],0x1
 L_ec23: jz short L_ec92
-L_ec25: cmp word [0x1f98],0x2
+L_ec25: cmp word [ascii_recv_lf_mode],0x2
 L_ec2a: jnz short L_ec66
 L_ec2c: push word [bp-0x6]
-L_ec2f: call fn_ef73
+L_ec2f: call ascii_receive_put_crlf
 L_ec32: pop bx
 L_ec33: jmp short L_ec92
 L_ec35: cmp di,0xd
@@ -386,11 +410,11 @@ L_ec44: jnz short L_eca6
 L_ec46: mov byte [bp-0x1],0x1
 L_ec4a: inc word [bp-0x8]
 L_ec4d: push word [bp-0x8]
-L_ec50: call fn_efae
+L_ec50: call ascii_show_line_count
 L_ec53: pop bx
-L_ec54: cmp word [0x1f96],0x1
+L_ec54: cmp word [ascii_recv_cr_mode],0x1
 L_ec59: jz short L_ec92
-L_ec5b: cmp word [0x1f96],0x2
+L_ec5b: cmp word [ascii_recv_cr_mode],0x2
 L_ec60: jmp short L_ec2a
 L_ec62: mov byte [bp-0x1],0x0
 L_ec66: push word [bp-0x6]
@@ -405,14 +429,14 @@ L_ec76: test byte [bx+0x6],0x20
 L_ec7a: jnz short L_ec9f
 L_ec7c: cmp word [bp+0x8],0x0
 L_ec80: jnz short L_ec92
-L_ec82: push word [0x334a]
+L_ec82: push word [screen_bottom_row]
 L_ec86: sub_load ax,ax
 L_ec88: push ax
 L_ec89: mov_load ax,di
 L_ec8b: push ax
 L_ec8c: call chat_service_3d94
 L_ec8f: add sp,0x6
-L_ec92: cmp word [0x8e20],0x0
+L_ec92: cmp word [uart_rx_count],0x0
 L_ec97: jz short L_ec9c
 L_ec99: jmp near L_eb9e
 L_ec9c: jmp near L_eb63
@@ -422,24 +446,24 @@ L_eca6: push word [bp-0x6]
 L_eca9: call crt_fclose
 L_ecac: pop bx
 L_ecad: mov ax,[bp-0xa]
-L_ecb0: mov [0x1d24],ax
+L_ecb0: mov [terminal_cr_adds_lf],ax
 L_ecb3: pop si
 L_ecb4: pop di
 L_ecb5: mov_load sp,bp
 L_ecb7: pop bp
 L_ecb8: ret
 
-fn_ecb9:
+ascii_send_file:
         push bp
 L_ecba: mov_load bp,sp
 L_ecbc: sub sp,0x90
 L_ecc0: push di
 L_ecc1: push si
-L_ecc2: mov ax,[0x1d24]
+L_ecc2: mov ax,[terminal_cr_adds_lf]
 L_ecc5: mov [bp-0x8],ax
 L_ecc8: sub_load ax,ax
 L_ecca: mov [bp-0x6],ax
-L_eccd: mov [0x1d24],ax
+L_eccd: mov [terminal_cr_adds_lf],ax
 L_ecd0: mov ax,0x77e2
 L_ecd3: push ax
 L_ecd4: push word [bp+0x4]
@@ -451,20 +475,20 @@ L_ecdf: or_load ax,ax
 L_ece1: jnz short L_ecf3
 L_ece3: lea bx,[0x2b3a]
 L_ece7: call ui_error_message
-L_ecea: mov word [0xd124],0x1
+L_ecea: mov word [aspect_failure_flag],0x1
 L_ecf0: jmp near L_ef21
-L_ecf3: cmp word [0x1d46],0x0
+L_ecf3: cmp word [status_line_hidden],0x0
 L_ecf8: jnz short L_ed02
 L_ecfa: mov ax,0x2b10
 L_ecfd: push ax
 L_ecfe: call ui_status_message
 L_ed01: pop bx
-L_ed02: mov word [0xd124],0x0
+L_ed02: mov word [aspect_failure_flag],0x0
 L_ed08: cmp word [bp+0x6],0x0
 L_ed0c: jnz short L_ed11
 L_ed0e: jmp near L_edaa
 L_ed11: mov di,[bp-0x4]
-L_ed14: call ext_4861
+L_ed14: call uart_carrier_ok
 L_ed17: or_load ax,ax
 L_ed19: jnz short L_ed1e
 L_ed1b: jmp near L_ef11
@@ -476,18 +500,18 @@ L_ed28: cmp ax,strict word 0x1b
 L_ed2b: jnz short L_ed30
 L_ed2d: jmp near L_ef0b
 L_ed30: push di
-L_ed31: call ext_998a
+L_ed31: call crt_getc
 L_ed34: pop bx
 L_ed35: mov_load si,ax
 L_ed37: test byte [di+0x6],0x10
 L_ed3b: jz short L_ed40
 L_ed3d: jmp near L_ef11
 L_ed40: push si
-L_ed41: call fn_efce
+L_ed41: call ascii_send_paced_byte
 L_ed44: pop bx
-L_ed45: cmp word [0x1f86],0x0
+L_ed45: cmp word [ascii_send_echo],0x0
 L_ed4a: jz short L_ed61
-L_ed4c: push word [0x334a]
+L_ed4c: push word [screen_bottom_row]
 L_ed50: sub_load ax,ax
 L_ed52: push ax
 L_ed53: mov_load ax,si
@@ -497,16 +521,16 @@ L_ed59: add sp,0x6
 L_ed5c: push si
 L_ed5d: call terminal_log_character
 L_ed60: pop bx
-L_ed61: cmp word [0x1f90],0x0
+L_ed61: cmp word [ascii_line_pacing],0x0
 L_ed66: jz short L_ed78
 L_ed68: cmp si,0xd
 L_ed6b: jnz short L_ed78
 L_ed6d: mov ax,0x64
-L_ed70: imul word [0x1f90]
+L_ed70: imul word [ascii_line_pacing]
 L_ed74: push ax
 L_ed75: call aspect_end_wait_delay
-L_ed78: call fn_ef27
-L_ed7b: cmp word [0x8e20],0x0
+L_ed78: call ascii_wait_pace_char
+L_ed7b: cmp word [uart_rx_count],0x0
 L_ed80: jz short L_ed14
 L_ed82: call uart_receive_byte
 L_ed85: mov_load si,ax
@@ -515,7 +539,7 @@ L_ed89: jz short L_ed7b
 L_ed8b: cmp si,0x3
 L_ed8e: jnz short L_ed93
 L_ed90: jmp near L_ef0b
-L_ed93: push word [0x334a]
+L_ed93: push word [screen_bottom_row]
 L_ed97: sub_load ax,ax
 L_ed99: push ax
 L_ed9a: mov_load ax,si
@@ -526,7 +550,7 @@ L_eda3: push si
 L_eda4: call terminal_log_character
 L_eda7: pop bx
 L_eda8: jmp short L_ed7b
-L_edaa: call ext_4861
+L_edaa: call uart_carrier_ok
 L_edad: or_load ax,ax
 L_edaf: jz short L_edc7
 L_edb1: push word [bp-0x4]
@@ -534,7 +558,7 @@ L_edb4: mov ax,0x86
 L_edb7: push ax
 L_edb8: lea ax,[bp-0x90]
 L_edbc: push ax
-L_edbd: call ext_99a8
+L_edbd: call crt_fgets
 L_edc0: add sp,0x6
 L_edc3: or_load ax,ax
 L_edc5: jnz short L_edca
@@ -548,7 +572,7 @@ L_edd7: jnz short L_eddc
 L_edd9: jmp near L_ef0b
 L_eddc: cmp byte [bp-0x90],0xd
 L_ede1: jnz short L_ee06
-L_ede3: cmp word [0x1f88],0x0
+L_ede3: cmp word [ascii_send_blank_expand],0x0
 L_ede8: jz short L_ee06
 L_edea: lea ax,[bp-0x90]
 L_edee: push ax
@@ -565,7 +589,7 @@ L_ee04: pop bx
 L_ee05: pop bx
 L_ee06: lea di,[bp-0x90]
 L_ee0a: jmp near L_eeae
-L_ee0d: cmp word [0x1f9a],0x0
+L_ee0d: cmp word [ascii_strip_high_bit],0x0
 L_ee12: jz short L_ee17
 L_ee14: and byte [di],0x7f
 L_ee17: mov al,[di]
@@ -580,7 +604,7 @@ L_ee27: jz short L_ee4b
 L_ee29: sub al,0x3
 L_ee2b: jz short L_ee66
 L_ee2d: jmp short L_ee61
-L_ee2f: cmp word [0x1f8a],0x0
+L_ee2f: cmp word [ascii_send_expand_tabs],0x0
 L_ee34: jz short L_ee61
 L_ee36: sub_load si,si
 L_ee38: mov [bp-0x2],di
@@ -588,41 +612,41 @@ L_ee3b: cmp si,0x8
 L_ee3e: jnl short L_ee84
 L_ee40: mov ax,0x20
 L_ee43: push ax
-L_ee44: call fn_efce
+L_ee44: call ascii_send_paced_byte
 L_ee47: pop bx
 L_ee48: inc si
 L_ee49: jmp short L_ee3b
-L_ee4b: cmp word [0x1f94],0x1
+L_ee4b: cmp word [ascii_send_lf_mode],0x1
 L_ee50: jz short L_ee84
-L_ee52: cmp word [0x1f94],0x2
+L_ee52: cmp word [ascii_send_lf_mode],0x2
 L_ee57: jnz short L_ee61
 L_ee59: mov ax,0xd
 L_ee5c: push ax
-L_ee5d: call fn_efce
+L_ee5d: call ascii_send_paced_byte
 L_ee60: pop bx
 L_ee61: mov al,[di]
 L_ee63: cbw
 L_ee64: jmp short L_ee7f
-L_ee66: cmp word [0x1f92],0x1
+L_ee66: cmp word [ascii_send_cr_mode],0x1
 L_ee6b: jz short L_ee84
 L_ee6d: mov al,[di]
 L_ee6f: cbw
 L_ee70: push ax
-L_ee71: call fn_efce
+L_ee71: call ascii_send_paced_byte
 L_ee74: pop bx
-L_ee75: cmp word [0x1f92],0x2
+L_ee75: cmp word [ascii_send_cr_mode],0x2
 L_ee7a: jnz short L_ee84
 L_ee7c: mov ax,0xa
 L_ee7f: push ax
-L_ee80: call fn_efce
+L_ee80: call ascii_send_paced_byte
 L_ee83: pop bx
-L_ee84: cmp word [0x1f86],0x0
+L_ee84: cmp word [ascii_send_echo],0x0
 L_ee89: jz short L_eead
 L_ee8b: cmp byte [di],0x1a
 L_ee8e: jz short L_eead
 L_ee90: cmp byte [di],0x1b
 L_ee93: jz short L_eead
-L_ee95: push word [0x334a]
+L_ee95: push word [screen_bottom_row]
 L_ee99: sub_load ax,ax
 L_ee9b: push ax
 L_ee9c: mov al,[di]
@@ -640,18 +664,18 @@ L_eeb1: jz short L_eeb6
 L_eeb3: jmp near L_ee0d
 L_eeb6: inc word [bp-0x6]
 L_eeb9: push word [bp-0x6]
-L_eebc: call fn_efae
+L_eebc: call ascii_show_line_count
 L_eebf: pop bx
 L_eec0: cmp byte [bp-0x90],0x1a
 L_eec5: jz short L_ef11
-L_eec7: cmp word [0x1f90],0x0
+L_eec7: cmp word [ascii_line_pacing],0x0
 L_eecc: jz short L_eed9
 L_eece: mov ax,0x64
-L_eed1: imul word [0x1f90]
+L_eed1: imul word [ascii_line_pacing]
 L_eed5: push ax
 L_eed6: call aspect_end_wait_delay
-L_eed9: call fn_ef27
-L_eedc: cmp word [0x8e20],0x0
+L_eed9: call ascii_wait_pace_char
+L_eedc: cmp word [uart_rx_count],0x0
 L_eee1: jnz short L_eee6
 L_eee3: jmp near L_edaa
 L_eee6: call uart_receive_byte
@@ -660,7 +684,7 @@ L_eeeb: or_load si,si
 L_eeed: jz short L_eedc
 L_eeef: cmp si,0x3
 L_eef2: jz short L_ef0b
-L_eef4: push word [0x334a]
+L_eef4: push word [screen_bottom_row]
 L_eef8: sub_load ax,ax
 L_eefa: push ax
 L_eefb: mov_load ax,si
@@ -671,37 +695,37 @@ L_ef04: push si
 L_ef05: call terminal_log_character
 L_ef08: pop bx
 L_ef09: jmp short L_eedc
-L_ef0b: mov word [0xd124],0x1
+L_ef0b: mov word [aspect_failure_flag],0x1
 L_ef11: mov ax,[bp-0x8]
-L_ef14: mov [0x1d24],ax
+L_ef14: mov [terminal_cr_adds_lf],ax
 L_ef17: push word [bp-0x4]
 L_ef1a: call crt_fclose
 L_ef1d: pop bx
-L_ef1e: call ext_3616
+L_ef1e: call sound_alert_until_key
 L_ef21: pop si
 L_ef22: pop di
 L_ef23: mov_load sp,bp
 L_ef25: pop bp
 L_ef26: ret
 
-fn_ef27:
+ascii_wait_pace_char:
         push si
-L_ef28: cmp word [0x1f8e],0x0
+L_ef28: cmp word [ascii_pace_char],0x0
 L_ef2d: jz short L_ef62
-L_ef2f: cmp word [0x8e20],0x0
+L_ef2f: cmp word [uart_rx_count],0x0
 L_ef34: jz short L_ef5a
 L_ef36: call uart_receive_byte
 L_ef39: mov_load si,ax
 L_ef3b: or_load si,si
 L_ef3d: jz short L_ef2f
-L_ef3f: push word [0x334a]
+L_ef3f: push word [screen_bottom_row]
 L_ef43: sub_load ax,ax
 L_ef45: push ax
 L_ef46: mov_load ax,si
 L_ef48: push ax
 L_ef49: call chat_service_3d94
 L_ef4c: add sp,0x6
-L_ef4f: cmp [0x1f8e],si
+L_ef4f: cmp [ascii_pace_char],si
 L_ef53: jz short L_ef62
 L_ef55: push si
 L_ef56: call terminal_log_character
@@ -712,14 +736,14 @@ L_ef60: jnz short L_ef2f
 L_ef62: pop si
 L_ef63: ret
 
-fn_ef64:
-        cmp word [0x1f8c],0x0
+ascii_char_pacing_delay:
+        cmp word [ascii_char_pacing],0x0
 L_ef69: jz short L_ef72
-L_ef6b: push word [0x1f8c]
+L_ef6b: push word [ascii_char_pacing]
 L_ef6f: call aspect_end_wait_delay
 L_ef72: ret
 
-fn_ef73:
+ascii_receive_put_crlf:
         push bp
 L_ef74: mov_load bp,sp
 L_ef76: push word [bp+0x4]
@@ -734,14 +758,14 @@ L_ef88: push ax
 L_ef89: call crt_putc
 L_ef8c: pop bx
 L_ef8d: pop bx
-L_ef8e: push word [0x334a]
+L_ef8e: push word [screen_bottom_row]
 L_ef92: sub_load ax,ax
 L_ef94: push ax
 L_ef95: mov cl,0xd
 L_ef97: push cx
 L_ef98: call chat_service_3d94
 L_ef9b: mov_load sp,bp
-L_ef9d: push word [0x334a]
+L_ef9d: push word [screen_bottom_row]
 L_efa1: sub_load ax,ax
 L_efa3: push ax
 L_efa4: mov al,0xa
@@ -751,10 +775,10 @@ L_efaa: mov_load sp,bp
 L_efac: pop bp
 L_efad: ret
 
-fn_efae:
+ascii_show_line_count:
         push bp
 L_efaf: mov_load bp,sp
-L_efb1: cmp word [0x1d46],0x0
+L_efb1: cmp word [status_line_hidden],0x0
 L_efb6: jnz short L_efca
 L_efb8: push word [bp+0x4]
 L_efbb: mov ax,0x2b4e
@@ -766,33 +790,33 @@ L_efca: mov_load sp,bp
 L_efcc: pop bp
 L_efcd: ret
 
-fn_efce:
+ascii_send_paced_byte:
         push bp
 L_efcf: mov_load bp,sp
 L_efd1: push word [bp+0x4]
 L_efd4: call uart_transmit_byte
-L_efd7: call fn_ef64
+L_efd7: call ascii_char_pacing_delay
 L_efda: mov_load sp,bp
 L_efdc: pop bp
 L_efdd: ret
 
-fn_efde:
+setup_line_settings_popup:
         push bp
 L_efdf: mov_load bp,sp
 L_efe1: sub sp,0x8
 L_efe4: push di
 L_efe5: push si
-L_efe6: mov word [0x397a],0x12
+L_efe6: mov word [help_context],0x12
 L_efec: mov ax,0x3316
 L_efef: push ax
 L_eff0: call ui_window_save
 L_eff3: pop bx
 L_eff4: mov_load di,ax
 L_eff6: mov [bp-0x6],dx
-L_eff9: call ext_f1fa
+L_eff9: call setup_show_line_settings
 L_effc: mov ax,0x24e6
 L_efff: push ax
-L_f000: call local_window_keyboard_select
+L_f000: call ui_draw_label_table
 L_f003: push word [0x24de]
 L_f007: call ui_status_message
 L_f00a: pop bx
@@ -809,16 +833,16 @@ L_f021: jz short L_f045
 L_f023: cmp si,0x1f00
 L_f027: jz short L_f033
 L_f029: push si
-L_f02a: call ext_f05c
+L_f02a: call setup_line_apply_selector
 L_f02d: pop bx
-L_f02e: call ext_f1fa
+L_f02e: call setup_show_line_settings
 L_f031: jmp short L_f019
 L_f033: mov ax,0x1243
 L_f036: push ax
 L_f037: push word [0x1f68]
 L_f03b: push word [0x24e0]
 L_f03f: call ui_write_string
-L_f042: call ext_f260
+L_f042: call setup_save_line_settings
 L_f045: call directory_dial_reconfigure
 L_f048: push word [bp-0x6]
 L_f04b: push di
@@ -834,11 +858,11 @@ L_f05b: ret
 
 SECTION rf1fa start=1816 vstart=0xf1fa
 
-fn_f1fa:
+setup_show_line_settings:
         push bp
 L_f1fb: mov_load bp,sp
 L_f1fd: sub sp,0x2
-L_f200: mov ax,[0x1b88]
+L_f200: mov ax,[config_parity]
 L_f203: or_load ax,ax
 L_f205: jz short L_f215
 L_f207: dec ax
@@ -859,15 +883,15 @@ L_f225: jmp short L_f231
 L_f227: mov byte [bp-0x1],0x4d
 L_f22b: jmp short L_f231
 L_f22d: mov byte [bp-0x1],0x53
-L_f231: mov ax,[0x1b84]
+L_f231: mov ax,[config_port_index]
 L_f234: inc ax
 L_f235: push ax
-L_f236: push word [0x1b8a]
-L_f23a: push word [0x1b8c]
+L_f236: push word [config_stop_bits]
+L_f23a: push word [config_data_bits]
 L_f23e: mov al,[bp-0x1]
 L_f241: cbw
 L_f242: push ax
-L_f243: mov bx,[0x1b86]
+L_f243: mov bx,[config_baud_index]
 L_f247: shl bx,1
 L_f249: push word [bx+0x29de]
 L_f24d: push word [0x24e4]
@@ -879,7 +903,7 @@ L_f25c: mov_load sp,bp
 L_f25e: pop bp
 L_f25f: ret
 
-fn_f260:
+setup_save_line_settings:
         push si
 L_f261: mov ax,0x77ea
 L_f264: push ax

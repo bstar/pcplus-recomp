@@ -4,7 +4,7 @@
   {
    "file": "reconstruction/overlays/overlay01.asm",
    "overlay": 1,
-   "role": "unassigned (child of resident; no recorded role yet)",
+   "role": "shared file-list picker used by overlays 2, 3 and 8",
    "start": 53456,
    "end": 54480,
    "matched_original": true,
@@ -26,7 +26,7 @@
     "0xd3e9": "ev_883dc4c7c3826de22f67f5bf044234b99cd1d4768f1b94276a65862deaa130c1",
     "0xd446": "ev_5330b597d2f5211c71d7013fbf57716590734c4f640a57f89e840f51b1ac5527"
    },
-   "named_global_operands": 0
+   "named_global_operands": 53
   },
   {
    "file": "reconstruction/overlays/overlay06.asm",
@@ -53,12 +53,41 @@
     "0xf2c9": "ev_52d03ba29eb9ce8e5d0a693dc7883e8260829037756cb9d07ea6a83e461d950f",
     "0xf323": "ev_b23058f294fd7cdc94dd77412814bc31a754f0ddb3be16fe10762b26b1322fce"
    },
-   "named_global_operands": 0
+   "named_global_operands": 3
+  },
+  {
+   "file": "reconstruction/overlays/overlay07.asm",
+   "overlay": 7,
+   "role": "dialing directory entry operations: erase, dialing codes, listing (docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md)",
+   "start": 58288,
+   "end": 60160,
+   "matched_original": true,
+   "instructions": 830,
+   "data_bytes": 3,
+   "jump_table_bytes": 0,
+   "trampolines": 0,
+   "encoding_macros": 85,
+   "rejected_rea_instructions": 0,
+   "functions": 7,
+   "external_targets": 37,
+   "file_offset": 74720,
+   "bytes": 1872,
+   "sha256": "36e0f87158e27441b827ff4ab1144d9ac5305d2994d421df71ab19c97ee583b7",
+   "rea_function_evidence": {
+    "0xe3b0": "ev_bd9fb658b10f6c6aa32e316dbf7f8da6e31a7fa5d294628b9553fd29af2052a3",
+    "0xe45a": "ev_2d58b9cd92ba8343cbc12d6945a757bf758e98e69f57af0fba020b195f5296e6",
+    "0xe49d": "ev_c56ecf0ffcb027aa0e0d54fbc81039be1d40c9aff539e7e1c5fbeaa0459546cf",
+    "0xe74f": "ev_5a8e9da2ddf5e62e9ab8371b77375588a6d241506cfc976e29855b62e5ac0f3c",
+    "0xe995": "ev_5c1be4566948dce12908e5bb9d336154b84f839c0907c0029ab9355f7ec92e27",
+    "0xe9da": "ev_96909c5098f40097ff723563766c4cafca39672a28fbe1dc76175af7a240e141",
+    "0xe9ed": "ev_7dc7c438e4898687b60c931d6b590844fa9f4e702e384341353e67e6b369f396"
+   },
+   "named_global_operands": 30
   },
   {
    "file": "reconstruction/overlays/overlay09.asm",
    "overlay": 9,
-   "role": "Host mode core (docs/FEATURES.md F14)",
+   "role": "Host mode core: caller I/O, logon, command loop (docs/FEATURES.md F14)",
    "start": 53456,
    "end": 58672,
    "matched_original": true,
@@ -126,41 +155,12 @@
     "0xe4cd": "ev_d650b28c1ddc7935b553a40a1f3d27e0fe0ced98eb7ef6649d9dcb0a9478f852",
     "0xe4dc": "ev_61070f8c6bb79328b6a09bfc1ce329aba55c9f4897f1ec42d71409730e935f4c"
    },
-   "named_global_operands": 1
-  },
-  {
-   "file": "reconstruction/overlays/overlay07.asm",
-   "overlay": 7,
-   "role": "dialing directory entry operations (entry erase E45A; docs/ASPECT_SCRIPT_CONNECTION_RECOVERY.md)",
-   "start": 58288,
-   "end": 60160,
-   "matched_original": true,
-   "instructions": 830,
-   "data_bytes": 3,
-   "jump_table_bytes": 0,
-   "trampolines": 0,
-   "encoding_macros": 85,
-   "rejected_rea_instructions": 0,
-   "functions": 7,
-   "external_targets": 37,
-   "file_offset": 74720,
-   "bytes": 1872,
-   "sha256": "36e0f87158e27441b827ff4ab1144d9ac5305d2994d421df71ab19c97ee583b7",
-   "rea_function_evidence": {
-    "0xe3b0": "ev_bd9fb658b10f6c6aa32e316dbf7f8da6e31a7fa5d294628b9553fd29af2052a3",
-    "0xe45a": "ev_2d58b9cd92ba8343cbc12d6945a757bf758e98e69f57af0fba020b195f5296e6",
-    "0xe49d": "ev_c56ecf0ffcb027aa0e0d54fbc81039be1d40c9aff539e7e1c5fbeaa0459546cf",
-    "0xe74f": "ev_5a8e9da2ddf5e62e9ab8371b77375588a6d241506cfc976e29855b62e5ac0f3c",
-    "0xe995": "ev_5c1be4566948dce12908e5bb9d336154b84f839c0907c0029ab9355f7ec92e27",
-    "0xe9da": "ev_96909c5098f40097ff723563766c4cafca39672a28fbe1dc76175af7a240e141",
-    "0xe9ed": "ev_7dc7c438e4898687b60c931d6b590844fa9f4e702e384341353e67e6b369f396"
-   },
-   "named_global_operands": 0
+   "named_global_operands": 139
   },
   {
    "file": "reconstruction/overlays/overlay10.asm",
    "overlay": 10,
-   "role": "Host mode child of overlay 9, first variant of the e530 window (docs/FEATURES.md F14)",
+   "role": "Host mode entry, wait-for-call and command handlers; first variant of the e530 window (docs/FEATURES.md F14)",
    "start": 58672,
    "end": 61616,
    "matched_original": true,
@@ -204,12 +204,12 @@
     "0xeedb": "ev_56798573aebc87d0a09c0b5a2b1d3106939c4f920693e87a14c89d645f24ec6b",
     "0xf05e": "ev_d2c4e477933c230f3ecdba23ba6c51a95c46e34ebcb15c31a4a8692049c56939"
    },
-   "named_global_operands": 6
+   "named_global_operands": 102
   },
   {
    "file": "reconstruction/overlays/overlay11.asm",
    "overlay": 11,
-   "role": "Host mode child of overlay 9, second variant of the e530 window (docs/FEATURES.md F14)",
+   "role": "Host mode message base; second variant of the e530 window (docs/FEATURES.md F14)",
    "start": 58672,
    "end": 61856,
    "matched_original": true,
@@ -251,12 +251,12 @@
     "0xf06b": "ev_fcc32d397df486ce3130cb38946a47dbbce0ef547cc3823bb17e0a01d3cc9a23",
     "0xf172": "ev_d7a00a0668474ce2fa14e5048117b18cc9840164029eb1cadef69863ecea08b9"
    },
-   "named_global_operands": 2
+   "named_global_operands": 136
   },
   {
    "file": "reconstruction/overlays/overlay22.asm",
    "overlay": 22,
-   "role": "transfer engine family 21 child (32-byte stub)",
+   "role": "serial drain helper shared by the WXMODEM overlays 23 and 24",
    "start": 61664,
    "end": 61696,
    "matched_original": true,
@@ -279,7 +279,7 @@
   {
    "file": "reconstruction/overlays/overlay23.asm",
    "overlay": 23,
-   "role": "alternate transfer engine reached through resident d0a7 (docs/TRANSFER_BATCH_SEND.md)",
+   "role": "WXMODEM send (docs/TRANSFER_BATCH_SEND.md)",
    "start": 61696,
    "end": 62800,
    "matched_original": true,
@@ -302,12 +302,12 @@
     "0xf3b6": "ev_3819097809d3317adcab19122fac2c79324e0e205df7680288e85d33cc1a92ea",
     "0xf3e5": "ev_cae4eaf63b78a260ffb30b3aa66bdf0a08d4ad12d341930cdfe2f8d9da1eda38"
    },
-   "named_global_operands": 20
+   "named_global_operands": 82
   },
   {
    "file": "reconstruction/overlays/overlay24.asm",
    "overlay": 24,
-   "role": "alternate transfer engine (overlay 22 sibling)",
+   "role": "WXMODEM receive",
    "start": 61696,
    "end": 62768,
    "matched_original": true,
@@ -326,12 +326,12 @@
     "0xf100": "ev_139c8363102f1135af129ad655d0a04f3587d3d99f73cc751a8a5d6cf7f3d735",
     "0xf509": "ev_92839d2f7f582fde6d3467eb9244fc73b9a4070f61365e4e01c9ab03eb989cd6"
    },
-   "named_global_operands": 50
+   "named_global_operands": 74
   },
   {
    "file": "reconstruction/overlays/overlay25.asm",
    "overlay": 25,
-   "role": "SEALINK/filename-block engine reached at f0e0 (docs/TRANSFER_BATCH_SEND.md)",
+   "role": "SEALINK send, reached at f0e0 (docs/TRANSFER_BATCH_SEND.md)",
    "start": 61664,
    "end": 62736,
    "matched_original": true,
@@ -352,12 +352,12 @@
     "0xf418": "ev_41680f1124eb283ad9fefafb0d174bc15f265f666252c1ae0ed32aec0f44c99c",
     "0xf490": "ev_e5390930a7853c73c462119b307a366238aa4a76653e24a8126288cb186d5b3c"
    },
-   "named_global_operands": 8
+   "named_global_operands": 42
   },
   {
    "file": "reconstruction/overlays/overlay26.asm",
    "overlay": 26,
-   "role": "alternate transfer engine (overlay 25 sibling)",
+   "role": "SEALINK receive",
    "start": 61664,
    "end": 62768,
    "matched_original": true,
@@ -378,12 +378,12 @@
     "0xf435": "ev_d5caf42c4379f73f98dac7b2ad94d39f16c22b9eb4a95ab358d986c7705445d9",
     "0xf469": "ev_e5e09221c5054ef09aad79d04bfb72883e378290c9c3f7fb269f8935ce01ca23"
    },
-   "named_global_operands": 14
+   "named_global_operands": 32
   },
   {
    "file": "reconstruction/overlays/overlay27.asm",
    "overlay": 27,
-   "role": "alternate transfer engine reached through resident d083 (docs/TRANSFER_BATCH_SEND.md)",
+   "role": "IMODEM send and receive (docs/TRANSFER_BATCH_SEND.md)",
    "start": 61664,
    "end": 62416,
    "matched_original": true,
@@ -402,12 +402,12 @@
     "0xf0e0": "ev_15e08fd4810ee41262e4365892563aa18ad8fb97582b5c2ad2258645cc722466",
     "0xf2b1": "ev_f2774766cce1135017294c85c7c5b45d387dd0c30f565a27cd62c796a9243b92"
    },
-   "named_global_operands": 46
+   "named_global_operands": 51
   },
   {
    "file": "reconstruction/overlays/overlay31.asm",
    "overlay": 31,
-   "role": "translation table editor (docs/TRANSLATION.md)",
+   "role": "pull-down menu line and translation table editor (docs/TRANSLATION.md)",
    "start": 53456,
    "end": 55664,
    "matched_original": true,
@@ -434,7 +434,7 @@
     "0xd93a": "ev_ed1ec830d441d779f14effd4129627e083c620af7c2e5d753c75d55a5f74f333",
     "0xd94c": "ev_09cd68c427796534677c8a1cd6ce58fb828e30fcf0e1450fdff09ce59e3d9e26"
    },
-   "named_global_operands": 0
+   "named_global_operands": 24
   }
  ],
  "scope": "Exact flat re-expression of whole overlays no other module recovers. Not linked into any product.",

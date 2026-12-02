@@ -16,7 +16,7 @@ ORG 0xe3b0
 %define cursor_shape_hide 0x6e5a
 %define screen_cursor_pack 0x6e66
 %define ui_printf 0x75e8
-%define local_window_keyboard_select 0x780e
+%define ui_draw_label_table 0x780e
 %define dial_read_key 0x7878
 %define dial_edit_number 0x7880
 %define aspect_serial_upper_byte 0x8252
@@ -25,14 +25,15 @@ ORG 0xe3b0
 %define crt_itoa 0x8e6c
 %define crt_strupr 0x9128
 %define crt_atoi 0x984e
-%define ext_dd28 0xdd28
-%define ext_dd94 0xdd94
-%define ext_ddb6 0xddb6
+%define directory_write_entry 0xdd28
+%define directory_cache_store_entry 0xdd94
+%define directory_cache_load_entry 0xddb6
+%define mouse_scale_x 0x2068 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-entry_e3b0:
+directory_edit_record:
         push bp
 L_e3b1: mov_load bp,sp
 L_e3b3: sub sp,0x8c
@@ -57,7 +58,7 @@ L_e3e9: call meta_editor_inverse
 L_e3ec: pop bx
 L_e3ed: mov [bp-0x8a],ax
 L_e3f1: push word [bp+0x4]
-L_e3f4: call ext_ddb6
+L_e3f4: call directory_cache_load_entry
 L_e3f7: pop bx
 L_e3f8: mov ax,0x72
 L_e3fb: push ax
@@ -83,7 +84,7 @@ L_e427: call ui_printf
 L_e42a: add sp,0x8
 L_e42d: mov ax,0x6b78
 L_e430: push ax
-L_e431: call local_window_keyboard_select
+L_e431: call ui_draw_label_table
 L_e434: lea ax,[bp-0x76]
 L_e437: push ax
 L_e438: mov ax,0x667c
@@ -336,7 +337,7 @@ L_e698: pop es
 L_e699: mov cx,0x6
 L_e69c: rep movsw
 L_e69e: pop si
-L_e69f: call fn_f094
+L_e69f: call directory_pick_list_option
 L_e6a2: add sp,0xc
 L_e6a5: mov_load si,ax
 L_e6a7: mov bx,[bp-0x48]
@@ -388,7 +389,7 @@ L_e71a: pop es
 L_e71b: mov cx,0x6
 L_e71e: rep movsw
 L_e720: pop si
-L_e721: call fn_f094
+L_e721: call directory_pick_list_option
 L_e724: add sp,0xc
 L_e727: mov_load si,ax
 L_e729: mov al,[bp-0x84]
@@ -435,10 +436,10 @@ L_e799: push cx
 L_e79a: push word [bp-0x8a]
 L_e79e: mov cx,0xa16
 L_e7a1: push cx
-L_e7a2: call fn_f024
+L_e7a2: call directory_edit_numeric_field
 L_e7a5: add sp,0xc
 L_e7a8: mov_load si,ax
-L_e7aa: mov ax,[0x2068]
+L_e7aa: mov ax,[mouse_scale_x]
 L_e7ad: mov [0x7a50],ax
 L_e7b0: or_load si,si
 L_e7b2: jz short L_e7bb
@@ -479,10 +480,10 @@ L_e80d: push cx
 L_e80e: push word [bp-0x8a]
 L_e812: mov cx,0xb16
 L_e815: push cx
-L_e816: call fn_f024
+L_e816: call directory_edit_numeric_field
 L_e819: add sp,0xc
 L_e81c: mov_load si,ax
-L_e81e: mov ax,[0x2068]
+L_e81e: mov ax,[mouse_scale_x]
 L_e821: mov [0x7a50],ax
 L_e824: or_load si,si
 L_e826: jz short L_e82f
@@ -537,7 +538,7 @@ L_e89e: pop es
 L_e89f: mov cx,0x6
 L_e8a2: rep movsw
 L_e8a4: pop si
-L_e8a5: call fn_f094
+L_e8a5: call directory_pick_list_option
 L_e8a8: add sp,0xc
 L_e8ab: mov_load si,ax
 L_e8ad: mov al,[bp-0x84]
@@ -592,7 +593,7 @@ L_e927: pop es
 L_e928: mov cx,0x6
 L_e92b: rep movsw
 L_e92d: pop si
-L_e92e: call fn_f094
+L_e92e: call directory_pick_list_option
 L_e931: add sp,0xc
 L_e934: mov_load si,ax
 L_e936: mov al,[bp-0x84]
@@ -686,7 +687,7 @@ L_ea10: pop es
 L_ea11: mov cx,0x6
 L_ea14: rep movsw
 L_ea16: pop si
-L_ea17: call fn_f094
+L_ea17: call directory_pick_list_option
 L_ea1a: add sp,0xc
 L_ea1d: mov_load si,ax
 L_ea1f: mov bx,[bp-0x84]
@@ -840,7 +841,7 @@ L_ec0e: pop es
 L_ec0f: mov cx,0x6
 L_ec12: rep movsw
 L_ec14: pop si
-L_ec15: call fn_f094
+L_ec15: call directory_pick_list_option
 L_ec18: add sp,0xc
 L_ec1b: mov_load si,ax
 L_ec1d: cmp si,0xffffffffffffffff
@@ -872,7 +873,7 @@ L_ec61: pop es
 L_ec62: mov cx,0x6
 L_ec65: rep movsw
 L_ec67: pop si
-L_ec68: call fn_f094
+L_ec68: call directory_pick_list_option
 L_ec6b: add sp,0xc
 L_ec6e: mov_load si,ax
 L_ec70: cmp si,0xd
@@ -959,7 +960,7 @@ L_ed61: pop es
 L_ed62: mov cx,0x6
 L_ed65: rep movsw
 L_ed67: pop si
-L_ed68: call fn_f094
+L_ed68: call directory_pick_list_option
 L_ed6b: add sp,0xc
 L_ed6e: mov_load si,ax
 L_ed70: mov al,[bp-0x84]
@@ -1193,7 +1194,7 @@ L_ef9d: push ax
 L_ef9e: call crt_memmove
 L_efa1: add sp,0x6
 L_efa4: push word [bp+0x4]
-L_efa7: call ext_dd94
+L_efa7: call directory_cache_store_entry
 L_efaa: pop bx
 L_efab: mov ax,0x1222
 L_efae: push ax
@@ -1217,7 +1218,7 @@ L_efd6: cmp si,0x1
 L_efd9: jnz short L_efe4
 L_efdb: push ax
 L_efdc: push word [bp+0x4]
-L_efdf: call ext_dd28
+L_efdf: call directory_write_entry
 L_efe2: pop bx
 L_efe3: pop bx
 L_efe4: push word [bp-0x7e]
@@ -1246,7 +1247,7 @@ L_f020: mov_load sp,bp
 L_f022: pop bp
 L_f023: ret
 
-fn_f024:
+directory_edit_numeric_field:
         push bp
 L_f025: mov_load bp,sp
 L_f027: sub sp,0xa
@@ -1299,7 +1300,7 @@ L_f090: mov_load sp,bp
 L_f092: pop bp
 L_f093: ret
 
-fn_f094:
+directory_pick_list_option:
         push bp
 L_f095: mov_load bp,sp
 L_f097: sub sp,0x26
@@ -1491,7 +1492,7 @@ L_f258: mov_load si,di
 L_f25a: mov word [0x7a50],0x2710
 L_f260: call dial_read_key
 L_f263: mov_load di,ax
-L_f265: mov ax,[0x2068]
+L_f265: mov ax,[mouse_scale_x]
 L_f268: mov [0x7a50],ax
 L_f26b: mov_load bx,si
 L_f26d: shl bx,1
@@ -1534,7 +1535,7 @@ L_f2c5: mov_load sp,bp
 L_f2c7: pop bp
 L_f2c8: ret
 
-fn_f2c9:
+directory_digit_key_filter:
         push bp
 L_f2ca: mov_load bp,sp
 L_f2cc: push si
@@ -1575,7 +1576,7 @@ L_f31f: mov_load sp,bp
 L_f321: pop bp
 L_f322: ret
 
-entry_f323:
+directory_prompt_entry_number:
         push bp
 L_f324: mov_load bp,sp
 L_f326: sub sp,0x6
@@ -1604,7 +1605,7 @@ L_f35a: push ax
 L_f35b: push word [0x1f78]
 L_f35f: mov ax,0xe12
 L_f362: push ax
-L_f363: call fn_f024
+L_f363: call directory_edit_numeric_field
 L_f366: add sp,0xc
 L_f369: inc ax
 L_f36a: jnz short L_f371

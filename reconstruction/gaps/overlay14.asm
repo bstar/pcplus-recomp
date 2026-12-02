@@ -5,38 +5,45 @@
 ; ext_XXXX are unnamed services outside every range.
 BITS 16
 CPU 8086
-%define ext_0730 0x0730
-%define ext_0bc0 0x0bc0
+%define terminal_render_character 0x0730
+%define terminal_back_tab 0x0bc0
 %define screen_set_cursor 0x1bbe
 %define attributes_normal 0x1c8c
-%define ext_1caa 0x1caa
-%define ext_1cb2 0x1cb2
-%define ext_1cce 0x1cce
-%define ext_1ce4 0x1ce4
+%define attributes_preset 0x1caa
+%define attributes_bold 0x1cb2
+%define attributes_underline 0x1cce
+%define attributes_blink 0x1ce4
 %define attributes_reverse 0x1cf0
-%define ext_1d6c 0x1d6c
+%define attributes_default_transform 0x1d6c
 %define screen_cursor_down 0x1e0c
 %define screen_cursor_left 0x1e30
 %define screen_cursor_right 0x1ea0
 %define screen_cursor_up 0x1efc
-%define ext_1f70 0x1f70
+%define terminal_cursor_address_rowcol 0x1f70
 %define csi_clear_tabs 0x246c
 %define uart_header_byte 0x5ca0
 %define uart_transmit_byte 0xab0b
-%define ext_abac 0xabac
-%define ext_d270 0xd270
-%define ext_d440 0xd440
-%define ext_d668 0xd668
-%define ext_d73c 0xd73c
-%define ext_d8b6 0xd8b6
-%define ext_da12 0xda12
-%define ext_dac6 0xdac6
+%define uart_transmit_string 0xabac
+%define csi_insert_character 0xd270
+%define csi_delete_character 0xd440
+%define csi_insert_line 0xd668
+%define csi_delete_line 0xd73c
+%define csi_erase_to_end 0xd8b6
+%define terminal_clear_screen_home 0xda12
+%define terminal_set_tab 0xdac6
+%define config_data_bits 0x1b8c ; DS global
+%define terminal_id 0x1d18 ; DS global
+%define terminal_attr_normal 0x1d32 ; DS global
+%define terminal_attr_dim 0x1d36 ; DS global
+%define terminal_attr_underline 0x1d3a ; DS global
+%define attribute_current 0x1f70 ; DS global
+%define dg_attribute_flags 0xcd84 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 SECTION recd0 start=0 vstart=0xecd0
 
-fn_ecd0:
+terminal_escape_noop:
         ret
 ; bytes REA does not decode as code
 L_ecd1: db 0x90
@@ -45,7 +52,7 @@ SECTION reeaf start=2 vstart=0xeeaf
 ; bytes REA does not decode as code
 L_eeaf: db 0x90
 
-fn_eeb0:
+ibm3101_escape_dispatch:
         push di
 L_eeb1: push si
 L_eeb2: call uart_header_byte
@@ -80,17 +87,17 @@ L_ef5e: ret
 L_ef5f: db 0x90
 L_ef60: mov ax,0x7554
 L_ef63: push ax
-L_ef64: call ext_abac
+L_ef64: call uart_transmit_string
 L_ef67: pop si
 L_ef68: pop di
 L_ef69: ret
-L_ef6a: call ext_dac6
+L_ef6a: call terminal_set_tab
 L_ef6d: pop si
 L_ef6e: pop di
 L_ef6f: ret
 L_ef70: sub_load ax,ax
 L_ef72: jmp short L_ef55
-L_ef74: call ext_0bc0
+L_ef74: call terminal_back_tab
 L_ef77: pop si
 L_ef78: pop di
 L_ef79: ret
@@ -99,20 +106,20 @@ L_ef7d: mov_load di,ax
 L_ef7f: call attributes_normal
 L_ef82: test di,0x2
 L_ef86: jz short L_ef8b
-L_ef88: call ext_1cce
+L_ef88: call attributes_underline
 L_ef8b: test di,0x8
 L_ef8f: jz short L_ef94
-L_ef91: call ext_1cb2
+L_ef91: call attributes_bold
 L_ef94: test di,0x1
 L_ef98: jz short L_ef9d
 L_ef9a: call attributes_reverse
 L_ef9d: test di,0x4
 L_efa1: jz short L_efa6
-L_efa3: call ext_1ce4
+L_efa3: call attributes_blink
 L_efa6: test di,0x10
 L_efaa: jz short L_efaf
-L_efac: call ext_1d6c
-L_efaf: cmp word [0x1d18],0xe
+L_efac: call attributes_default_transform
+L_efaf: cmp word [terminal_id],0xe
 L_efb4: jnz short L_f02b
 L_efb6: cmp si,0x33
 L_efb9: jnz short L_f02b
@@ -152,43 +159,43 @@ L_efef: call screen_set_cursor
 L_eff2: jmp short L_f02b
 L_eff4: sub_load ax,ax
 L_eff6: push ax
-L_eff7: call ext_d8b6
+L_eff7: call csi_erase_to_end
 L_effa: jmp short L_f02b
 L_effc: mov ax,0x1
 L_efff: jmp short L_eff6
 ; bytes REA does not decode as code
 L_f001: db 0x90
-L_f002: call ext_da12
+L_f002: call terminal_clear_screen_home
 L_f005: jmp short L_f02b
 ; bytes REA does not decode as code
 L_f007: db 0x90
-L_f008: call ext_d668
+L_f008: call csi_insert_line
 L_f00b: jmp short L_f02b
 ; bytes REA does not decode as code
 L_f00d: db 0x90
-L_f00e: call ext_d73c
+L_f00e: call csi_delete_line
 L_f011: jmp short L_f02b
 ; bytes REA does not decode as code
 L_f013: db 0x90
-L_f014: call ext_d270
+L_f014: call csi_insert_character
 L_f017: call uart_header_byte
 L_f01a: push ax
-L_f01b: call ext_0730
+L_f01b: call terminal_render_character
 L_f01e: jmp near L_ef59
 ; bytes REA does not decode as code
 L_f021: db 0x90
-L_f022: call ext_d440
+L_f022: call csi_delete_character
 L_f025: jmp short L_f02b
 ; bytes REA does not decode as code
 L_f027: db 0x90
-L_f028: call ext_1f70
+L_f028: call terminal_cursor_address_rowcol
 L_f02b: pop si
 L_f02c: pop di
 L_f02d: ret
 
 SECTION rf12c start=385 vstart=0xf12c
 
-fn_f12c:
+adm_escape_dispatch:
         push bp
 L_f12d: mov_load bp,sp
 L_f12f: push si
@@ -223,17 +230,17 @@ L_f162: call attributes_normal
 L_f165: jmp short L_f19f
 ; bytes REA does not decode as code
 L_f167: db 0x90
-L_f168: call ext_1caa
+L_f168: call attributes_preset
 L_f16b: jmp short L_f19f
 ; bytes REA does not decode as code
 L_f16d: db 0x90
-L_f16e: call ext_1f70
+L_f16e: call terminal_cursor_address_rowcol
 L_f171: pop si
 L_f172: mov_load sp,bp
 L_f174: pop bp
 L_f175: ret
-L_f176: mov ax,[0x1f70]
-L_f179: cmp [0x1d32],ax
+L_f176: mov ax,[attribute_current]
+L_f179: cmp [terminal_attr_normal],ax
 L_f17d: jnz short L_f162
 L_f17f: call attributes_reverse
 L_f182: pop si
@@ -242,27 +249,27 @@ L_f185: pop bp
 L_f186: ret
 ; bytes REA does not decode as code
 L_f187: db 0x90
-L_f188: call ext_0bc0
+L_f188: call terminal_back_tab
 L_f18b: pop si
 L_f18c: mov_load sp,bp
 L_f18e: pop bp
 L_f18f: ret
 L_f190: sub_load ax,ax
 L_f192: push ax
-L_f193: call ext_d8b6
+L_f193: call csi_erase_to_end
 L_f196: pop si
 L_f197: mov_load sp,bp
 L_f199: pop bp
 L_f19a: ret
 ; bytes REA does not decode as code
 L_f19b: db 0x90
-L_f19c: call ext_da12
+L_f19c: call terminal_clear_screen_home
 L_f19f: pop si
 L_f1a0: mov_load sp,bp
 L_f1a2: pop bp
 L_f1a3: ret
 
-fn_f1a4:
+h19_escape_dispatch:
         push si
 L_f1a5: call uart_header_byte
 L_f1a8: mov_load si,ax
@@ -305,11 +312,11 @@ L_f212: sub al,0x17
 L_f214: jz short L_f270
 L_f216: pop si
 L_f217: ret
-L_f218: call ext_1cce
+L_f218: call attributes_underline
 L_f21b: jmp short L_f273
 ; bytes REA does not decode as code
 L_f21d: db 0x90
-L_f21e: call ext_1ce4
+L_f21e: call attributes_blink
 L_f221: jmp short L_f273
 ; bytes REA does not decode as code
 L_f223: db 0x90
@@ -333,7 +340,7 @@ L_f23c: call screen_cursor_left
 L_f23f: jmp short L_f273
 ; bytes REA does not decode as code
 L_f241: db 0x90
-L_f242: call ext_da12
+L_f242: call terminal_clear_screen_home
 L_f245: jmp short L_f273
 ; bytes REA does not decode as code
 L_f247: db 0x90
@@ -343,24 +350,24 @@ L_f24b: call screen_set_cursor
 L_f24e: jmp short L_f273
 L_f250: mov ax,0x1
 L_f253: push ax
-L_f254: call ext_d8b6
+L_f254: call csi_erase_to_end
 L_f257: pop si
 L_f258: ret
 ; bytes REA does not decode as code
 L_f259: db 0x90
 L_f25a: sub_load ax,ax
 L_f25c: jmp short L_f253
-L_f25e: call ext_d668
+L_f25e: call csi_insert_line
 L_f261: pop si
 L_f262: ret
 ; bytes REA does not decode as code
 L_f263: db 0x90
-L_f264: call ext_d73c
+L_f264: call csi_delete_line
 L_f267: pop si
 L_f268: ret
 ; bytes REA does not decode as code
 L_f269: db 0x90
-L_f26a: call ext_1f70
+L_f26a: call terminal_cursor_address_rowcol
 L_f26d: pop si
 L_f26e: ret
 ; bytes REA does not decode as code
@@ -371,7 +378,7 @@ L_f274: ret
 ; bytes REA does not decode as code
 L_f275: db 0x90
 
-fn_f276:
+adds_escape_dispatch:
         push si
 L_f277: call uart_header_byte
 L_f27a: mov_load si,ax
@@ -432,12 +439,12 @@ L_f356: call attributes_normal
 L_f359: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f35b: db 0x90
-L_f35c: call ext_1caa
+L_f35c: call attributes_preset
 L_f35f: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f361: db 0x90
-L_f362: call ext_1caa
-L_f365: call ext_1ce4
+L_f362: call attributes_preset
+L_f365: call attributes_blink
 L_f368: jmp short L_f3b3
 L_f36a: call attributes_reverse
 L_f36d: jmp short L_f3b3
@@ -448,36 +455,36 @@ L_f373: jmp short L_f365
 ; bytes REA does not decode as code
 L_f375: db 0x90
 L_f376: call attributes_reverse
-L_f379: call ext_1d6c
+L_f379: call attributes_default_transform
 L_f37c: jmp short L_f3b3
-L_f37e: call ext_1cce
+L_f37e: call attributes_underline
 L_f381: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f383: db 0x90
-L_f384: call ext_1cce
+L_f384: call attributes_underline
 L_f387: jmp short L_f365
 ; bytes REA does not decode as code
 L_f389: db 0x90
-L_f38a: call ext_d440
+L_f38a: call csi_delete_character
 L_f38d: jmp short L_f3b3
 ; bytes REA does not decode as code
 L_f38f: db 0x90
-L_f390: call ext_d270
+L_f390: call csi_insert_character
 L_f393: pop si
 L_f394: ret
 ; bytes REA does not decode as code
 L_f395: db 0x90
 L_f396: sub_load ax,ax
 L_f398: push ax
-L_f399: call ext_d8b6
+L_f399: call csi_erase_to_end
 L_f39c: pop si
 L_f39d: ret
-L_f39e: call ext_d668
+L_f39e: call csi_insert_line
 L_f3a1: pop si
 L_f3a2: ret
 ; bytes REA does not decode as code
 L_f3a3: db 0x90
-L_f3a4: call ext_1f70
+L_f3a4: call terminal_cursor_address_rowcol
 L_f3a7: pop si
 L_f3a8: ret
 ; bytes REA does not decode as code
@@ -486,13 +493,13 @@ L_f3aa: mov ax,0x1
 L_f3ad: jmp short L_f398
 ; bytes REA does not decode as code
 L_f3af: db 0x90
-L_f3b0: call ext_d73c
+L_f3b0: call csi_delete_line
 L_f3b3: pop si
 L_f3b4: ret
 ; bytes REA does not decode as code
 L_f3b5: db 0x90
 
-fn_f3b6:
+dg_rs_sequence_dispatch:
         push bp
 L_f3b7: mov_load bp,sp
 L_f3b9: push si
@@ -512,7 +519,7 @@ L_f3d1: pop si
 L_f3d2: mov_load sp,bp
 L_f3d4: pop bp
 L_f3d5: ret
-L_f3d6: mov ax,[0x1d18]
+L_f3d6: mov ax,[terminal_id]
 L_f3d9: sub ax,strict word 0xf
 L_f3dc: jz short L_f3ea
 L_f3de: dec ax
@@ -527,7 +534,7 @@ L_f3e8: ret
 L_f3e9: db 0x90
 L_f3ea: mov ax,0x7562
 L_f3ed: push ax
-L_f3ee: call ext_abac
+L_f3ee: call uart_transmit_string
 L_f3f1: pop si
 L_f3f2: mov_load sp,bp
 L_f3f4: pop bp
@@ -538,8 +545,8 @@ L_f3f9: jmp short L_f3ed
 L_f3fb: db 0x90
 L_f3fc: mov ax,0x7570
 L_f3ff: push ax
-L_f400: call ext_abac
-L_f403: cmp word [0x1b8c],0x8
+L_f400: call uart_transmit_string
+L_f403: cmp word [config_data_bits],0x8
 L_f408: jnz short L_f410
 L_f40a: mov ax,0x50
 L_f40d: jmp short L_f413
@@ -561,7 +568,7 @@ L_f424: mov ax,0x1
 L_f427: push ax
 L_f428: mov ax,0x4
 L_f42b: push ax
-L_f42c: call fn_f44c
+L_f42c: call dg_update_attribute
 L_f42f: pop si
 L_f430: mov_load sp,bp
 L_f432: pop bp
@@ -573,13 +580,13 @@ L_f43b: cmp ax,strict word 0x46
 L_f43e: jnz short L_f447
 L_f440: mov ax,0x1
 L_f443: push ax
-L_f444: call ext_d8b6
+L_f444: call csi_erase_to_end
 L_f447: pop si
 L_f448: mov_load sp,bp
 L_f44a: pop bp
 L_f44b: ret
 
-fn_f44c:
+dg_update_attribute:
         push bp
 L_f44d: mov_load bp,sp
 L_f44f: sub sp,0x2
@@ -587,23 +594,23 @@ L_f452: push si
 L_f453: cmp word [bp+0x6],0x0
 L_f457: jz short L_f462
 L_f459: mov ax,[bp+0x4]
-L_f45c: or [0xcd84],ax
+L_f45c: or [dg_attribute_flags],ax
 L_f460: jmp short L_f46b
 L_f462: mov ax,[bp+0x4]
 L_f465: not ax
-L_f467: and [0xcd84],ax
-L_f46b: mov si,[0xcd84]
+L_f467: and [dg_attribute_flags],ax
+L_f46b: mov si,[dg_attribute_flags]
 L_f46f: test si,0x2
 L_f473: jz short L_f47c
-L_f475: mov dx,[0x1d3a]
+L_f475: mov dx,[terminal_attr_underline]
 L_f479: jmp short L_f48c
 ; bytes REA does not decode as code
 L_f47b: db 0x90
 L_f47c: test si,0x8
 L_f480: jz short L_f488
-L_f482: mov dx,[0x1d36]
+L_f482: mov dx,[terminal_attr_dim]
 L_f486: jmp short L_f48c
-L_f488: mov dx,[0x1d32]
+L_f488: mov dx,[terminal_attr_normal]
 L_f48c: mov_load al,dl
 L_f48e: mov_load cx,ax
 L_f490: and al,0x8
@@ -631,7 +638,7 @@ L_f4c3: mov_load ax,si
 L_f4c5: test al,0x1
 L_f4c7: jz short L_f4cc
 L_f4c9: xor dl,0x80
-L_f4cc: mov [0x1f70],dx
+L_f4cc: mov [attribute_current],dx
 L_f4d0: pop si
 L_f4d1: mov_load sp,bp
 L_f4d3: pop bp

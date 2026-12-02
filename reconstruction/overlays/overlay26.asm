@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 26: alternate transfer engine (overlay 25 sibling).
+; Recovered PCPlus 2.01 overlay 26: SEALINK receive.
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 26, CS-relative [0xf0e0, 0xf530), file offset 139360, 1104 bytes.
@@ -8,13 +8,13 @@ BITS 16
 CPU 8086
 ORG 0xf0e0
 %define dial_seconds 0x3323
-%define ext_369a 0x369a
-%define ext_379e 0x379e
+%define transfer_file_exists_in_dir 0x369a
+%define ui_wait_two_seconds 0x379e
 %define metadata_basename 0x3ea4
 %define keyboard_escape_pressed 0x3f4b
-%define ext_40b1 0x40b1
-%define ext_40b9 0x40b9
-%define ext_4861 0x4861
+%define transfer_send_ack 0x40b1
+%define transfer_send_nak 0x40b9
+%define uart_carrier_ok 0x4861
 %define transfer_crc_update_original 0x5c42
 %define transfer_crc_finish_original 0x5c5c
 %define uart_header_byte 0x5ca0
@@ -30,31 +30,34 @@ ORG 0xf0e0
 %define native_long_divide_value 0x9a1a
 %define uart_receive_byte 0xaa65
 %define uart_transmit_byte 0xab0b
-%define ext_d656 0xd656
-%define ext_e322 0xe322
-%define ext_e498 0xe498
-%define ext_ee10 0xee10
-%define ext_efb0 0xefb0
-%define ext_f01c 0xf01c
-%define ext_f0d4 0xf0d4
+%define transfer_session_reset 0xd656
+%define transfer_progress_update 0xe322
+%define transfer_show_status 0xe498
+%define transfer_show_file_estimate 0xee10
+%define transfer_clear_byte_totals 0xefb0
+%define transfer_show_filename 0xf01c
+%define transfer_mark_first_arrival 0xf0d4
+%define transfer_window 0x1f76 ; DS global
 %define transfer_received_bytes 0x8ffa ; DS global
 %define transfer_declared_length 0x9006 ; DS global
 %define transfer_session_bytes 0xcb2c ; DS global
 %define transfer_file 0xcbaa ; DS global
 %define transfer_accepted_count 0xcd80 ; DS global
 %define transfer_error_count 0xcd8a ; DS global
+%define sealink_rx_block_number 0xcde2 ; DS global
+%define sealink_crc_mode 0xce3c ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-entry_f0e0:
+sealink_receive_batch:
         push bp
 L_f0e1: mov_load bp,sp
 L_f0e3: push si
-L_f0e4: call ext_d656
-L_f0e7: call ext_efb0
-L_f0ea: call ext_f01c
-L_f0ed: call fn_f107
+L_f0e4: call transfer_session_reset
+L_f0e7: call transfer_clear_byte_totals
+L_f0ea: call transfer_show_filename
+L_f0ed: call sealink_receive_file
 L_f0f0: mov_load si,ax
 L_f0f2: or_load si,si
 L_f0f4: jz short L_f0fb
@@ -69,7 +72,7 @@ L_f103: mov_load sp,bp
 L_f105: pop bp
 L_f106: ret
 
-fn_f107:
+sealink_receive_file:
         push bp
 L_f108: mov_load bp,sp
 L_f10a: sub sp,0x176
@@ -83,43 +86,43 @@ L_f11c: or_load ax,ax
 L_f11e: jz short L_f123
 L_f120: jmp near L_f41d
 L_f123: mov word [bp-0x10],0xfff6
-L_f128: mov word [0xce3c],0x1
+L_f128: mov word [sealink_crc_mode],0x1
 L_f12e: mov [bp-0x8],ax
 L_f131: mov [0xceb2],ax
 L_f134: mov [bp-0xe],ax
 L_f137: mov ax,0x93e
 L_f13a: push ax
-L_f13b: push word [0x1f76]
+L_f13b: push word [transfer_window]
 L_f13f: push word [0x2e46]
 L_f143: call ui_write_string
-L_f146: call ext_f0d4
+L_f146: call transfer_mark_first_arrival
 L_f149: cmp word [bp-0x8],0x1
 L_f14d: jng short L_f162
 L_f14f: inc word [0xceb2]
 L_f153: inc word [transfer_error_count]
 L_f157: mov ax,0x9
 L_f15a: push ax
-L_f15b: call ext_e498
+L_f15b: call transfer_show_status
 L_f15e: pop bx
-L_f15f: call ext_e322
+L_f15f: call transfer_progress_update
 L_f162: inc word [bp-0x10]
 L_f165: cmp word [bp-0x10],0xa
 L_f169: jng short L_f16e
 L_f16b: jmp near L_f41d
 L_f16e: cmp word [bp-0x10],0x0
 L_f172: jnz short L_f17a
-L_f174: mov word [0xce3c],0x0
+L_f174: mov word [sealink_crc_mode],0x0
 L_f17a: push word [bp-0x8]
 L_f17d: sub_load ax,ax
 L_f17f: push ax
-L_f180: call fn_f435
+L_f180: call sealink_send_response
 L_f183: pop bx
 L_f184: pop bx
 L_f185: call keyboard_escape_pressed
 L_f188: or_load ax,ax
 L_f18a: jz short L_f18f
 L_f18c: jmp near L_f40d
-L_f18f: call ext_4861
+L_f18f: call uart_carrier_ok
 L_f192: or_load ax,ax
 L_f194: jnz short L_f199
 L_f196: jmp near L_f403
@@ -142,7 +145,7 @@ L_f1c6: jmp near L_f329
 L_f1c9: push word [bp-0x8]
 L_f1cc: sub_load ax,ax
 L_f1ce: push ax
-L_f1cf: call fn_f435
+L_f1cf: call sealink_send_response
 L_f1d2: pop bx
 L_f1d3: pop bx
 L_f1d4: call uart_header_byte
@@ -152,7 +155,7 @@ L_f1dc: jmp near L_f149
 L_f1df: push word [bp-0x8]
 L_f1e2: mov ax,0x1
 L_f1e5: push ax
-L_f1e6: call fn_f435
+L_f1e6: call sealink_send_response
 L_f1e9: pop bx
 L_f1ea: pop bx
 L_f1eb: cmp word [bp-0x8],0x1
@@ -168,45 +171,45 @@ L_f204: cmp dx,0x1
 L_f207: jz short L_f20c
 L_f209: jmp near L_f307
 L_f20c: call uart_header_byte
-L_f20f: mov [0xcde2],ax
+L_f20f: mov [sealink_rx_block_number],ax
 L_f212: call uart_header_byte
-L_f215: mov cx,[0xcde2]
+L_f215: mov cx,[sealink_rx_block_number]
 L_f219: xor cl,0xff
 L_f21c: cmp_load ax,cx
 L_f21e: jz short L_f223
 L_f220: jmp near L_f329
 L_f223: mov dl,[bp-0x8]
 L_f226: sub_load dh,dh
-L_f228: cmp word [0xcde2],0x0
+L_f228: cmp word [sealink_rx_block_number],0x0
 L_f22d: jnz short L_f235
 L_f22f: cmp word [bp-0x8],0x1
 L_f233: jng short L_f238
 L_f235: jmp near L_f349
 L_f238: lea ax,[bp-0xf6]
 L_f23c: push ax
-L_f23d: call fn_f469
+L_f23d: call sealink_receive_block_data
 L_f240: pop bx
 L_f241: or_load ax,ax
 L_f243: jz short L_f248
 L_f245: jmp near L_f3cd
-L_f248: push word [0xcde2]
+L_f248: push word [sealink_rx_block_number]
 L_f24c: mov ax,0x1
 L_f24f: push ax
-L_f250: call fn_f435
+L_f250: call sealink_send_response
 L_f253: pop bx
 L_f254: pop bx
 L_f255: cmp word [bp-0x12],0x0
 L_f259: jnz short L_f2c0
 L_f25b: lea ax,[bp-0xee]
 L_f25f: push ax
-L_f260: call ext_369a
+L_f260: call transfer_file_exists_in_dir
 L_f263: pop bx
 L_f264: or_load ax,ax
 L_f266: jz short L_f275
 L_f268: mov byte [bp-0xee],0x24
 L_f26d: mov ax,0xe
 L_f270: push ax
-L_f271: call ext_e498
+L_f271: call transfer_show_status
 L_f274: pop bx
 L_f275: mov ax,0x1ea0
 L_f278: push ax
@@ -224,7 +227,7 @@ L_f28e: pop bx
 L_f28f: pop bx
 L_f290: mov ax,0x73e
 L_f293: push ax
-L_f294: push word [0x1f76]
+L_f294: push word [transfer_window]
 L_f298: lea ax,[bp-0x76]
 L_f29b: push ax
 L_f29c: call metadata_basename
@@ -254,7 +257,7 @@ L_f2d6: mov [transfer_declared_length],ax
 L_f2d9: mov [transfer_declared_length+2],dx
 L_f2dd: sub_load ax,ax
 L_f2df: push ax
-L_f2e0: call ext_ee10
+L_f2e0: call transfer_show_file_estimate
 L_f2e3: pop bx
 L_f2e4: mov ax,0x80
 L_f2e7: cwd
@@ -278,7 +281,7 @@ L_f30f: cmp ax,strict word 0x18
 L_f312: jnz short L_f329
 L_f314: mov ax,0xb
 L_f317: push ax
-L_f318: call ext_e498
+L_f318: call transfer_show_status
 L_f31b: pop bx
 L_f31c: mov ax,0x1
 L_f31f: push ax
@@ -298,19 +301,19 @@ L_f33d: call dial_seconds
 L_f340: mov [bp-0x6],ax
 L_f343: dec word [bp-0x4]
 L_f346: jmp near L_f1a4
-L_f349: cmp [0xcde2],dx
+L_f349: cmp [sealink_rx_block_number],dx
 L_f34d: jnz short L_f3a8
 L_f34f: lea ax,[bp-0x176]
 L_f353: push ax
-L_f354: call fn_f469
+L_f354: call sealink_receive_block_data
 L_f357: pop bx
 L_f358: or_load ax,ax
 L_f35a: jz short L_f35f
 L_f35c: jmp near L_f149
-L_f35f: push word [0xcde2]
+L_f35f: push word [sealink_rx_block_number]
 L_f363: mov ax,0x1
 L_f366: push ax
-L_f367: call fn_f435
+L_f367: call sealink_send_response
 L_f36a: pop bx
 L_f36b: pop bx
 L_f36c: sub_load si,si
@@ -336,29 +339,29 @@ L_f39b: jl short L_f36e
 L_f39d: mov word [bp-0x10],0x0
 L_f3a2: inc word [bp-0x8]
 L_f3a5: jmp near L_f185
-L_f3a8: cmp [0xcde2],dx
+L_f3a8: cmp [sealink_rx_block_number],dx
 L_f3ac: jl short L_f3ba
 L_f3ae: add dx,0x64
-L_f3b1: cmp dx,[0xcde2]
+L_f3b1: cmp dx,[sealink_rx_block_number]
 L_f3b5: jl short L_f3ba
 L_f3b7: jmp near L_f185
 L_f3ba: lea ax,[bp-0x176]
 L_f3be: push ax
-L_f3bf: call fn_f469
+L_f3bf: call sealink_receive_block_data
 L_f3c2: pop bx
-L_f3c3: push word [0xcde2]
+L_f3c3: push word [sealink_rx_block_number]
 L_f3c7: mov ax,0x1
 L_f3ca: jmp near L_f17f
 L_f3cd: inc word [transfer_error_count]
 L_f3d1: mov ax,0x9
 L_f3d4: push ax
-L_f3d5: call ext_e498
+L_f3d5: call transfer_show_status
 L_f3d8: pop bx
-L_f3d9: call ext_e322
+L_f3d9: call transfer_progress_update
 L_f3dc: jmp near L_f149
 L_f3df: mov ax,0x1
 L_f3e2: push ax
-L_f3e3: call ext_e498
+L_f3e3: call transfer_show_status
 L_f3e6: pop bx
 L_f3e7: jmp near L_f149
 L_f3ea: push word [transfer_file]
@@ -368,22 +371,22 @@ L_f3f2: sub_load ax,ax
 L_f3f4: jmp short L_f430
 L_f3f6: mov ax,0xc
 L_f3f9: push ax
-L_f3fa: call ext_e498
+L_f3fa: call transfer_show_status
 L_f3fd: pop bx
-L_f3fe: call ext_379e
+L_f3fe: call ui_wait_two_seconds
 L_f401: jmp short L_f42d
 L_f403: mov ax,0xf
 L_f406: push ax
-L_f407: call ext_e498
+L_f407: call transfer_show_status
 L_f40a: pop bx
 L_f40b: jmp short L_f41d
 L_f40d: mov ax,0xb
 L_f410: jmp short L_f406
 L_f412: mov ax,0x3
 L_f415: push ax
-L_f416: call ext_e498
+L_f416: call transfer_show_status
 L_f419: pop bx
-L_f41a: call ext_379e
+L_f41a: call ui_wait_two_seconds
 L_f41d: push word [transfer_file]
 L_f421: call crt_fclose
 L_f424: pop bx
@@ -397,20 +400,20 @@ L_f431: mov_load sp,bp
 L_f433: pop bp
 L_f434: ret
 
-fn_f435:
+sealink_send_response:
         push bp
 L_f436: mov_load bp,sp
 L_f438: cmp word [bp+0x4],0x0
 L_f43c: jz short L_f443
-L_f43e: call ext_40b1
+L_f43e: call transfer_send_ack
 L_f441: jmp short L_f456
-L_f443: cmp word [0xce3c],0x0
+L_f443: cmp word [sealink_crc_mode],0x0
 L_f448: jz short L_f453
 L_f44a: mov ax,0x43
 L_f44d: push ax
 L_f44e: call uart_transmit_byte
 L_f451: jmp short L_f456
-L_f453: call ext_40b9
+L_f453: call transfer_send_nak
 L_f456: push word [bp+0x6]
 L_f459: call uart_transmit_byte
 L_f45c: mov ax,[bp+0x6]
@@ -421,7 +424,7 @@ L_f465: mov_load sp,bp
 L_f467: pop bp
 L_f468: ret
 
-fn_f469:
+sealink_receive_block_data:
         push bp
 L_f46a: mov_load bp,sp
 L_f46c: sub sp,0x4
@@ -435,7 +438,7 @@ L_f47d: call uart_header_byte
 L_f480: mov_load si,ax
 L_f482: cmp si,0xffffffffffffffff
 L_f485: jz short L_f4a8
-L_f487: cmp word [0xce3c],0x0
+L_f487: cmp word [sealink_crc_mode],0x0
 L_f48c: jz short L_f497
 L_f48e: push si
 L_f48f: push di
@@ -451,11 +454,11 @@ L_f4a3: inc word [bp-0x2]
 L_f4a6: jmp short L_f476
 L_f4a8: mov ax,0x2
 L_f4ab: push ax
-L_f4ac: call ext_e498
+L_f4ac: call transfer_show_status
 L_f4af: pop bx
 L_f4b0: mov ax,0x7982
 L_f4b3: jmp short L_f529
-L_f4b5: cmp word [0xce3c],0x0
+L_f4b5: cmp word [sealink_crc_mode],0x0
 L_f4ba: jz short L_f4d5
 L_f4bc: push di
 L_f4bd: call transfer_crc_finish_original
@@ -474,27 +477,27 @@ L_f4d9: call uart_header_byte
 L_f4dc: sub_load ah,ah
 L_f4de: cmp_load di,ax
 L_f4e0: jnz short L_f50a
-L_f4e2: cmp word [0xcde2],0x0
+L_f4e2: cmp word [sealink_rx_block_number],0x0
 L_f4e7: jz short L_f506
 L_f4e9: inc word [transfer_accepted_count]
 L_f4ed: add word [transfer_received_bytes],0x80
 L_f4f3: adc word [transfer_received_bytes+2],0x0
 L_f4f8: add word [transfer_session_bytes],0x80
 L_f4fe: adc word [transfer_session_bytes+2],0x0
-L_f503: call ext_e322
+L_f503: call transfer_progress_update
 L_f506: sub_load ax,ax
 L_f508: jmp short L_f529
-L_f50a: cmp word [0xce3c],0x0
+L_f50a: cmp word [sealink_crc_mode],0x0
 L_f50f: jz short L_f51e
 L_f511: mov ax,0x6
 L_f514: push ax
-L_f515: call ext_e498
+L_f515: call transfer_show_status
 L_f518: pop bx
 L_f519: mov ax,0x7988
 L_f51c: jmp short L_f529
 L_f51e: mov ax,0x5
 L_f521: push ax
-L_f522: call ext_e498
+L_f522: call transfer_show_status
 L_f525: pop bx
 L_f526: mov ax,0x798c
 L_f529: pop si

@@ -9,8 +9,8 @@ CPU 8086
 %define terminal_control_home 0x1f56
 %define chat_scroll 0x2530
 %define attribute_position_to_video 0x2b86
-%define ext_2c72 0x2c72
-%define ext_2cac 0x2cac
+%define screen_cell_read_word 0x2c72
+%define screen_cell_write_word 0x2cac
 %define ui_status_message 0x3226
 %define screen_viewport_enter 0x482a
 %define screen_viewport_leave 0x4850
@@ -24,7 +24,22 @@ CPU 8086
 %define ui_read_byte 0x6fa0
 %define crt_sprintf 0x82b6
 %define uart_transmit_byte 0xab0b
-%define ext_d8b6 0xd8b6
+%define csi_erase_to_end 0xd8b6
+%define terminal_attr_normal 0x1d32 ; DS global
+%define attribute_current 0x1f70 ; DS global
+%define screen_columns 0x3250 ; DS global
+%define screen_viewport_active 0x3256 ; DS global
+%define screen_right_column 0x3258 ; DS global
+%define screen_bottom_row 0x334a ; DS global
+%define screen_cursor_row 0x399c ; DS global
+%define screen_cursor_column 0x399e ; DS global
+%define snapshot_buffer_far 0x5dea ; DS global
+%define screen_columns_2 0x7a72 ; DS global
+%define screen_video_row_bytes 0x7a7a ; DS global
+%define screen_viewport_enabled 0xcdfa ; DS global
+%define screen_viewport_left 0xce2e ; DS global
+%define menu_command_key 0xcffa ; DS global
+%define screen_erase_attribute 0xd008 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
@@ -41,21 +56,21 @@ SECTION rda11 start=3 vstart=0xda11
 ; bytes REA does not decode as code
 L_da11: db 0x90
 
-fn_da12:
+terminal_clear_screen_home:
         push si
 L_da13: sub_load ax,ax
 L_da15: push ax
 L_da16: sub_load cx,cx
 L_da18: push cx
-L_da19: mov ch,[0x334a]
+L_da19: mov ch,[screen_bottom_row]
 L_da1d: sub_load cl,cl
-L_da1f: or cx,[0x3258]
+L_da1f: or cx,[screen_right_column]
 L_da23: push cx
 L_da24: cmp [0x8ff6],ax
 L_da28: jz short L_da30
-L_da2a: mov si,[0x1f70]
+L_da2a: mov si,[attribute_current]
 L_da2e: jmp short L_da37
-L_da30: mov al,[0xd008]
+L_da30: mov al,[screen_erase_attribute]
 L_da33: sub_load ah,ah
 L_da35: mov_load si,ax
 L_da37: push si
@@ -73,10 +88,10 @@ L_dac5: nop
 
 SECTION rdb10 start=57 vstart=0xdb10
 
-fn_db10:
-        mov ax,[0x7a7a]
-L_db13: imul word [0x399c]
-L_db17: mov cx,[0x399e]
+terminal_send_char_at_cursor:
+        mov ax,[screen_video_row_bytes]
+L_db13: imul word [screen_cursor_row]
+L_db17: mov cx,[screen_cursor_column]
 L_db1b: shl cx,1
 L_db1d: add_load ax,cx
 L_db1f: push ax
@@ -95,18 +110,18 @@ SECTION rdc9d start=83 vstart=0xdc9d
 ; bytes REA does not decode as code
 L_dc9d: db 0x90
 
-fn_dc9e:
+screen_viewport_peek_right:
         push bp
 L_dc9f: mov_load bp,sp
 L_dca1: sub sp,0x32
-L_dca4: cmp word [0xcdfa],0x0
+L_dca4: cmp word [screen_viewport_enabled],0x0
 L_dca9: jz short L_dcdc
 L_dcab: call cursor_shape_hide
-L_dcae: cmp word [0x3256],0x0
+L_dcae: cmp word [screen_viewport_active],0x0
 L_dcb3: jz short L_dcb8
 L_dcb5: call screen_viewport_leave
 L_dcb8: push word [0x325a]
-L_dcbc: mov ax,[0xce2e]
+L_dcbc: mov ax,[screen_viewport_left]
 L_dcbf: inc ax
 L_dcc0: push ax
 L_dcc1: mov ax,0x4270
@@ -119,22 +134,22 @@ L_dccf: lea ax,[bp-0x32]
 L_dcd2: push ax
 L_dcd3: call ui_status_message
 L_dcd6: add sp,0x2
-L_dcd9: call fn_dd1e
+L_dcd9: call screen_viewport_peek_wait_restore
 L_dcdc: mov_load sp,bp
 L_dcde: pop bp
 L_dcdf: ret
 
-fn_dce0:
+screen_viewport_peek_left:
         push bp
 L_dce1: mov_load bp,sp
 L_dce3: sub sp,0x32
-L_dce6: cmp word [0xcdfa],0x0
+L_dce6: cmp word [screen_viewport_enabled],0x0
 L_dceb: jz short L_dd19
 L_dced: call cursor_shape_hide
-L_dcf0: cmp word [0x3256],0x0
+L_dcf0: cmp word [screen_viewport_active],0x0
 L_dcf5: jnz short L_dcfa
 L_dcf7: call screen_viewport_enter
-L_dcfa: push word [0x7a72]
+L_dcfa: push word [screen_columns_2]
 L_dcfe: mov ax,0x4292
 L_dd01: push ax
 L_dd02: lea ax,[bp-0x32]
@@ -145,18 +160,18 @@ L_dd0c: lea ax,[bp-0x32]
 L_dd0f: push ax
 L_dd10: call ui_status_message
 L_dd13: add sp,0x2
-L_dd16: call fn_dd1e
+L_dd16: call screen_viewport_peek_wait_restore
 L_dd19: mov_load sp,bp
 L_dd1b: pop bp
 L_dd1c: ret
 ; bytes REA does not decode as code
 L_dd1d: db 0x90
 
-fn_dd1e:
+screen_viewport_peek_wait_restore:
         push bp
 L_dd1f: mov_load bp,sp
 L_dd21: call keyboard_peek
-L_dd24: mov [0xcffa],ax
+L_dd24: mov [menu_command_key],ax
 L_dd27: or_load ax,ax
 L_dd29: jz short L_dd21
 L_dd2b: sub ax,0x7300
@@ -168,7 +183,7 @@ L_dd38: jz short L_dd42
 L_dd3a: sub ax,0xe0
 L_dd3d: jz short L_dd42
 L_dd3f: call keyboard_read
-L_dd42: cmp word [0x3256],0x0
+L_dd42: cmp word [screen_viewport_active],0x0
 L_dd47: jz short L_dd4e
 L_dd49: call screen_viewport_enter
 L_dd4c: jmp short L_dd51
@@ -180,7 +195,7 @@ L_dd57: ret
 
 SECTION re0f8 start=270 vstart=0xe0f8
 
-fn_e0f8:
+ansi_escape_line_attribute:
         push bp
 L_e0f9: mov_load bp,sp
 L_e0fb: sub sp,0x18
@@ -191,22 +206,22 @@ L_e103: mov [bp-0x6],ax
 L_e106: cmp ax,strict word 0x38
 L_e109: jnz short L_e150
 L_e10b: sub_load si,si
-L_e10d: mov di,[0x1d32]
+L_e10d: mov di,[terminal_attr_normal]
 L_e111: or di,0x4500
 L_e115: call terminal_control_home
 L_e118: mov [bp-0x2],di
 L_e11b: push di
 L_e11c: push si
-L_e11d: push word [0x3250]
+L_e11d: push word [screen_columns]
 L_e121: call text_fill_cells
-L_e124: add si,[0x7a7a]
+L_e124: add si,[screen_video_row_bytes]
 L_e128: cmp si,[0x7a7c]
 L_e12c: jl short L_e11b
-L_e12e: cmp word [0xcdfa],0x0
+L_e12e: cmp word [screen_viewport_enabled],0x0
 L_e133: jnz short L_e138
 L_e135: jmp near L_e2f2
-L_e138: push word [0x5dec]
-L_e13c: push word [0x5dea]
+L_e138: push word [snapshot_buffer_far+2]
+L_e13c: push word [snapshot_buffer_far]
 L_e140: push di
 L_e141: mov ax,[0xce02]
 L_e144: shr ax,1
@@ -225,9 +240,9 @@ L_e15b: jng short L_e160
 L_e15d: jmp near L_e2f2
 L_e160: sub_load si,si
 L_e162: mov [0x3342],si
-L_e166: mov ax,[0x399e]
+L_e166: mov ax,[screen_cursor_column]
 L_e169: mov [bp-0x4],ax
-L_e16c: mov ax,[0x399c]
+L_e16c: mov ax,[screen_cursor_row]
 L_e16f: mov [bp-0x8],ax
 L_e172: mov [bp-0xe],ax
 L_e175: mov [bp-0x16],ax
@@ -247,15 +262,15 @@ L_e192: mov di,[bp-0x2]
 L_e195: jmp near L_e2ad
 L_e198: mov word [0x3260],0x1
 L_e19e: mov [bp-0x2],si
-L_e1a1: mov bx,[0x399c]
+L_e1a1: mov bx,[screen_cursor_row]
 L_e1a5: test byte [bx-0x307a],0x40
 L_e1aa: jnz short L_e192
 L_e1ac: mov word [bp-0x2],0x1
-L_e1b1: mov ax,[0x3258]
+L_e1b1: mov ax,[screen_right_column]
 L_e1b4: shr ax,1
 L_e1b6: mov_load si,ax
 L_e1b8: mov [bp-0x14],ax
-L_e1bb: mov ax,[0x3258]
+L_e1bb: mov ax,[screen_right_column]
 L_e1be: mov [bp-0xc],ax
 L_e1c1: lea ax,[bp-0x18]
 L_e1c4: push ax
@@ -267,12 +282,12 @@ L_e1cf: or_load si,si
 L_e1d1: jl short L_e192
 L_e1d3: lea ax,[bp-0x18]
 L_e1d6: push ax
-L_e1d7: call ext_2c72
+L_e1d7: call screen_cell_read_word
 L_e1da: push ax
 L_e1db: lea cx,[bp-0x10]
 L_e1de: push cx
 L_e1df: mov_load di,ax
-L_e1e1: call ext_2cac
+L_e1e1: call screen_cell_write_word
 L_e1e4: dec word [bp-0xc]
 L_e1e7: lea ax,[bp-0x10]
 L_e1ea: push ax
@@ -282,7 +297,7 @@ L_e1f0: mov ah,0x20
 L_e1f2: push ax
 L_e1f3: lea ax,[bp-0x10]
 L_e1f6: push ax
-L_e1f7: call ext_2cac
+L_e1f7: call screen_cell_write_word
 L_e1fa: dec word [bp-0x14]
 L_e1fd: dec word [bp-0xc]
 L_e200: lea ax,[bp-0x18]
@@ -298,20 +313,20 @@ L_e214: mov di,0x1
 L_e217: mov [0x3260],di
 L_e21b: sub_load ax,ax
 L_e21d: push ax
-L_e21e: mov ah,[0x399c]
+L_e21e: mov ah,[screen_cursor_row]
 L_e222: sub_load al,al
 L_e224: push ax
-L_e225: mov cl,[0x3258]
+L_e225: mov cl,[screen_right_column]
 L_e229: sub_load ch,ch
 L_e22b: or_load ax,cx
 L_e22d: push ax
-L_e22e: push word [0x1f70]
+L_e22e: push word [attribute_current]
 L_e232: call chat_scroll
 L_e235: jmp short L_e2ad
 ; bytes REA does not decode as code
 L_e237: db 0x90
 L_e238: mov [bp-0x2],si
-L_e23b: mov bx,[0x399c]
+L_e23b: mov bx,[screen_cursor_row]
 L_e23f: test byte [bx-0x307a],0x40
 L_e244: jnz short L_e249
 L_e246: jmp near L_e192
@@ -325,16 +340,16 @@ L_e25b: lea ax,[bp-0x10]
 L_e25e: push ax
 L_e25f: call attribute_position_to_video
 L_e262: mov ax,[bp-0x14]
-L_e265: cmp [0x3258],ax
+L_e265: cmp [screen_right_column],ax
 L_e269: jc short L_e29b
 L_e26b: mov [bp-0x2],di
 L_e26e: lea ax,[bp-0x18]
 L_e271: push ax
-L_e272: call ext_2c72
+L_e272: call screen_cell_read_word
 L_e275: push ax
 L_e276: lea ax,[bp-0x10]
 L_e279: push ax
-L_e27a: call ext_2cac
+L_e27a: call screen_cell_write_word
 L_e27d: add word [bp-0x14],0x2
 L_e281: inc word [bp-0xc]
 L_e284: lea ax,[bp-0x18]
@@ -344,25 +359,25 @@ L_e28b: lea ax,[bp-0x10]
 L_e28e: push ax
 L_e28f: call attribute_position_to_video
 L_e292: mov ax,[bp-0x14]
-L_e295: cmp [0x3258],ax
+L_e295: cmp [screen_right_column],ax
 L_e299: jnc short L_e26e
 L_e29b: mov dx,[0x325a]
 L_e29f: shr dx,1
-L_e2a1: mov ax,[0x399c]
+L_e2a1: mov ax,[screen_cursor_row]
 L_e2a4: call screen_set_cursor
 L_e2a7: sub_load ax,ax
 L_e2a9: push ax
-L_e2aa: call ext_d8b6
+L_e2aa: call csi_erase_to_end
 L_e2ad: or_load di,di
 L_e2af: jz short L_e2dd
 L_e2b1: or_load di,di
 L_e2b3: jng short L_e2d0
-L_e2b5: mov ax,[0x3258]
+L_e2b5: mov ax,[screen_right_column]
 L_e2b8: dec ax
 L_e2b9: shl word [bp-0x4],1
 L_e2bc: cmp ax,[bp-0x4]
 L_e2bf: jnc short L_e2ca
-L_e2c1: mov ax,[0x3258]
+L_e2c1: mov ax,[screen_right_column]
 L_e2c4: dec ax
 L_e2c5: mov_load di,ax
 L_e2c7: jmp short L_e2d5
@@ -377,7 +392,7 @@ L_e2d3: shr di,1
 L_e2d5: mov_load dx,di
 L_e2d7: mov ax,[bp-0x8]
 L_e2da: call screen_set_cursor
-L_e2dd: mov bx,[0x399c]
+L_e2dd: mov bx,[screen_cursor_row]
 L_e2e1: mov al,[bx-0x307a]
 L_e2e5: and al,0xbc
 L_e2e7: mov si,[bp-0x6]
@@ -397,7 +412,7 @@ L_e4a1: nop
 
 SECTION rec94 start=784 vstart=0xec94
 
-fn_ec94:
+ansi_escape_skip_dcs:
         push si
 L_ec95: call uart_header_byte
 L_ec98: mov_load si,ax

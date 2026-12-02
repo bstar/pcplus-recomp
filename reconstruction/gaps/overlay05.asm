@@ -17,19 +17,23 @@ CPU 8086
 %define erase_scroll_up 0x6edc
 %define ui_printf 0x75e8
 %define dial_edit_number 0x7880
-%define aspect_break_out 0x82a8
+%define crt_outp 0x82a8
 %define crt_itoa 0x8e6c
 %define uart_transmit_byte 0xab0b
-%define ext_e423 0xe423
-%define ext_e556 0xe556
-%define ext_e5e3 0xe5e3
-%define ext_ec49 0xec49
+%define dial_parse_selection_list 0xe423
+%define dial_build_manual_record 0xe556
+%define dial_selection_loop 0xe5e3
+%define dial_redial_pause 0x1b90 ; DS global
+%define dial_drop_dtr 0x1b94 ; DS global
+%define dial_cancel_char 0x1b96 ; DS global
+%define dial_queue 0x70b4 ; DS global
+%define uart_mcr_port 0x8ff4 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 SECTION re3b0 start=0 vstart=0xe3b0
 
-fn_e3b0:
+dial_manual_number:
         push bp
 L_e3b1: mov_load bp,sp
 L_e3b3: sub sp,0x3c
@@ -78,7 +82,7 @@ L_e410: mov ax,0xffff
 L_e413: jmp short L_e41d
 L_e415: lea ax,[bp-0x3c]
 L_e418: push ax
-L_e419: call ext_e423
+L_e419: call dial_parse_selection_list
 L_e41c: pop bx
 L_e41d: pop si
 L_e41e: pop di
@@ -88,10 +92,10 @@ L_e422: ret
 
 SECTION re48e start=115 vstart=0xe48e
 
-fn_e48e:
+dial_queue_from_marked:
         push di
 L_e48f: push si
-L_e490: call ext_ec49
+L_e490: call dial_queue_clear
 L_e493: mov di,0x1
 L_e496: mov si,0x70b4
 L_e499: jmp short L_e4bc
@@ -110,15 +114,15 @@ L_e4b8: add si,0x7
 L_e4bb: inc di
 L_e4bc: cmp di,0xc9
 L_e4c0: jl short L_e49b
-L_e4c2: call ext_e5e3
+L_e4c2: call dial_selection_loop
 L_e4c5: pop si
 L_e4c6: pop di
 L_e4c7: ret
 
-fn_e4c8:
+dial_queue_single_entry:
         push bp
 L_e4c9: mov_load bp,sp
-L_e4cb: call ext_ec49
+L_e4cb: call dial_queue_clear
 L_e4ce: mov ax,0xa
 L_e4d1: push ax
 L_e4d2: mov ax,0x70b4
@@ -126,13 +130,13 @@ L_e4d5: push ax
 L_e4d6: push word [bp+0x4]
 L_e4d9: call crt_itoa
 L_e4dc: mov_load sp,bp
-L_e4de: mov byte [0x70ba],0x0
-L_e4e3: call ext_e5e3
+L_e4de: mov byte [dial_queue+6],0x0
+L_e4e3: call dial_selection_loop
 L_e4e6: mov_load sp,bp
 L_e4e8: pop bp
 L_e4e9: ret
 
-fn_e4ea:
+dial_prompt_entry_list:
         push bp
 L_e4eb: mov_load bp,sp
 L_e4ed: sub sp,0x4
@@ -176,7 +180,7 @@ L_e53f: sub_load ax,ax
 L_e541: push ax
 L_e542: mov ax,0xe6d2
 L_e545: push ax
-L_e546: call ext_e556
+L_e546: call dial_build_manual_record
 L_e549: pop bx
 L_e54a: pop bx
 L_e54b: jmp short L_e550
@@ -189,7 +193,7 @@ L_e555: ret
 
 SECTION reaed start=315 vstart=0xeaed
 
-fn_eaed:
+dial_draw_status_window:
         push bp
 L_eaee: mov_load bp,sp
 L_eaf0: sub_load ax,ax
@@ -246,7 +250,7 @@ L_eb85: mov_load sp,bp
 L_eb87: pop bp
 L_eb88: ret
 
-fn_eb89:
+dial_wait_redial_pause:
         push bp
 L_eb8a: mov_load bp,sp
 L_eb8c: push di
@@ -266,9 +270,9 @@ L_ebaf: push ax
 L_ebb0: call ui_write_string
 L_ebb3: mov ax,0x1
 L_ebb6: push ax
-L_ebb7: call fn_eaed
+L_ebb7: call dial_draw_status_window
 L_ebba: pop bx
-L_ebbb: call fn_ec0e
+L_ebbb: call dial_abort_modem_attempt
 L_ebbe: call dial_seconds
 L_ebc1: mov_load di,ax
 L_ebc3: sub_load si,si
@@ -278,7 +282,7 @@ L_ebca: jz short L_ebeb
 L_ebcc: call dial_seconds
 L_ebcf: mov_load di,ax
 L_ebd1: inc si
-L_ebd2: cmp [0x1b90],si
+L_ebd2: cmp [dial_redial_pause],si
 L_ebd6: jl short L_ec06
 L_ebd8: push si
 L_ebd9: mov ax,0x6626
@@ -305,33 +309,33 @@ L_ec0a: mov_load sp,bp
 L_ec0c: pop bp
 L_ec0d: ret
 
-fn_ec0e:
-        cmp byte [0x1b96],0x0
+dial_abort_modem_attempt:
+        cmp byte [dial_cancel_char],0x0
 L_ec13: jz short L_ec1d
-L_ec15: mov al,[0x1b96]
+L_ec15: mov al,[dial_cancel_char]
 L_ec18: cbw
 L_ec19: push ax
 L_ec1a: call uart_transmit_byte
-L_ec1d: cmp word [0x1b94],0x0
+L_ec1d: cmp word [dial_drop_dtr],0x0
 L_ec22: jz short L_ec31
 L_ec24: mov ax,0xa
 L_ec27: push ax
-L_ec28: push word [0x8ff4]
-L_ec2c: call aspect_break_out
+L_ec28: push word [uart_mcr_port]
+L_ec2c: call crt_outp
 L_ec2f: pop bx
 L_ec30: pop bx
 L_ec31: call aspect_console_wait_second
-L_ec34: cmp word [0x1b94],0x0
+L_ec34: cmp word [dial_drop_dtr],0x0
 L_ec39: jz short L_ec48
 L_ec3b: mov ax,0xb
 L_ec3e: push ax
-L_ec3f: push word [0x8ff4]
-L_ec43: call aspect_break_out
+L_ec3f: push word [uart_mcr_port]
+L_ec43: call crt_outp
 L_ec46: pop bx
 L_ec47: pop bx
 L_ec48: ret
 
-fn_ec49:
+dial_queue_clear:
         push si
 L_ec4a: mov si,0x70b4
 L_ec4d: jmp short L_ec59

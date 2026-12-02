@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 27: alternate transfer engine reached through resident d083 (docs/TRANSFER_BATCH_SEND.md).
+; Recovered PCPlus 2.01 overlay 27: IMODEM send and receive (docs/TRANSFER_BATCH_SEND.md).
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 27, CS-relative [0xf0e0, 0xf3d0), file offset 140464, 752 bytes.
@@ -7,9 +7,9 @@
 BITS 16
 CPU 8086
 ORG 0xf0e0
-%define ext_379e 0x379e
+%define ui_wait_two_seconds 0x379e
 %define keyboard_escape_pressed 0x3f4b
-%define ext_4861 0x4861
+%define uart_carrier_ok 0x4861
 %define uart_header_byte 0x5ca0
 %define crt_fclose 0x8318
 %define crt_fread 0x845a
@@ -17,31 +17,34 @@ ORG 0xf0e0
 %define crt_setjmp 0x9048
 %define crt_longjmp 0x9065
 %define aspect_string_fill 0x9736
-%define ext_9ab4 0x9ab4
+%define crt_lshl_core 0x9ab4
 %define uart_receive_byte 0xaa65
 %define uart_available 0xaad9
 %define uart_transmit_byte 0xab0b
-%define ext_ab92 0xab92
+%define uart_transmit_buffer 0xab92
 %define uart_clear_receive_buffer 0xabca
-%define ext_abfa 0xabfa
-%define ext_e322 0xe322
-%define ext_e498 0xe498
-%define ext_ee10 0xee10
-%define ext_f0d4 0xf0d4
+%define uart_set_rts 0xabfa
+%define transfer_progress_update 0xe322
+%define transfer_show_status 0xe498
+%define transfer_show_file_estimate 0xee10
+%define transfer_mark_first_arrival 0xf0d4
 %define transfer_flow_gate 0x1d1e ; DS global
 %define transfer_buffer 0x39c0 ; DS global
+%define uart_rx_count 0x8e20 ; DS global
 %define transfer_received_bytes 0x8ffa ; DS global
 %define transfer_declared_length 0x9006 ; DS global
 %define transfer_session_bytes 0xcb2c ; DS global
 %define transfer_file 0xcbaa ; DS global
 %define transfer_block_number 0xcc9a ; DS global
 %define transfer_buffer_used 0xcd34 ; DS global
+%define zm_file_blocks 0xcd7a ; DS global
 %define transfer_accepted_count 0xcd80 ; DS global
+%define aspect_failure_flag 0xd124 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-entry_f0e0:
+imodem_receive_file:
         push bp
 L_f0e1: mov_load bp,sp
 L_f0e3: sub sp,0x8
@@ -57,12 +60,12 @@ L_f0f6: or_load di,ax
 L_f0f8: mov_load ax,di
 L_f0fa: cwd
 L_f0fb: mov cl,0x7
-L_f0fd: call ext_9ab4
+L_f0fd: call crt_lshl_core
 L_f100: mov [transfer_declared_length],ax
 L_f103: mov [transfer_declared_length+2],dx
 L_f107: sub_load ax,ax
 L_f109: push ax
-L_f10a: call ext_ee10
+L_f10a: call transfer_show_file_estimate
 L_f10d: pop bx
 L_f10e: mov ax,0xcd94
 L_f111: push ax
@@ -76,7 +79,7 @@ L_f11f: mov ax,0xb
 L_f122: jmp short L_f127
 L_f124: mov ax,0xf
 L_f127: push ax
-L_f128: call ext_e498
+L_f128: call transfer_show_status
 L_f12b: pop bx
 L_f12c: push word [transfer_file]
 L_f130: call crt_fclose
@@ -89,7 +92,7 @@ L_f13c: or_load ax,ax
 L_f13e: jnz short L_f143
 L_f140: jmp near L_f267
 L_f143: mov [bp-0x8],di
-L_f146: call ext_4861
+L_f146: call uart_carrier_ok
 L_f149: or_load ax,ax
 L_f14b: jnz short L_f15a
 L_f14d: mov ax,0xf
@@ -142,7 +145,7 @@ L_f1bf: add word [transfer_received_bytes],0x80
 L_f1c5: adc word [transfer_received_bytes+2],0x0
 L_f1ca: add word [transfer_session_bytes],0x80
 L_f1d0: adc word [transfer_session_bytes+2],0x0
-L_f1d5: call ext_e322
+L_f1d5: call transfer_progress_update
 L_f1d8: cmp word [transfer_buffer_used],0x2800
 L_f1de: jz short L_f1e3
 L_f1e0: jmp near L_f139
@@ -160,7 +163,7 @@ L_f204: cmp word [transfer_flow_gate],0x0
 L_f209: jz short L_f212
 L_f20b: sub_load ax,ax
 L_f20d: push ax
-L_f20e: call ext_abfa
+L_f20e: call uart_set_rts
 L_f211: pop bx
 L_f212: push word [transfer_file]
 L_f216: mov ax,0x1
@@ -177,29 +180,29 @@ L_f232: jnz short L_f237
 L_f234: jmp near L_f139
 L_f237: mov ax,0x1
 L_f23a: push ax
-L_f23b: call ext_abfa
+L_f23b: call uart_set_rts
 L_f23e: pop bx
 L_f23f: jmp near L_f139
 L_f242: cmp word [transfer_flow_gate],0x0
 L_f247: jz short L_f251
 L_f249: mov ax,0x1
 L_f24c: push ax
-L_f24d: call ext_abfa
+L_f24d: call uart_set_rts
 L_f250: pop bx
 L_f251: mov ax,0x3
 L_f254: push ax
-L_f255: call ext_e498
+L_f255: call transfer_show_status
 L_f258: pop bx
 L_f259: push word [transfer_file]
 L_f25d: call crt_fclose
 L_f260: pop bx
-L_f261: call ext_379e
+L_f261: call ui_wait_two_seconds
 L_f264: jmp near L_f134
 L_f267: cmp word [transfer_flow_gate],0x0
 L_f26c: jz short L_f275
 L_f26e: sub_load ax,ax
 L_f270: push ax
-L_f271: call ext_abfa
+L_f271: call uart_set_rts
 L_f274: pop bx
 L_f275: push word [transfer_file]
 L_f279: mov ax,0x1
@@ -212,12 +215,12 @@ L_f28b: cmp word [transfer_flow_gate],0x0
 L_f290: jz short L_f29a
 L_f292: mov ax,0x1
 L_f295: push ax
-L_f296: call ext_abfa
+L_f296: call uart_set_rts
 L_f299: pop bx
 L_f29a: push word [transfer_file]
 L_f29e: call crt_fclose
 L_f2a1: pop bx
-L_f2a2: mov word [0xd124],0x0
+L_f2a2: mov word [aspect_failure_flag],0x0
 L_f2a8: mov ax,0x1
 L_f2ab: pop si
 L_f2ac: pop di
@@ -225,20 +228,20 @@ L_f2ad: mov_load sp,bp
 L_f2af: pop bp
 L_f2b0: ret
 
-entry_f2b1:
+imodem_send_file:
         push bp
 L_f2b2: mov_load bp,sp
 L_f2b4: sub sp,0x2
 L_f2b7: push si
-L_f2b8: mov al,[0xcd7a]
+L_f2b8: mov al,[zm_file_blocks]
 L_f2bb: sub_load ah,ah
 L_f2bd: push ax
 L_f2be: call uart_transmit_byte
-L_f2c1: mov al,[0xcd7b]
+L_f2c1: mov al,[zm_file_blocks+1]
 L_f2c4: cbw
 L_f2c5: push ax
 L_f2c6: call uart_transmit_byte
-L_f2c9: call ext_f0d4
+L_f2c9: call transfer_mark_first_arrival
 L_f2cc: mov ax,0x2800
 L_f2cf: push ax
 L_f2d0: sub_load cx,cx
@@ -272,7 +275,7 @@ L_f317: push ax
 L_f318: call crt_longjmp
 L_f31b: pop bx
 L_f31c: pop bx
-L_f31d: call ext_4861
+L_f31d: call uart_carrier_ok
 L_f320: or_load ax,ax
 L_f322: jnz short L_f331
 L_f324: mov ax,0xf
@@ -291,16 +294,16 @@ L_f33e: add ax,[transfer_buffer_used]
 L_f342: push ax
 L_f343: mov ax,0x80
 L_f346: push ax
-L_f347: call ext_ab92
+L_f347: call uart_transmit_buffer
 L_f34a: inc word [transfer_accepted_count]
 L_f34e: add word [transfer_buffer_used],0x80
 L_f354: add word [transfer_received_bytes],0x80
 L_f35a: adc word [transfer_received_bytes+2],0x0
 L_f35f: add word [transfer_session_bytes],0x80
 L_f365: adc word [transfer_session_bytes+2],0x0
-L_f36a: call ext_e322
+L_f36a: call transfer_progress_update
 L_f36d: inc word [transfer_block_number]
-L_f371: cmp word [0x8e20],0x0
+L_f371: cmp word [uart_rx_count],0x0
 L_f376: jz short L_f395
 L_f378: call uart_receive_byte
 L_f37b: cmp ax,strict word 0x18
@@ -321,7 +324,7 @@ L_f39b: jmp near L_f309
 L_f39e: jmp near L_f2cc
 L_f3a1: mov ax,0x4
 L_f3a4: push ax
-L_f3a5: call ext_e498
+L_f3a5: call transfer_show_status
 L_f3a8: pop bx
 L_f3a9: push word [transfer_file]
 L_f3ad: call crt_fclose
@@ -331,7 +334,7 @@ L_f3b3: jmp short L_f3c6
 L_f3b5: push word [transfer_file]
 L_f3b9: call crt_fclose
 L_f3bc: pop bx
-L_f3bd: mov word [0xd124],0x0
+L_f3bd: mov word [aspect_failure_flag],0x0
 L_f3c3: mov ax,0x1
 L_f3c6: pop si
 L_f3c7: mov_load sp,bp

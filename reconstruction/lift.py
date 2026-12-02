@@ -19,7 +19,7 @@ Resident functions named in reconstruction/symbols.json (reconstruction/symbols.
 use those names, both as labels inside a lifted range and as %defines outside it;
 anything else is fn_XXXX, L_XXXX or ext_XXXX.
 """
-import hashlib,json,re,subprocess,tempfile
+import functools,hashlib,json,re,subprocess,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 ANALYSIS=ROOT/'analysis'
@@ -30,18 +30,68 @@ INCLUDE2=str(ROOT/'reconstruction')+'/'
 HEADER=0x1200;RESIDENT=53456
 LOAD_DIRECTION=(0x02,0x03,0x0a,0x0b,0x12,0x13,0x1a,0x1b,0x22,0x23,0x2a,0x2b,0x32,0x33,0x3a,0x3b,0x8a,0x8b)
 
-def symbols():
- """CS-relative resident address -> name from reconstruction/symbols.json."""
+ADDRESS_NAME=re.compile(r'(fn|entry|ext|L)_[0-9a-f]{4}')
+
+@functools.lru_cache(maxsize=None)
+def _names_table():
+ path=ROOT/'reconstruction/names/names.json'
+ return json.loads(path.read_text()) if path.exists() else {}
+
+def region_names(where):
+ """CS-relative address -> analyst name for one region (reconstruction/names/names.json)."""
+ key=str(where);out={}
+ for k,v in _names_table().get('functions',{}).items():
+  r,a=k.rsplit(':',1)
+  if r==key:out[int(a,16)]=v['name']
+ return out
+
+def symbols(trampolines=True):
+ """CS-relative resident address -> name: reconstruction/names/names.json (the
+ reviewed analyst table, which keeps a documents name unless it was misleading),
+ else reconstruction/symbols.json (names harvested from feature documents)."""
+ out={}
  path=ROOT/'reconstruction/symbols.json'
- if not path.exists():return {}
- return {int(a,16):v['name'] for a,v in json.loads(path.read_text())['functions'].items()}
+ if path.exists():
+  out={int(a,16):v['name'] for a,v in json.loads(path.read_text())['functions'].items()}
+ out.update(region_names('resident'))
+ if trampolines:
+  for a,n in trampoline_names().items():out.setdefault(a,n)
+ return out
+
+TRAMP=re.compile(rb'\xea(..)\x00\x00\x9a\xec\x02\xec\x0a(..)',re.S)
+
+@functools.lru_cache(maxsize=None)
+def trampoline_names():
+ """Resident PLINK86 trampoline address -> 'ovl_' + the analyst name of the overlay
+ function it enters, where that function is named."""
+ _,fo,size,_=region('resident');raw=image()[fo:fo+size];out={};seen={}
+ for m in TRAMP.finditer(raw):
+  tgt=int.from_bytes(m[1],'little');ov=int.from_bytes(m[2],'little')
+  n=ov and chain_names(ov,trampolines=False).get(tgt)
+  if not n:continue
+  n='ovl_'+n;seen[n]=seen.get(n,0)+1
+  out[m.start()]=n if seen[n]==1 else '%s_%d'%(n,seen[n])
+ return out
+
+def chain_names(where,trampolines=True):
+ """Names visible from `where`: its own overlay, then its parents (same addresses
+ may mean different code in sibling overlays), then resident code."""
+ out=dict(symbols(trampolines))
+ if where=='resident':return out
+ n=where;layers=[]
+ while n:layers.append(n);n=overlay(n)['parent_id']
+ for n in reversed(layers):out.update(region_names(n))
+ return out
 
 def globals_():
- """DS global spans (start, end, name) from reconstruction/symbols.json."""
+ """DS global spans (start, end, name): reconstruction/symbols.json (roles the
+ feature documents establish), then reconstruction/names/names.json (analyst table)."""
  path=ROOT/'reconstruction/symbols.json'
- if not path.exists():return []
- g=json.loads(path.read_text()).get('globals',{})
- return sorted((int(a,16),int(a,16)+v['bytes'],v['name']) for a,v in g.items())
+ g=dict(json.loads(path.read_text()).get('globals',{})) if path.exists() else {}
+ for a,v in _names_table().get('globals',{}).items():g.setdefault(a,v)
+ spans=sorted((int(a,16),int(a,16)+v['bytes'],v['name']) for a,v in g.items())
+ for (a,e,n),(b,_,m) in zip(spans,spans[1:]):assert e<=b,'globals %s and %s overlap'%(n,m)
+ return spans
 
 def _name_globals(text,spans,used):
  """Replace a direct DS operand [0xADDR] inside a known global with [name+k]."""
@@ -218,7 +268,6 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None,dec
    data_notes[holder]=(data_notes.get(holder,'not reproducible as 8086 code')+'; REA reads %x as: %s'%(at,text))
  code_addresses={r[1] for r in code}
  # PLINK86 overlay trampolines inside data
- TRAMP=re.compile(rb'\xea(..)\x00\x00\x9a\xec\x02\xec\x0a(..)',re.S)
  split=[]
  for r in rows:
   if r[0]!='data':split.append(r);continue
@@ -242,10 +291,14 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None,dec
   else:split.append(r)
  rows=split
  table_targets={t for r in rows if r[0]=='table' for t in r[3]}
- known=symbols()
+ known=chain_names(where)
+ for a,n in list(names.items()):
+  if ADDRESS_NAME.fullmatch(n) and a in known:del names[a]
  for a,n in known.items():
-  if start<=a<end and a<RESIDENT and (a in entries or a in code_addresses):names.setdefault(a,n)
+  if start<=a<end and (a in entries or a in code_addresses):names.setdefault(a,n)
  for a in entries:names.setdefault(a,'fn_%04x'%a)
+ for r in rows:
+  if r[0]=='trampoline' and r[1] in known and not ADDRESS_NAME.fullmatch(known[r[1]]):names.setdefault(r[1],known[r[1]])
  # branch/call targets
  targets={}
  for _,at,raw,text in code:
@@ -262,7 +315,7 @@ def _lift(where,start,end,names=None,externals=None,title='',data_notes=None,dec
  spans=globals_();used_globals={}
  outside={}
  for _,_,tgt in targets.values():
-  if tgt not in labels:outside[tgt]=externals.get(tgt) or (known.get(tgt) if tgt<RESIDENT else None) or 'ext_%04x'%tgt
+  if tgt not in labels:outside[tgt]=externals.get(tgt) or known.get(tgt) or 'ext_%04x'%tgt
  body=[]
  for kind,at,raw,text in rows:
   if at in labels and labels[at]==names.get(at):

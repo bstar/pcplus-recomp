@@ -20,19 +20,23 @@ CPU 8086
 %define crt_strcpy 0x8268
 %define crt_sprintf 0x82b6
 %define crt_fopen 0x841a
-%define aspect_globals_free 0x85fc
-%define aspect_globals_alloc 0x860f
+%define crt_ffree 0x85fc
+%define crt_fmalloc 0x860f
 %define crt_strlen 0x8d18
 %define crt_strupr 0x9128
-%define ext_9476 0x9476
-%define ext_94a2 0x94a2
-%define ext_d0d0 0xd0d0
+%define crt_strcmp 0x9476
+%define crt_isatty 0x94a2
+%define file_picker_choose 0xd0d0
+%define transfer_window 0x1f76 ; DS global
+%define help_context 0x397a ; DS global
+%define aspect_script_file 0x4b02 ; DS global
+%define aspect_global_string_count 0xe3be ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 SECTION rd4d0 start=0 vstart=0xd4d0
 
-fn_d4d0:
+aspect_script_open_compile:
         push bp
 L_d4d1: mov_load bp,sp
 L_d4d3: sub sp,0xc2
@@ -91,7 +95,7 @@ L_d547: jz short L_d568
 L_d549: mov ax,0x4994
 L_d54c: push ax
 L_d54d: push si
-L_d54e: call ext_9476
+L_d54e: call crt_strcmp
 L_d551: pop bx
 L_d552: pop bx
 L_d553: or_load ax,ax
@@ -99,7 +103,7 @@ L_d555: jz short L_d568
 L_d557: mov ax,0x499a
 L_d55a: push ax
 L_d55b: push si
-L_d55c: call ext_9476
+L_d55c: call crt_strcmp
 L_d55f: pop bx
 L_d560: pop bx
 L_d561: or_load ax,ax
@@ -116,7 +120,7 @@ L_d576: pop bx
 L_d577: mov ax,0x4994
 L_d57a: push ax
 L_d57b: push si
-L_d57c: call ext_9476
+L_d57c: call crt_strcmp
 L_d57f: pop bx
 L_d580: pop bx
 L_d581: or_load ax,ax
@@ -175,7 +179,7 @@ L_d5f3: mov [bp-0x8],dx
 L_d5f6: push word [bp+0x6]
 L_d5f9: mov ax,0x4a52
 L_d5fc: push ax
-L_d5fd: push word [0x1f76]
+L_d5fd: push word [transfer_window]
 L_d601: mov ax,[0x5e96]
 L_d604: inc ax
 L_d605: inc ax
@@ -241,14 +245,14 @@ L_d691: push ax
 L_d692: call crt_fopen
 L_d695: pop bx
 L_d696: pop bx
-L_d697: mov [0x4b02],ax
+L_d697: mov [aspect_script_file],ax
 L_d69a: or_load ax,ax
 L_d69c: jz short L_d6cd
 L_d69e: mov_load bx,ax
 L_d6a0: mov al,[bx+0x7]
 L_d6a3: sub_load ah,ah
 L_d6a5: push ax
-L_d6a6: call ext_94a2
+L_d6a6: call crt_isatty
 L_d6a9: pop bx
 L_d6aa: or_load ax,ax
 L_d6ac: jnz short L_d6cd
@@ -282,17 +286,17 @@ L_d6e7: ret word 0x4
 
 SECTION rd850 start=538 vstart=0xd850
 
-fn_d850:
+aspect_global_strings_alloc:
         push di
 L_d851: push si
 L_d852: call aspect_dispatch_read
-L_d855: mov [0xe3be],ax
+L_d855: mov [aspect_global_string_count],ax
 L_d858: sub_load di,di
 L_d85a: mov si,0xdb82
 L_d85d: jmp short L_d885
 L_d85f: mov ax,0x51
 L_d862: push ax
-L_d863: call aspect_globals_alloc
+L_d863: call crt_fmalloc
 L_d866: pop bx
 L_d867: mov [si],ax
 L_d869: mov [si+0x2],dx
@@ -307,13 +311,13 @@ L_d87d: push ax
 L_d87e: call aspect_string_error
 L_d881: add si,0x4
 L_d884: inc di
-L_d885: cmp [0xe3be],di
+L_d885: cmp [aspect_global_string_count],di
 L_d889: jg short L_d85f
 L_d88b: pop si
 L_d88c: pop di
 L_d88d: ret
 
-fn_d88e:
+aspect_global_strings_free:
         push di
 L_d88f: push si
 L_d890: sub_load di,di
@@ -324,24 +328,24 @@ L_d89a: or ax,[si]
 L_d89c: jz short L_d8a8
 L_d89e: push word [si+0x2]
 L_d8a1: push word [si]
-L_d8a3: call aspect_globals_free
+L_d8a3: call crt_ffree
 L_d8a6: pop bx
 L_d8a7: pop bx
 L_d8a8: add si,0x4
 L_d8ab: inc di
-L_d8ac: cmp [0xe3be],di
+L_d8ac: cmp [aspect_global_string_count],di
 L_d8b0: jg short L_d897
 L_d8b2: pop si
 L_d8b3: pop di
 L_d8b4: ret
 
-fn_d8b5:
+aspect_prompt_script_name:
         push bp
 L_d8b6: mov_load bp,sp
 L_d8b8: sub sp,0x4
 L_d8bb: push di
 L_d8bc: push si
-L_d8bd: mov word [0x397a],0x26
+L_d8bd: mov word [help_context],0x26
 L_d8c3: mov ax,0x32ee
 L_d8c6: push ax
 L_d8c7: call ui_window_save
@@ -365,7 +369,7 @@ L_d8f1: push ax
 L_d8f2: call ui_write_string
 L_d8f5: mov ax,0xc1f
 L_d8f8: push ax
-L_d8f9: push word [0x1f76]
+L_d8f9: push word [transfer_window]
 L_d8fd: mov ax,0xce6a
 L_d900: push ax
 L_d901: sub_load ax,ax
@@ -380,7 +384,7 @@ L_d911: or_load si,si
 L_d913: jnz short L_d91e
 L_d915: mov ax,0x499b
 L_d918: push ax
-L_d919: call ext_d0d0
+L_d919: call file_picker_choose
 L_d91c: mov_load si,ax
 L_d91e: push word [bp-0x2]
 L_d921: push di

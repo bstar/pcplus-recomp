@@ -133,6 +133,14 @@ def main():
  tot=dict(functions=0,recovered=0,partial=0,instructions=0,covered_instructions=0)
  for r in per.values():
   for k in tot:tot[k]+=r[k]
+ # documented: an analysed module, or a lifted function with an analyst name and
+ # summary in reconstruction/names/names.json (docs/recovered/)
+ names_path=ROOT/'reconstruction/names/names.json'
+ named=set()
+ if names_path.exists():
+  for k in json.loads(names_path.read_text())['functions']:
+   reg,adr=k.rsplit(':',1);named.add(('resident' if reg=='resident' else 'overlay %s'%reg,0x10000+int(adr,16)))
+ documented=sum(len(ins) if key in named else sum(analyzed[i] for i in ins) for key,ins in funcs.items())
  code_bytes={n:sz for n,_,_,sz in regs}
  byte_cov={n:sum(covered[fo:fo+sz]) for n,_,fo,sz in regs}
  result=dict(
@@ -144,6 +152,9 @@ def main():
   analyzed_instructions=sum(analyzed[i] for ins in funcs.values() for i in ins),
   analyzed_instruction_coverage=round(sum(analyzed[i] for ins in funcs.values() for i in ins)/tot['instructions'],4),
   lifted_sources=list(LIFTED),
+  documented_functions=sum(1 for key,ins in funcs.items() if key in named or sum(analyzed[i] for i in ins)>=0.9*len(ins)),
+  documented_instructions=documented,
+  documented_instruction_coverage=round(documented/tot['instructions'],4),
   code_region_bytes=sum(code_bytes.values()),covered_code_region_bytes=sum(byte_cov.values()),
   analyzed_code_region_bytes=sum(sum(analyzed[fo:fo+sz]) for n,_,fo,sz in regs),
   regions={n:dict(per[n],region_bytes=code_bytes[n],covered_bytes=byte_cov[n]) for n,_,_,_ in regs},
@@ -151,6 +162,8 @@ def main():
  )
  OUT.write_text(json.dumps(result,indent=1)+'\n')
  print('record files %d, verified ranges %d (unverified %d), original bytes %d'%(nfiles,len(hits),len(unmatched),sum(covered)))
+ print('documented (analysed module, or named and summarised lift): %d functions, %d instructions = %.1f%%'%(
+  result['documented_functions'],documented,100*result['documented_instruction_coverage']))
  print('analysed modules alone: %d instructions = %.1f%%'%(result['analyzed_instructions'],100*result['analyzed_instruction_coverage']))
  print('functions %d: recovered %d, partial %d; instructions %d/%d = %.1f%%'%(
   tot['functions'],tot['recovered'],tot['partial'],tot['covered_instructions'],tot['instructions'],100*result['instruction_coverage']))

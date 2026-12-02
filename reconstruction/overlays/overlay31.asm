@@ -1,4 +1,4 @@
-; Recovered PCPlus 2.01 overlay 31: translation table editor (docs/TRANSLATION.md).
+; Recovered PCPlus 2.01 overlay 31: pull-down menu line and translation table editor (docs/TRANSLATION.md).
 ; Not original source: an exact, editable re-expression of original PCPlus 2.01
 ; bytes (SHA-256 6401ccfddaf3aa5fe923ddeb5a76423b9216880dff6be2891e38ffcce8716904).
 ; Region: overlay 31, CS-relative [0xd0d0, 0xd970), file offset 151712, 2208 bytes.
@@ -8,12 +8,12 @@ BITS 16
 CPU 8086
 ORG 0xd0d0
 %define modes_cursor_shape 0x2f78
-%define ext_335c 0x335c
-%define ext_35a6 0x35a6
-%define ext_35d7 0x35d7
-%define ext_3608 0x3608
+%define program_shutdown 0x335c
+%define translation_table_save 0x35a6
+%define translation_table_load 0x35d7
+%define translation_table_identity 0x3608
 %define sound_beep 0x376d
-%define ext_378b 0x378b
+%define sound_alarm_if_enabled 0x378b
 %define keymap_restore_screen 0x4870
 %define keyboard_read 0x64fe
 %define keyboard_peek 0x651a
@@ -30,26 +30,34 @@ ORG 0xd0d0
 %define screen_cursor_pack 0x6e66
 %define erase_scroll_up 0x6edc
 %define terminal_reset_clear_video 0x6f60
-%define ext_6fec 0x6fec
+%define ui_draw_frame 0x6fec
 %define ui_printf 0x75e8
-%define local_window_keyboard_select 0x780e
+%define ui_draw_label_table 0x780e
 %define dial_read_key 0x7878
-%define ext_7d32 0x7d32
-%define ext_7db0 0x7db0
+%define ui_draw_window_shadow 0x7d32
+%define ui_edit_integer_field 0x7db0
 %define aspect_serial_upper_byte 0x8252
 %define crt_strcat 0x8bea
 %define crt_strlen 0x8d18
+%define terminal_id 0x1d18 ; DS global
+%define translation_mode 0x1d64 ; DS global
+%define cursor_shape_flags 0x333e ; DS global
+%define help_context 0x397a ; DS global
+%define screen_video_row_bytes 0x7a7a ; DS global
+%define screen_last_column 0x7a7e ; DS global
+%define menu_command_key 0xcffa ; DS global
+%define pulldown_jump_column 0xe8a4 ; DS global
 %include "encodings.inc"
 %include "lift.inc"
 
 
-entry_d0d0:
+ui_pulldown_menu_line:
         push bp
 L_d0d1: mov_load bp,sp
 L_d0d3: sub sp,0x64
 L_d0d6: push di
 L_d0d7: push si
-L_d0d8: mov word [0x397a],0x22
+L_d0d8: mov word [help_context],0x22
 L_d0de: call cursor_shape_hide
 L_d0e1: call ui_cursor_push
 L_d0e4: call display_snapshot
@@ -58,7 +66,7 @@ L_d0ea: mov [bp-0x10],dx
 L_d0ed: sub_load ax,ax
 L_d0ef: push ax
 L_d0f0: push ax
-L_d0f1: push word [0x7a7e]
+L_d0f1: push word [screen_last_column]
 L_d0f5: push word [0x1f80]
 L_d0f9: call erase_scroll_up
 L_d0fc: mov byte [bp-0x64],0x0
@@ -74,7 +82,7 @@ L_d110: add si,0x6
 L_d113: cmp si,0x2934
 L_d117: jna short L_d105
 L_d119: sub_load di,di
-L_d11b: mov word [0xe8a4],0xffff
+L_d11b: mov word [pulldown_jump_column],0xffff
 L_d121: sub_load ax,ax
 L_d123: push ax
 L_d124: push word [0x1f80]
@@ -95,7 +103,7 @@ L_d147: add si,0x6
 L_d14a: cmp si,0x2936
 L_d14e: jna short L_d137
 L_d150: push word [bp-0xa]
-L_d153: call fn_d2df
+L_d153: call ui_pulldown_open_column
 L_d156: pop bx
 L_d157: mov_load si,ax
 L_d159: cmp si,0xffffffffffffffff
@@ -110,7 +118,7 @@ L_d16f: jmp near L_d294
 L_d172: cmp si,0x4b00
 L_d176: jnz short L_d17b
 L_d178: jmp near L_d285
-L_d17b: cmp word [0xe8a4],0x0
+L_d17b: cmp word [pulldown_jump_column],0x0
 L_d180: jl short L_d185
 L_d182: jmp near L_d2a2
 L_d185: mov ax,[bp-0xa]
@@ -120,7 +128,7 @@ L_d18a: jz short L_d19b
 L_d18c: sub ax,strict word 0x4
 L_d18f: jnz short L_d194
 L_d191: jmp near L_d2b5
-L_d194: mov [0xcffa],si
+L_d194: mov [menu_command_key],si
 L_d198: jmp near L_d2c2
 L_d19b: call display_snapshot
 L_d19e: mov [bp-0x8],ax
@@ -131,7 +139,7 @@ L_d1a8: mov cx,0x11
 L_d1ab: push cx
 L_d1ac: mov cx,0x266a
 L_d1af: push cx
-L_d1b0: call fn_d35a
+L_d1b0: call ui_pulldown_draw_box
 L_d1b3: add sp,0x6
 L_d1b6: lea di,[si+0x3]
 L_d1b9: mov_load ax,di
@@ -192,13 +200,13 @@ L_d237: mov ax,0x16
 L_d23a: push ax
 L_d23b: mov ax,0x27ea
 L_d23e: push ax
-L_d23f: call fn_d319
+L_d23f: call ui_pulldown_run_box
 L_d242: add sp,0x6
 L_d245: mov_load si,ax
 L_d247: push word [bp-0x6]
 L_d24a: push word [bp-0x8]
 L_d24d: call keymap_restore_screen
-L_d250: cmp word [0xe8a4],0x0
+L_d250: cmp word [pulldown_jump_column],0x0
 L_d255: jnl short L_d2a2
 L_d257: cmp si,0x4d00
 L_d25b: jz short L_d278
@@ -207,9 +215,9 @@ L_d261: jz short L_d285
 L_d263: or_load si,si
 L_d265: jnl short L_d26a
 L_d267: jmp near L_d150
-L_d26a: cmp [0x1d18],si
+L_d26a: cmp [terminal_id],si
 L_d26e: jnz short L_d2a9
-L_d270: mov word [0xcffa],0x0
+L_d270: mov word [menu_command_key],0x0
 L_d276: jmp short L_d2c2
 L_d278: mov di,[bp-0xa]
 L_d27b: inc di
@@ -221,40 +229,40 @@ L_d285: mov di,[bp-0xa]
 L_d288: dec di
 L_d289: jns short L_d28e
 L_d28b: mov di,0x7
-L_d28e: call ext_378b
+L_d28e: call sound_alarm_if_enabled
 L_d291: jmp near L_d121
 L_d294: inc word [bp-0xa]
 L_d297: cmp word [bp-0xa],0x7
 L_d29b: jg short L_d281
 L_d29d: mov di,[bp-0xa]
 L_d2a0: jmp short L_d28e
-L_d2a2: mov di,[0xe8a4]
+L_d2a2: mov di,[pulldown_jump_column]
 L_d2a6: jmp near L_d11b
-L_d2a9: mov [0x1d18],si
-L_d2ad: mov word [0xcffa],0xffff
+L_d2a9: mov [terminal_id],si
+L_d2ad: mov word [menu_command_key],0xffff
 L_d2b3: jmp short L_d2c2
 L_d2b5: mov ax,0x7a24
 L_d2b8: push ax
 L_d2b9: mov ax,0x1
 L_d2bc: push ax
-L_d2bd: call ext_335c
+L_d2bd: call program_shutdown
 L_d2c0: pop bx
 L_d2c1: pop bx
 L_d2c2: push word [bp-0x10]
 L_d2c5: push word [bp-0x12]
 L_d2c8: call keymap_restore_screen
 L_d2cb: call ui_cursor_pop
-L_d2ce: push word [0x333e]
+L_d2ce: push word [cursor_shape_flags]
 L_d2d2: call modes_cursor_shape
 L_d2d5: pop bx
-L_d2d6: mov ax,[0xcffa]
+L_d2d6: mov ax,[menu_command_key]
 L_d2d9: pop si
 L_d2da: pop di
 L_d2db: mov_load sp,bp
 L_d2dd: pop bp
 L_d2de: ret
 
-fn_d2df:
+ui_pulldown_open_column:
         push bp
 L_d2e0: mov_load bp,sp
 L_d2e2: push di
@@ -275,7 +283,7 @@ L_d304: mov ax,0x1
 L_d307: push ax
 L_d308: push di
 L_d309: push word [si+0x290e]
-L_d30d: call fn_d319
+L_d30d: call ui_pulldown_run_box
 L_d310: add sp,0x6
 L_d313: pop si
 L_d314: pop di
@@ -283,7 +291,7 @@ L_d315: mov_load sp,bp
 L_d317: pop bp
 L_d318: ret
 
-fn_d319:
+ui_pulldown_run_box:
         push bp
 L_d31a: mov_load bp,sp
 L_d31c: sub sp,0x4
@@ -295,14 +303,14 @@ L_d326: mov [bp-0x2],dx
 L_d329: push word [bp+0x8]
 L_d32c: push word [bp+0x6]
 L_d32f: push word [bp+0x4]
-L_d332: call fn_d35a
+L_d332: call ui_pulldown_draw_box
 L_d335: add sp,0x6
 L_d338: mov ax,[bp+0x8]
 L_d33b: inc ax
 L_d33c: push ax
 L_d33d: push word [bp+0x6]
 L_d340: push word [bp+0x4]
-L_d343: call fn_d42c
+L_d343: call ui_pulldown_select_item
 L_d346: add sp,0x6
 L_d349: mov_load di,ax
 L_d34b: push word [bp-0x2]
@@ -315,7 +323,7 @@ L_d356: mov_load sp,bp
 L_d358: pop bp
 L_d359: ret
 
-fn_d35a:
+ui_pulldown_draw_box:
         push bp
 L_d35b: mov_load bp,sp
 L_d35d: sub sp,0xc
@@ -359,12 +367,12 @@ L_d3ad: mov bx,[bp+0x4]
 L_d3b0: mov si,[bx]
 L_d3b2: push word [si]
 L_d3b4: push word [0x7ab2]
-L_d3b8: call ext_6fec
+L_d3b8: call ui_draw_frame
 L_d3bb: push word [bp+0x8]
 L_d3be: push word [bp+0x6]
 L_d3c1: push word [bp-0xc]
 L_d3c4: push word [bp-0xa]
-L_d3c7: call ext_7d32
+L_d3c7: call ui_draw_window_shadow
 L_d3ca: mov ax,[bp+0x6]
 L_d3cd: inc ax
 L_d3ce: inc ax
@@ -387,7 +395,7 @@ L_d3f4: push word [0x1f80]
 L_d3f8: push word [bx]
 L_d3fa: call ui_write_string
 L_d3fd: push word [0x1f82]
-L_d401: mov ax,[0x7a7a]
+L_d401: mov ax,[screen_video_row_bytes]
 L_d404: mul word [bp-0x6]
 L_d407: mov cx,[bp-0x8]
 L_d40a: shl cx,1
@@ -407,7 +415,7 @@ L_d428: mov_load sp,bp
 L_d42a: pop bp
 L_d42b: ret
 
-fn_d42c:
+ui_pulldown_select_item:
         push bp
 L_d42d: mov_load bp,sp
 L_d42f: sub sp,0x12
@@ -459,7 +467,7 @@ L_d4a5: sub ax,0x100
 L_d4a8: jnz short L_d4ad
 L_d4aa: jmp near L_d550
 L_d4ad: push si
-L_d4ae: call fn_d5d2
+L_d4ae: call ui_pulldown_find_column_key
 L_d4b1: pop bx
 L_d4b2: or_load ax,ax
 L_d4b4: jl short L_d4b9
@@ -498,7 +506,7 @@ L_d4ff: mov di,[bp-0x8]
 L_d502: mov si,[bp-0xa]
 L_d505: jmp short L_d55d
 L_d507: mov [bp-0x2],si
-L_d50a: call ext_378b
+L_d50a: call sound_alarm_if_enabled
 L_d50d: mov di,[bp-0x2]
 L_d510: mov_load ax,di
 L_d512: add ax,[bp-0xe]
@@ -517,7 +525,7 @@ L_d531: jmp short L_d57b
 L_d533: sub_load di,di
 L_d535: mov si,[bp-0xe]
 L_d538: jmp short L_d55d
-L_d53a: call ext_378b
+L_d53a: call sound_alarm_if_enabled
 L_d53d: or_load di,di
 L_d53f: jnz short L_d549
 L_d541: mov di,[bp-0xc]
@@ -527,7 +535,7 @@ L_d549: mov si,[bp-0xa]
 L_d54c: dec si
 L_d54d: dec di
 L_d54e: jmp short L_d55d
-L_d550: call ext_378b
+L_d550: call sound_alarm_if_enabled
 L_d553: cmp [bp-0xc],di
 L_d556: jz short L_d533
 L_d558: mov si,[bp-0xa]
@@ -559,7 +567,7 @@ L_d594: push word [bx+0x4]
 L_d597: call ui_write_string
 L_d59a: push word [0x1f82]
 L_d59e: mov ax,[bp-0xa]
-L_d5a1: mul word [0x7a7a]
+L_d5a1: mul word [screen_video_row_bytes]
 L_d5a5: mov cx,[bp-0x10]
 L_d5a8: shl cx,1
 L_d5aa: add_load ax,cx
@@ -583,10 +591,10 @@ L_d5ce: mov_load sp,bp
 L_d5d0: pop bp
 L_d5d1: ret
 
-fn_d5d2:
+ui_pulldown_find_column_key:
         push bp
 L_d5d3: mov_load bp,sp
-L_d5d5: mov word [0xe8a4],0x0
+L_d5d5: mov word [pulldown_jump_column],0x0
 L_d5db: mov bx,0x293a
 L_d5de: cmp bx,0x2948
 L_d5e2: ja short L_d5f8
@@ -595,17 +603,17 @@ L_d5e7: cmp [bx],ax
 L_d5e9: jz short L_d5f3
 L_d5eb: inc bx
 L_d5ec: inc bx
-L_d5ed: inc word [0xe8a4]
+L_d5ed: inc word [pulldown_jump_column]
 L_d5f1: jmp short L_d5de
-L_d5f3: mov ax,[0xe8a4]
+L_d5f3: mov ax,[pulldown_jump_column]
 L_d5f6: jmp short L_d5fe
 L_d5f8: mov ax,0xffff
-L_d5fb: mov [0xe8a4],ax
+L_d5fb: mov [pulldown_jump_column],ax
 L_d5fe: mov_load sp,bp
 L_d600: pop bp
 L_d601: ret
 
-fn_d602:
+translation_editor_draw_page:
         push bp
 L_d603: mov_load bp,sp
 L_d605: sub sp,0x6
@@ -648,13 +656,13 @@ L_d65e: mov_load sp,bp
 L_d660: pop bp
 L_d661: ret
 
-entry_d662:
+translation_editor:
         push bp
 L_d663: mov_load bp,sp
 L_d665: sub sp,0x14
 L_d668: push di
 L_d669: push si
-L_d66a: mov word [0x397a],0x2c
+L_d66a: mov word [help_context],0x2c
 L_d670: sub_load di,di
 L_d672: mov [bp-0xc],di
 L_d675: mov [bp-0x8],di
@@ -666,14 +674,14 @@ L_d684: push word [0x1f78]
 L_d688: call terminal_reset_clear_video
 L_d68b: mov ax,0x31b8
 L_d68e: push ax
-L_d68f: call local_window_keyboard_select
+L_d68f: call ui_draw_label_table
 L_d692: jmp near L_d90e
 L_d695: mov ax,0x1404
 L_d698: push ax
 L_d699: push word [0x1f78]
 L_d69d: push word [0x31b0]
 L_d6a1: call ui_write_string
-L_d6a4: cmp word [0x1d64],0x0
+L_d6a4: cmp word [translation_mode],0x0
 L_d6a9: jz short L_d6b9
 L_d6ab: mov ax,0x161b
 L_d6ae: push ax
@@ -750,7 +758,7 @@ L_d764: mov ax,0x3
 L_d767: push ax
 L_d768: mov ax,0xffff
 L_d76b: push ax
-L_d76c: call ext_7db0
+L_d76c: call ui_edit_integer_field
 L_d76f: mov_load di,ax
 L_d771: cmp di,0xffffffffffffffff
 L_d774: jz short L_d79e
@@ -786,7 +794,7 @@ L_d7bd: mov ax,0x3
 L_d7c0: push ax
 L_d7c1: mov ax,0xffff
 L_d7c4: push ax
-L_d7c5: call ext_7db0
+L_d7c5: call ui_edit_integer_field
 L_d7c8: mov_load si,ax
 L_d7ca: cmp si,0xffffffffffffffff
 L_d7cd: jz short L_d7dc
@@ -843,16 +851,16 @@ L_d841: jmp near L_d7a3
 L_d844: call sound_beep
 L_d847: call keyboard_read
 L_d84a: jmp near L_d915
-L_d84d: cmp word [0x1d64],0x0
+L_d84d: cmp word [translation_mode],0x0
 L_d852: jnz short L_d857
-L_d854: call ext_3608
+L_d854: call translation_table_identity
 L_d857: call keyboard_read
 L_d85a: mov word [bp-0xc],0x1
 L_d85f: jmp near L_d915
 L_d862: call keyboard_read
 L_d865: lea ax,[bp-0x8]
 L_d868: push ax
-L_d869: call fn_d94c
+L_d869: call translation_editor_save
 L_d86c: jmp near L_d914
 L_d86f: call keyboard_read
 L_d872: cmp di,0x1
@@ -901,26 +909,26 @@ L_d8d6: or_load si,si
 L_d8d8: jz short L_d8e4
 L_d8da: lea ax,[bp-0x8]
 L_d8dd: push ax
-L_d8de: call fn_d94c
+L_d8de: call translation_editor_save
 L_d8e1: pop bx
 L_d8e2: jmp short L_d8ee
 L_d8e4: mov word [bp-0x8],0x0
 L_d8e9: jmp short L_d8ee
 L_d8eb: call keyboard_read
-L_d8ee: mov word [0x1d64],0x1
-L_d8f4: call fn_d93a
-L_d8f7: call ext_35d7
+L_d8ee: mov word [translation_mode],0x1
+L_d8f4: call translation_editor_show_busy
+L_d8f7: call translation_table_load
 L_d8fa: sub_load di,di
 L_d8fc: push di
 L_d8fd: jmp short L_d911
 L_d8ff: call keyboard_read
 L_d902: sub_load di,di
-L_d904: mov [0x1d64],di
-L_d908: call fn_d93a
-L_d90b: call ext_3608
+L_d904: mov [translation_mode],di
+L_d908: call translation_editor_show_busy
+L_d90b: call translation_table_identity
 L_d90e: sub_load ax,ax
 L_d910: push ax
-L_d911: call fn_d602
+L_d911: call translation_editor_draw_page
 L_d914: pop bx
 L_d915: cmp word [bp-0xc],0x0
 L_d919: jnz short L_d91e
@@ -939,7 +947,7 @@ L_d936: mov_load sp,bp
 L_d938: pop bp
 L_d939: ret
 
-fn_d93a:
+translation_editor_show_busy:
         mov ax,0x161b
 L_d93d: push ax
 L_d93e: mov ax,[0x1f78]
@@ -949,12 +957,12 @@ L_d944: push word [0x31b6]
 L_d948: call ui_write_string
 L_d94b: ret
 
-fn_d94c:
+translation_editor_save:
         push bp
 L_d94d: mov_load bp,sp
-L_d94f: call fn_d93a
+L_d94f: call translation_editor_show_busy
 L_d952: call aspect_console_wait_second
-L_d955: call ext_35a6
+L_d955: call translation_table_save
 L_d958: mov bx,[bp+0x4]
 L_d95b: mov word [bx],0x0
 L_d95f: mov_load sp,bp
